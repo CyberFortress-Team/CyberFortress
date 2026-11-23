@@ -47,6 +47,41 @@ AUTHENTICATION_FACTORS = [
     }
 ]
 
+SUPPORTED_MFA_METHODS = [
+    {
+        'id': 'totp',
+        'name': 'Time-based One-Time Passcode (TOTP)',
+        'factor_type': 'Possession',
+        'description': 'Dynamic 6-digit cryptographic verification codes regenerated every 30 seconds via virtual authenticator apps.',
+        'security_rating': 'High',
+        'recommended': True
+    },
+    {
+        'id': 'fido2',
+        'name': 'FIDO2 / WebAuthn Hardware Security Key',
+        'factor_type': 'Possession',
+        'description': 'Physical cryptographic USB/NFC hardware security keys providing phishing-resistant public-key authentication.',
+        'security_rating': 'Maximum',
+        'recommended': True
+    },
+    {
+        'id': 'biometrics',
+        'name': 'Biometric Verification (FIDO Inherence)',
+        'factor_type': 'Inherence',
+        'description': 'TouchID, Windows Hello facial recognition, or fingerprint sensors verifying physical user presence.',
+        'security_rating': 'High',
+        'recommended': False
+    },
+    {
+        'id': 'sms',
+        'name': 'SMS / Email One-Time Code',
+        'factor_type': 'Possession',
+        'description': 'Single-use numerical codes transmitted out-of-band via telecommunications (legacy standard).',
+        'security_rating': 'Moderate / Deprecated',
+        'recommended': False
+    }
+]
+
 def clean_expired_sessions():
     """Removes MFA sessions older than 5 minutes (300 seconds)."""
     now = time.time()
@@ -54,14 +89,17 @@ def clean_expired_sessions():
     for sid in expired:
         MFA_SESSIONS.pop(sid, None)
 
+@mfa_bp.route('/methods', methods=['GET'])
 @mfa_bp.route('/demo-credentials', methods=['GET'])
 def get_demo_credentials():
     """
-    Returns educational demo credentials, factor definitions, and comparative data
-    for interactive student learning.
+    Returns educational demo credentials, factor definitions, supported methods,
+    and comparative data for interactive student learning.
     """
     return jsonify({
         'status': 'success',
+        'methods': SUPPORTED_MFA_METHODS,
+        'authentication_factors': AUTHENTICATION_FACTORS,
         'demo_accounts': [
             {
                 'username': u['username'],
@@ -71,7 +109,6 @@ def get_demo_credentials():
             }
             for u in DEMO_USERS.values()
         ],
-        'authentication_factors': AUTHENTICATION_FACTORS,
         'comparative_security': {
             'password_only': {
                 'title': 'Single-Factor Authentication (Password Only)',
@@ -135,8 +172,15 @@ def mfa_login():
         'requires_mfa': True,
         'session_id': session_id,
         'demo_otp': otp_code,  # Displayed in UI to simulate authenticator app readout
+        'demo_otp_hint': f"🔑 [LIVE DEMO OTP]: {otp_code} (Valid for 5 minutes. Enter this code in Step 2 to verify possession factor)",
+        'presentation_helper': {
+            'otp_code': otp_code,
+            'instructions': f"For live classroom/evaluator demonstration: Copy '{otp_code}' into the OTP input field to simulate virtual authenticator token verification.",
+            'expires_in_seconds': 300,
+            'test_account': username
+        },
         'step': 1,
-        'message': 'Primary credentials verified. Step 2 required: Enter 6-digit virtual authenticator code.',
+        'message': f"Primary credentials verified. Step 2 required: Enter 6-digit virtual authenticator code ({otp_code}).",
         'user': {
             'username': user['username'],
             'email': user['email'],

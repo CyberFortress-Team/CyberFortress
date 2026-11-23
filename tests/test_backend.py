@@ -105,6 +105,14 @@ class BackendTestCase(unittest.TestCase):
     # ---------------------------------------------------------
     # 3. MFA Demonstration (Feature 4)
     # ---------------------------------------------------------
+    def test_mfa_methods_endpoint(self):
+        res = self.client.get('/api/mfa/methods')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertIn('methods', data)
+        self.assertIn('authentication_factors', data)
+        self.assertGreaterEqual(len(data['methods']), 3)
+
     def test_mfa_demo_credentials(self):
         res = self.client.get('/api/mfa/demo-credentials')
         self.assertEqual(res.status_code, 200)
@@ -126,6 +134,9 @@ class BackendTestCase(unittest.TestCase):
         demo_otp = login_data.get('demo_otp')
         self.assertIsNotNone(session_id)
         self.assertIsNotNone(demo_otp)
+        self.assertIn('demo_otp_hint', login_data)
+        self.assertIn('presentation_helper', login_data)
+        self.assertEqual(login_data['presentation_helper']['otp_code'], demo_otp)
 
         # Step 2: Verify with correct OTP
         verify_res = self.client.post('/api/mfa/verify', json={

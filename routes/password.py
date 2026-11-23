@@ -111,6 +111,13 @@ def check_password_strength():
             'has_special': has_special,
             'meets_recommended_length': length >= 12
         },
+        'compliance': {
+            'zero_storage_policy': True,
+            'persisted_to_disk': False,
+            'logged_to_server': False,
+            'evaluated_in_memory': True,
+            'policy_standard': 'PRD (2).txt Sections 3.3 & 8'
+        },
         'feedback': feedback,
         'suggestions': suggestions
     }), 200

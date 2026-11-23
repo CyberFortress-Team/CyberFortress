@@ -270,7 +270,10 @@ def run_simulation():
 
     # Cross-Feature Integration: Automatically emit to security_events table for SOC Dashboard
     soc_event_type = f"Simulation: {scenario['title']}"
-    soc_severity = scenario['severity']
+    # Automatic High-Severity Logging (PRD Section 3.2 & Section 8):
+    # Unmitigated attacks escalate to 'Critical' to trigger urgent SOC investigation;
+    # Mitigated attacks record the scenario's inherent high threat severity ('High' or 'Critical').
+    soc_severity = 'Critical' if not is_mitigated else scenario.get('severity', 'High')
     soc_status = 'Reviewed' if is_mitigated else 'Open'
     soc_description = (
         f"[Simulator Run #{simulation_id}] Control '{chosen_defense['title']}' applied against {scenario['title']}. "

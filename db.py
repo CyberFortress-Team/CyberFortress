@@ -95,3 +95,15 @@ def init_db(app):
 
     conn.commit()
     conn.close()
+
+def log_security_event(event_type: str, severity: str, description: str, event_status: str = 'Open') -> int:
+    """Helper to log a security event into the SQLite security_events table."""
+    db = get_db()
+    cursor = db.execute(
+        '''INSERT INTO security_events (event_type, severity, description, event_status)
+           VALUES (?, ?, ?, ?)''',
+        (event_type, severity, description, event_status)
+    )
+    db.commit()
+    return cursor.lastrowid
+

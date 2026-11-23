@@ -96,3 +96,50 @@ npm run preview
    - Click **"Report as Phishing"** to trigger the confetti celebration, earn +50 XP, and show the pedagogical feedback card.
    - Return to the dashboard to show that the stats and learning score have updated in real time.
 5. **Preview Upcoming Modules:** Click on "Attack & Defense" or "Password Checker" in the sidebar to demonstrate the planned architecture, interactive teaser sandboxes, and early-access roadmap for version 2.0.
+
+---
+
+## ⚙️ Backend & Database Architecture (Flask + SQLite)
+
+The CyberFortress backend provides a modular RESTful API architecture powered by Python Flask and SQLite, implementing the specifications in **PRD (2).txt** and **MEMBER2.MD**.
+
+### Running the Flask Backend
+```bash
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Start the Flask server (port 5000)
+python app.py
+```
+
+### Running the Automated Test Suite
+```bash
+# Run all 25 unit and integration tests
+python -m unittest tests/test_backend.py
+```
+
+### SQLite Database Schema (5 Core Tables)
+- `quiz_results`: Stores Phishing Simulator attempts, quiz scores, and timestamps.
+- `security_events`: High-speed SOC incident log queue with severity classification (`Low`, `Medium`, `High`, `Critical`) and triage status (`Open`, `Investigating`, `Reviewed`).
+- `ctf_challenges`: Cryptographic challenge descriptions, difficulty ratings, point values, and SHA-256 flag hashes.
+- `ctf_scores`: Captures verified flag submissions and user scoreboard XP.
+- `simulation_results`: Audit history of Attack & Defense scenario runs and defensive outcomes.
+
+### REST API Endpoints Overview
+- `GET  /api/health` — Service health & security headers check
+- `GET  /api/simulation/scenarios` — Predefined attack vectors (Phishing, Brute Force, Unauthorized Login, Network Intrusion)
+- `POST /api/simulation/run` — 5-stage attack evaluation engine, mitigating defenses & auto-emitting alerts to SOC
+- `GET  /api/simulation/history` — Historical simulation outcomes
+- `GET  /api/mfa/demo-credentials` — Predefined educational demonstration credentials & factor definitions
+- `POST /api/mfa/login` — Primary credential validation & 6-digit TOTP issuance
+- `POST /api/mfa/verify` — Time-sensitive OTP verification & Zero Trust handshake
+- `POST /api/mfa/compare` — Side-by-side MFA vs. Password-only comparative compromise analysis
+- `POST /api/quiz/submit` — Records phishing awareness test submissions & emits remediation alerts if needed
+- `GET  /api/quiz/results` — Historical user quiz performance metrics
+- `POST /api/password/check` — Educational password strength & entropy checker with strict **Zero-Storage Policy**
+- `GET  /api/soc/events` — SIEM incident queue with severity, status, search, and pagination
+- `GET  /api/soc/stats` — Real-time metrics and Chart.js datasets (severity & category distributions)
+- `PATCH /api/soc/events/<id>` — SOC triage workflow (quarantine/review actions)
+- `GET  /api/ctf/challenges` — Beginner-friendly challenges with flag hashes stripped
+- `POST /api/ctf/submit` — Validates submitted flags against SHA-256 digests and awards points
+- `GET  /api/ctf/stats` — User leaderboard metrics and completion rate

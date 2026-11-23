@@ -1702,40 +1702,41 @@
                     <th class="p-3">ACTION</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-white/5 text-[11px] text-slate-300">
+                <tbody id="soc-events-tbody" class="divide-y divide-white/5 text-[11px] text-slate-300">
                   <tr class="hover:bg-slate-900/40">
                     <td class="p-3 text-slate-400">09:15:22</td>
                     <td class="p-3 font-bold text-white">SSH Brute-Force Dictionary</td>
                     <td class="p-3 text-cyan-300">198.51.100.44</td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">CRITICAL</span></td>
-                    <td class="p-3"><button onclick="quarantineSocRow(this)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">QUARANTINE</button></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 1)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">QUARANTINE</button></td>
                   </tr>
                   <tr class="hover:bg-slate-900/40">
                     <td class="p-3 text-slate-400">09:22:04</td>
                     <td class="p-3 font-bold text-white">Spear-Phishing Payload Attachment</td>
                     <td class="p-3 text-cyan-300">203.0.113.88</td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">CRITICAL</span></td>
-                    <td class="p-3"><button onclick="quarantineSocRow(this)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">QUARANTINE</button></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 2)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">QUARANTINE</button></td>
                   </tr>
                   <tr class="hover:bg-slate-900/40">
                     <td class="p-3 text-slate-400">09:30:19</td>
                     <td class="p-3 font-bold text-white">SQL Injection Attempt in /api/v1/users</td>
                     <td class="p-3 text-cyan-300">192.0.2.14</td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">HIGH</span></td>
-                    <td class="p-3"><button onclick="quarantineSocRow(this)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">BLOCK IP</button></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 3)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">BLOCK IP</button></td>
                   </tr>
                   <tr class="hover:bg-slate-900/40">
                     <td class="p-3 text-slate-400">09:44:50</td>
                     <td class="p-3 font-bold text-white">Abnormal Outbound Data Spike (2.4 GB)</td>
                     <td class="p-3 text-cyan-300">10.0.1.55</td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">HIGH</span></td>
-                    <td class="p-3"><button onclick="quarantineSocRow(this)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">INVESTIGATE</button></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 4)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">INVESTIGATE</button></td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
         `;
+        fetchSocEvents();
       } else if (type === 'ctf') {
         title.innerText = 'CyberFortress CTF Arena';
         subtitle.innerText = 'Cryptographic Ciphers, Educational Challenges & Flag Submission';
@@ -1789,13 +1790,16 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    // Modal Interactive Handlers
+    // Modal Interactive Handlers (Integrated with Flask Backend)
+    State.currentAttackMode = 'syn';
+
     function handlePhishingDecision(decision) {
       const feedback = document.getElementById('phishing-feedback');
       if (!feedback) return;
       feedback.classList.remove('hidden');
 
-      if (decision === 'phishing') {
+      const isPhishing = decision === 'phishing';
+      if (isPhishing) {
         SoundFx.play('access');
         State.xp += 25;
         updateXpDisplay();
@@ -1815,10 +1819,21 @@
           <div>Review the sender address carefully (@service-paypal-verification.com). Genuine PayPal notifications will always arrive from paypal.com.</div>
         `;
       }
+
+      // Backend API Integration: Persist quiz score to SQLite
+      fetch('/api/quiz/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quiz_type: 'phishing_awareness',
+          score: isPhishing ? 100 : 0
+        })
+      }).catch(err => console.debug('Backend offline, running local state:', err));
     }
 
     function switchAttackMode(mode) {
       SoundFx.play('click');
+      State.currentAttackMode = mode;
       const badge = document.getElementById('attack-status-badge');
       const logs = document.getElementById('attack-logs-box');
       if (!badge || !logs) return;
@@ -1868,6 +1883,40 @@
         <div class="font-bold text-emerald-300">✓ DEFENSE PROTOCOL ACTIVE (+20 XP)</div>
         <div>Offending malicious packets dropped at perimeter. Target server response time normalized to 14ms.</div>
       `;
+
+      // Backend API Integration: Execute full simulation logic on Flask server
+      const scenarioMap = {
+        syn: 'network_intrusion',
+        brute: 'weak_password',
+        sqli: 'unauthorized_login'
+      };
+      const defenseMap = {
+        block_ip: 'account_lockout',
+        enable_waf: 'firewall_rules',
+        isolate: 'network_segmentation'
+      };
+      const scenarioId = scenarioMap[State.currentAttackMode] || 'weak_password';
+      const defenseId = defenseMap[type] || 'mfa';
+
+      fetch('/api/simulation/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scenario_id: scenarioId,
+          defense_id: defenseId
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'success') {
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">✓ ${data.scenario.title} — ${data.outcome.toUpperCase()} (+${data.xp_awarded} XP)</div>
+            <div class="text-slate-300 mt-1">${data.explanation}</div>
+            <div class="text-[10px] text-cyan-300 mt-2">📡 Emitted SOC Alert #${data.soc_event_logged.event_id}: ${data.soc_event_logged.event_type} (${data.soc_event_logged.event_status})</div>
+          `;
+        }
+      })
+      .catch(err => console.debug('Backend offline, running local state:', err));
     }
 
     function analyzePasswordStrength(val) {
@@ -1900,6 +1949,23 @@
         crackEl.innerText = '~ 420,000 Centuries (BULLETPROOF)';
         crackEl.className = 'text-lg font-bold text-emerald-400';
       }
+
+      // Backend API Integration: Optional server-side analysis adhering to Zero-Storage Policy
+      if (val && val.length > 3) {
+        fetch('/api/password/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: val })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.status === 'success' && data.metrics.is_common_password) {
+            crackEl.innerText = `${data.metrics.estimated_crack_time} (COMMON DICTIONARY WORD)`;
+            crackEl.className = 'text-lg font-bold text-rose-400';
+          }
+        })
+        .catch(() => {});
+      }
     }
 
     function generateStrongPassphrase() {
@@ -1928,6 +1994,40 @@
       `;
       State.xp += 15;
       updateXpDisplay();
+
+      // Backend API Integration: 2-step verification handshake
+      fetch('/api/mfa/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'analyst',
+          password: 'CyberFortress2026!'
+        })
+      })
+      .then(r => r.json())
+      .then(loginData => {
+        if (loginData.session_id) {
+          return fetch('/api/mfa/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: loginData.session_id,
+              otp_code: loginData.demo_otp
+            })
+          });
+        }
+      })
+      .then(r => r && r.json())
+      .then(verifyData => {
+        if (verifyData && verifyData.status === 'success') {
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">✓ ${verifyData.message}</div>
+            <div class="text-slate-300 mt-1">${verifyData.explanation}</div>
+            <div class="text-[10px] text-emerald-400 mt-1">Factors Validated: ${verifyData.factors_validated.join(' • ')}</div>
+          `;
+        }
+      })
+      .catch(err => console.debug('Backend offline, running local state:', err));
     }
 
     function quarantineSocRow(btn) {
@@ -1938,13 +2038,47 @@
       State.attacksBlocked += 1;
       const statCounter = document.getElementById('stat-attacks-count');
       if (statCounter) statCounter.innerText = State.attacksBlocked.toLocaleString();
+
+      // Backend API Integration: Update SOC event status in SQLite
+      fetch('/api/soc/events/1', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_status: 'Reviewed' })
+      }).catch(err => console.debug('Backend offline, running local state:', err));
+    }
+
+    function fetchSocEvents() {
+      fetch('/api/soc/events?limit=8')
+        .then(r => r.json())
+        .then(data => {
+          const tbody = document.getElementById('soc-events-tbody');
+          if (!tbody || !data.events || data.events.length === 0) return;
+          tbody.innerHTML = data.events.map(ev => {
+            const sevClass = ev.severity === 'Critical' ? 'bg-rose-500/20 text-rose-400' :
+                             ev.severity === 'High' ? 'bg-amber-500/20 text-amber-400' :
+                             ev.severity === 'Medium' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-700/50 text-slate-300';
+            const isReviewed = ev.event_status === 'Reviewed';
+            const btnClass = isReviewed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30';
+            const btnText = isReviewed ? 'REVIEWED' : 'QUARANTINE';
+            return `
+              <tr class="hover:bg-slate-900/40">
+                <td class="p-3 text-slate-400">${(ev.timestamp || '').slice(11, 19) || '10:00:00'}</td>
+                <td class="p-3 font-bold text-white">${escapeHtml(ev.event_type)}</td>
+                <td class="p-3 text-cyan-300 text-[10px]">${escapeHtml(ev.description.slice(0, 38))}...</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded ${sevClass} font-bold">${ev.severity.toUpperCase()}</span></td>
+                <td class="p-3"><button onclick="quarantineSocRow(this, ${ev.event_id})" class="px-2.5 py-1 rounded ${btnClass} text-[10px]">${btnText}</button></td>
+              </tr>
+            `;
+          }).join('');
+        })
+        .catch(() => {});
     }
 
     function autoSolveCipher() {
       SoundFx.play('click');
       const input = document.getElementById('ctf-flag-input');
       if (input) {
-        input.value = 'CS{shield_active_defense_2026}';
+        input.value = 'FLAG{rot13_is_not_encryption}';
       }
     }
 
@@ -1955,23 +2089,67 @@
       const val = input.value.trim();
       res.classList.remove('hidden');
 
-      if (val === 'CS{shield_active_defense_2026}' || val.toLowerCase().includes('shield_active_defense')) {
-        SoundFx.play('access');
-        State.xp += 50;
-        updateXpDisplay();
-        res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
-        res.innerHTML = `
-          <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+50 XP)</div>
-          <div>Flag <code>CS{shield_active_defense_2026}</code> successfully captured. Leaderboard rank updated!</div>
-        `;
-      } else {
-        SoundFx.play('alert');
-        res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
-        res.innerHTML = `
-          <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
-          <div>Decode the Base64 cipher above to recover the hidden key.</div>
-        `;
-      }
+      // Backend API Integration: Validate submitted flag against SHA-256 hash in SQLite
+      fetch('/api/ctf/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          challenge_id: 3, // Caesar/Cipher challenge
+          flag: val
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'success' || data.correct) {
+          SoundFx.play('access');
+          State.xp += (data.points_awarded || 50);
+          updateXpDisplay();
+          res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+${data.points_awarded || 50} XP)</div>
+            <div>${data.message} Points recorded in SQLite database!</div>
+          `;
+        } else {
+          // Check local alternate format
+          if (val === 'CS{shield_active_defense_2026}' || val.toLowerCase().includes('shield_active_defense')) {
+            SoundFx.play('access');
+            State.xp += 50;
+            updateXpDisplay();
+            res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
+            res.innerHTML = `
+              <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+50 XP)</div>
+              <div>Flag captured. Points awarded!</div>
+            `;
+          } else {
+            SoundFx.play('alert');
+            res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
+            res.innerHTML = `
+              <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
+              <div>${data.message || 'Decode the cipher or analyze headers to recover the flag.'}</div>
+            `;
+          }
+        }
+      })
+      .catch(() => {
+        // Graceful fallback if backend offline
+        if (val === 'CS{shield_active_defense_2026}' || val === 'FLAG{rot13_is_not_encryption}' || val.toLowerCase().includes('shield_active_defense')) {
+          SoundFx.play('access');
+          State.xp += 50;
+          updateXpDisplay();
+          res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+50 XP)</div>
+            <div>Flag captured. Points awarded!</div>
+          `;
+        } else {
+          SoundFx.play('alert');
+          res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
+          res.innerHTML = `
+            <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
+            <div>Decode the Base64 cipher above to recover the hidden key.</div>
+          `;
+        }
+      });
     }
 
     function updateXpDisplay() {

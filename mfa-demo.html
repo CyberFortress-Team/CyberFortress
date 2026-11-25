@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CyberFortress — Multi-Factor Authentication (MFA) Demonstration. Experience dual-factor verification and learn how TOTP cryptographic tokens neutralize credential theft.">
+  <title>MFA Demonstration — CyberFortress</title>
+
+  <!-- Google Fonts: Inter, JetBrains Mono & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Core Global Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=elegant">
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. Persistent Responsive Navigation Bar
+       ====================================================================== -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand" aria-label="CyberFortress Home">
+        <div class="brand-icon">
+          <!-- Cyber Shield SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>CYBERFORTRESS</span>
+          <span class="brand-badge">SENTINEL v1.0</span>
+        </div>
+      </a>
+
+      <!-- Desktop & Mobile Navigation Links -->
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="password-checker.html" class="nav-link">Password Checker</a></li>
+          <li><a href="mfa-demo.html" class="nav-link active">MFA Demo</a></li>
+          <li><a href="phishing-simulator.html" class="nav-link">Phishing Simulator</a></li>
+          <li><a href="attack-defense.html" class="nav-link">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html" class="nav-link">Mini SOC</a></li>
+          <li><a href="ctf-challenges.html" class="nav-link">CTF Arena</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Actions & Mobile Toggle -->
+      <div class="nav-cta">
+        <a href="password-checker.html" class="btn btn-primary btn-sm">
+          <span>Launch Checker</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+      </div>
+
+      <!-- Hamburger Menu for Mobile -->
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       2. Main Content Area
+       ====================================================================== -->
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    
+    <!-- Module Header -->
+    <div class="section-header" style="margin-bottom: 2.5rem;">
+      <span class="badge badge-cyan">SHARED PLATFORM MODULE // FEATURE 4</span>
+      <h1 style="margin-top: 0.75rem;">Multi-Factor Authentication (MFA) Demo</h1>
+      <p>
+        Step into an interactive Zero-Trust dual-factor authentication challenge. See how Time-Based One-Time Passwords (TOTP RFC 6238) stop unauthorized access even when primary passwords are compromised.
+      </p>
+    </div>
+
+    <!-- Telemetry Specs Bar -->
+    <div class="cyber-card hud-frame" style="margin-bottom: 2rem; padding: 1rem 1.5rem;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.85rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="pulse-dot"></span>
+          <span style="color: var(--text-muted); font-family: var(--font-mono);">AUTH PROTOCOL:</span>
+          <span style="color: var(--accent-cyan); font-family: var(--font-mono); font-weight: 600;">TOTP (RFC 6238 / SHA-1)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--text-muted); font-family: var(--font-mono);">ROTATION WINDOW:</span>
+          <span style="color: var(--accent-neon-green); font-family: var(--font-mono); font-weight: 600;">30 SECONDS</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--text-muted); font-family: var(--font-mono);">ATTACK RESISTANCE:</span>
+          <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 600;">99.9% AUTOMATED STOP</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--text-muted); font-family: var(--font-mono);">AUDIT TELEMETRY:</span>
+          <span style="color: var(--accent-amber); font-family: var(--font-mono); font-weight: 600;">LIVE DISPATCH &rarr; SQLite</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-Column Responsive Layout -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2rem; align-items: start;">
+      
+      <!-- ====================================================================
+           Left Column: Interactive MFA Verification Flow
+           ==================================================================== -->
+      <div class="cyber-card hud-frame" style="padding: 2rem;">
+        
+        <!-- Interactive 3-Step Progress Tracker -->
+        <div class="mfa-tracker">
+          <div class="mfa-step-node active" id="trackerStep1">
+            <span class="mfa-step-badge" id="badgeStep1">1</span>
+            <span class="mfa-step-label">Credentials</span>
+          </div>
+          <div class="mfa-step-divider" id="divider1"></div>
+          <div class="mfa-step-node" id="trackerStep2">
+            <span class="mfa-step-badge" id="badgeStep2">2</span>
+            <span class="mfa-step-label">TOTP Factor</span>
+          </div>
+          <div class="mfa-step-divider" id="divider2"></div>
+          <div class="mfa-step-node" id="trackerStep3">
+            <span class="mfa-step-badge" id="badgeStep3">3</span>
+            <span class="mfa-step-label">Zero-Trust</span>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             STAGE 1: Primary Credentials Form
+             ================================================================== -->
+        <div id="mfaStage1">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.5rem;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Step 1: Primary Credentials
+            </h2>
+            <span class="badge badge-info" style="font-size: 0.72rem;">KNOWLEDGE FACTOR</span>
+          </div>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+            Authenticate with simulated enterprise credentials. You can select one of the pre-configured accounts below or enter custom details.
+          </p>
+
+          <!-- Pre-filled Account Presets -->
+          <div style="margin-bottom: 1.25rem;">
+            <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.4rem;">
+              Quick Demo Accounts:
+            </div>
+            <div class="mfa-presets">
+              <button type="button" class="mfa-preset-btn" data-preset-user="analyst@cyberfortress.internal" data-preset-pass="FortressSentinel#2026">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                SOC Analyst
+              </button>
+              <button type="button" class="mfa-preset-btn" data-preset-user="admin@cyberfortress.internal" data-preset-pass="SuperAdminRoot!2026">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                Administrator
+              </button>
+              <button type="button" class="mfa-preset-btn" data-preset-user="sarah.chen@cyberfortress.org" data-preset-pass="CyberSecOps#Pass99">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                SecOps Lead
+              </button>
+            </div>
+          </div>
+
+          <form id="formPrimaryAuth">
+            <div class="form-group">
+              <label for="mfaUsername" class="form-label">Corporate Email / Identity</label>
+              <input type="email" id="mfaUsername" class="form-input" value="analyst@cyberfortress.internal" placeholder="name@company.internal" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+              <label for="mfaPassword" class="form-label">Primary Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="mfaPassword" class="form-input" value="FortressSentinel#2026" placeholder="Enter password..." required autocomplete="current-password">
+                <button type="button" data-toggle-password="mfaPassword" style="position: absolute; right: 12px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;" aria-label="Toggle password visibility">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="cyber-card" style="margin: 1.25rem 0; background: rgba(0, 240, 255, 0.04); border-color: rgba(0, 240, 255, 0.15); padding: 0.85rem 1rem; font-size: 0.82rem; color: var(--text-secondary);">
+              <strong style="color: var(--accent-cyan);">Security Note:</strong> Passwords belong to the <em>"Something You Know"</em> factor. If an adversary steals this password via phishing or a database leak, MFA enforces a secondary verification barrier before session grant.
+            </div>
+
+            <button type="submit" id="btnStep1Submit" class="btn btn-primary" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
+              <span>Verify Credentials &amp; Issue MFA Challenge</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- ==================================================================
+             STAGE 2: 2nd Factor TOTP Verification (Hidden Initially)
+             ================================================================== -->
+        <div id="mfaStage2" style="display: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 style="font-size: 1.35rem; display: flex; align-items: center; gap: 0.5rem;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-neon-green)" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              Step 2: 2nd Factor TOTP Verification
+            </h2>
+            <span class="badge badge-safe" style="font-size: 0.72rem;">POSSESSION FACTOR</span>
+          </div>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+            A cryptographic Time-Based One-Time Password has been generated by your virtual authenticator app. Enter the active 6-digit code to complete dual-factor verification.
+          </p>
+
+          <!-- Sleek Glassmorphic Virtual Authenticator Card -->
+          <div class="authenticator-device">
+            <div class="authenticator-header">
+              <div class="authenticator-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                <span>CyberFortress Authenticator</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-family: var(--font-mono); color: var(--accent-neon-green);">
+                <span class="pulse-dot" style="width: 6px; height: 6px; background-color: var(--accent-neon-green);"></span>
+                <span>TOTP SYNCED</span>
+              </div>
+            </div>
+
+            <!-- Virtual Display -->
+            <div class="authenticator-token-box">
+              <div style="font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono); color: var(--text-muted); margin-bottom: 0.35rem; letter-spacing: 0.05em;" id="authAccountDisplay">
+                Account: analyst@cyberfortress.internal
+              </div>
+              <div class="authenticator-code" id="generatedOtp">
+                --- ---
+              </div>
+
+              <!-- Animated 30-Second Countdown Progress Bar -->
+              <div class="authenticator-timer-bar-wrap">
+                <div class="authenticator-timer-bar" id="otpProgressBar"></div>
+              </div>
+
+              <div class="authenticator-meta">
+                <span style="font-size: 0.75rem;">Time-Step: 30s RFC 6238</span>
+                <span class="authenticator-timer-text">Expires in: <strong id="otpCountdown" style="color: var(--accent-cyan);">30s</strong></span>
+              </div>
+            </div>
+
+            <!-- Quick Action Helpers -->
+            <div class="authenticator-actions">
+              <button type="button" id="btnCopyOtp" class="btn btn-secondary btn-sm" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span id="btnCopyText">Copy / Auto-Fill Code</span>
+              </button>
+              <button type="button" id="btnRegenOtp" class="btn btn-outline btn-sm" title="Manually cycle to fresh TOTP token">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span>Cycle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Error Alert Box (Hidden Initially) -->
+          <div id="mfaErrorAlert" class="alert-error cyber-card" style="display: none; padding: 0.85rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; border-radius: var(--radius-sm); align-items: center; gap: 0.75rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-crimson)" stroke-width="2" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div id="mfaErrorMessage" style="line-height: 1.4;">
+              AUTHENTICATION REJECTED // INVALID TOTP CODE.
+            </div>
+          </div>
+
+          <!-- OTP Input Form -->
+          <form id="formOtpAuth">
+            <div class="form-group">
+              <label for="otpInput" class="form-label" style="display: flex; justify-content: space-between;">
+                <span>Enter 6-Digit Authenticator Code</span>
+                <span style="font-size: 0.75rem; color: var(--accent-cyan); font-weight: 500;">Format: 6 Digits</span>
+              </label>
+              <input type="text" id="otpInput" class="form-input otp-input-large" placeholder="&bull; &bull; &bull; &bull; &bull; &bull;" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required autocomplete="one-time-code">
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+              <button type="button" id="btnBackToLogin" class="btn btn-secondary" style="flex: 1;">
+                &larr; Back
+              </button>
+              <button type="submit" id="btnStep2Submit" class="btn btn-emerald" style="flex: 2; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Authenticate Session</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ==================================================================
+             STAGE 3: Verification Result (ACCESS GRANTED // ZERO-TRUST VERIFIED)
+             ================================================================== -->
+        <div id="mfaStageSuccess" style="display: none;">
+          <div class="zero-trust-chamber">
+            <div class="zero-trust-badge">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </div>
+
+            <span class="badge badge-safe" style="letter-spacing: 0.1em; font-size: 0.75rem; margin-bottom: 0.5rem; display: inline-block;">
+              ZERO-TRUST VERIFIED
+            </span>
+            <h2 style="font-size: 1.65rem; color: var(--accent-neon-green); margin-bottom: 0.5rem;">
+              ACCESS GRANTED // ZERO-TRUST VERIFIED
+            </h2>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); max-width: 480px; margin: 0 auto 1.5rem;">
+              Dual-factor cryptographic handshake established. Both <strong>Knowledge Factor</strong> (password) and <strong>Possession Factor</strong> (TOTP hardware/app token) were authenticated.
+            </p>
+
+            <!-- Live Session Telemetry HUD Table -->
+            <div class="session-telemetry-grid">
+              <div class="telemetry-tile">
+                <div class="telemetry-tile-label">Principal Identity</div>
+                <div class="telemetry-tile-val cyan" id="telemetryUser">analyst@cyberfortress.internal</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-tile-label">Session Token</div>
+                <div class="telemetry-tile-val emerald" id="telemetryToken">SES-9284-F09B-SEC</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-tile-label">Verification Factors</div>
+                <div class="telemetry-tile-val">Knowledge + Possession (2/2)</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-tile-label">Cipher Handshake</div>
+                <div class="telemetry-tile-val">AES-256-GCM / TLS 1.3</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-tile-label">Assurance Level</div>
+                <div class="telemetry-tile-val emerald">NIST SP 800-63B AAL2</div>
+              </div>
+              <div class="telemetry-tile">
+                <div class="telemetry-tile-label">SOC Incident Status</div>
+                <div class="telemetry-tile-val cyan" id="telemetrySocStatus">Dispatched &rarr; Event # Low</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2rem;">
+              <button type="button" id="btnResetMfa" class="btn btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                <span>Reset Simulation</span>
+              </button>
+              <a href="soc-dashboard.html" class="btn btn-primary">
+                <span>View Incident in Mini SOC</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ====================================================================
+           Right Column: Educational Deep-Dive & Architecture Pillars
+           ==================================================================== -->
+      <div style="display: flex; flex-direction: column; gap: 1.75rem;">
+        
+        <!-- Card 1: The Three Core Authentication Factors -->
+        <div class="cyber-card hud-frame">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.15rem; color: var(--accent-cyan);">The Three Core Authentication Factors</h3>
+            <span class="badge badge-info" style="font-size: 0.7rem;">NIST SP 800-63</span>
+          </div>
+          
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.85rem;">
+            <!-- Factor 1 -->
+            <div style="background: rgba(2, 6, 14, 0.7); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-cyan);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <strong style="color: var(--accent-cyan);">1. Something You Know (Knowledge)</strong>
+                <span style="font-size: 0.72rem; color: var(--accent-amber); font-family: var(--font-mono);">HIGH RISK ALONE</span>
+              </div>
+              <div style="color: var(--text-secondary); margin-top: 0.25rem; line-height: 1.45;">
+                Passwords, passphrases, PIN numbers, and security questions. Vulnerable to credential stuffing, dictionary attacks, phishing, and third-party data breaches.
+              </div>
+            </div>
+
+            <!-- Factor 2 -->
+            <div style="background: rgba(2, 6, 14, 0.7); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-neon-green);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <strong style="color: var(--accent-neon-green);">2. Something You Have (Possession)</strong>
+                <span style="font-size: 0.72rem; color: var(--accent-emerald); font-family: var(--font-mono);">CRITICAL BARRIER</span>
+              </div>
+              <div style="color: var(--text-secondary); margin-top: 0.25rem; line-height: 1.45;">
+                Smartphone authenticator apps (Google/Microsoft Authenticator), hardware security keys (FIDO2 / YubiKey), and hardware tokens. Requires physical custody of the second factor.
+              </div>
+            </div>
+
+            <!-- Factor 3 -->
+            <div style="background: rgba(2, 6, 14, 0.7); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--accent-amber);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <strong style="color: var(--accent-amber);">3. Something You Are (Inherence)</strong>
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">BIOMETRIC</span>
+              </div>
+              <div style="color: var(--text-secondary); margin-top: 0.25rem; line-height: 1.45;">
+                Biometric markers: fingerprint sensors, facial recognition (FaceID), iris scans, and behavioral telemetry.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: How TOTP Works Under the Hood -->
+        <div class="cyber-card">
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.85rem; color: var(--accent-neon-green); display: flex; align-items: center; gap: 0.5rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            How TOTP (RFC 6238) Works Under the Hood
+          </h3>
+          <p style="font-size: 0.85rem; line-height: 1.55; color: var(--text-secondary); margin-bottom: 0.85rem;">
+            TOTP generates cryptographic one-time passcodes without needing SMS or network access on the authenticator device:
+          </p>
+          <div style="background: rgba(3, 7, 18, 0.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-cyan); line-height: 1.6;">
+            1. Shared Secret Key: K (provisioned via QR code)<br>
+            2. Unix Timestamp: T = floor((CurrentTime - T0) / 30s)<br>
+            3. HMAC-SHA1 Hash: H = HMAC_SHA1(K, T)<br>
+            4. Truncation: 6-Digit Decimal Code = Truncate(H) % 10^6
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.75rem;">
+            Because both server and app know secret <code style="color: var(--accent-cyan);">K</code> and synchronize to UTC, they compute identical numbers simultaneously. Old tokens expire irrevocably every 30 seconds.
+          </p>
+        </div>
+
+        <!-- Card 3: Why Password-Only Auth Fails -->
+        <div class="cyber-card">
+          <h3 style="font-size: 1.15rem; margin-bottom: 0.75rem; color: var(--accent-crimson); display: flex; align-items: center; gap: 0.5rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Why Password-Only Authentication Fails
+          </h3>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary);">
+            According to cybersecurity incident reports, over <strong>80% of enterprise breaches</strong> stem from stolen, reused, or brute-forced passwords. Stolen passwords from unrelated breaches are weaponized in automated <em>credential stuffing</em> attacks.
+          </p>
+          <div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(239, 68, 68, 0.08); border-left: 3px solid var(--accent-crimson); font-size: 0.82rem; color: #fca5a5;">
+            <strong>MFA Neutralization:</strong> Enforcing MFA prevents over <strong>99.9%</strong> of automated account hijacking attempts, even when adversaries have accurate usernames and passwords.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ======================================================================
+       3. Shared Standard Footer
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        
+        <!-- Brand & Mission Column -->
+        <div class="footer-brand">
+          <div class="brand">
+            <div class="brand-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="brand-title">
+              <span>CYBERFORTRESS</span>
+              <span class="brand-badge">ICT SEMESTER PROJECT</span>
+            </div>
+          </div>
+          <p>
+            An interactive cybersecurity educational platform combining hands-on attack simulation, defense controls, awareness, and security monitoring.
+          </p>
+          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">
+            Project Motto: Learn. Simulate. Detect. Defend.
+          </div>
+        </div>
+
+        <!-- Modules Navigation Column -->
+        <div>
+          <h4 class="footer-heading">Features</h4>
+          <ul class="footer-links">
+            <li><a href="password-checker.html">Password Checker</a></li>
+            <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
+            <li><a href="mfa-demo.html">MFA Demonstration</a></li>
+            <li><a href="attack-defense.html">Attack & Defense</a></li>
+            <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
+            <li><a href="ctf-challenges.html">CTF Challenges</a></li>
+          </ul>
+        </div>
+
+        <!-- Academic & Team Distribution Column -->
+        <div>
+          <h4 class="footer-heading">Team Roles</h4>
+          <ul class="footer-links" style="font-size: 0.85rem;">
+            <li><strong style="color: var(--accent-cyan);">Member 1:</strong> Frontend & UI/UX</li>
+            <li><strong style="color: var(--accent-emerald);">Member 2:</strong> Backend & SQLite</li>
+            <li><strong style="color: var(--accent-amber);">Member 3:</strong> SOC, CTF & Testing</li>
+            <li style="margin-top: 0.5rem; color: var(--text-muted);">BS Cybersecurity — Sem 1</li>
+          </ul>
+        </div>
+
+        <!-- Technology Stack Column -->
+        <div>
+          <h4 class="footer-heading">Tech Architecture</h4>
+          <ul class="footer-links">
+            <li><span style="color: var(--text-secondary);">HTML5 & CSS3 Variables</span></li>
+            <li><span style="color: var(--text-secondary);">Vanilla JavaScript ES6</span></li>
+            <li><span style="color: var(--text-secondary);">Python Flask Backend</span></li>
+            <li><span style="color: var(--text-secondary);">SQLite Database</span></li>
+            <li><span style="color: var(--text-secondary);">Chart.js Telemetry</span></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Footer Bottom Bar -->
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026 CyberFortress. Educational Simulation Platform. Controlled Sandbox Environment.
+        </div>
+        <div class="footer-status-pill">
+          <span class="pulse-dot" style="width: 6px; height: 6px;"></span>
+          <span id="systemClock">SENTINEL_ONLINE</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript Engine -->
+  <script src="js/main.js?v=final"></script>
+
+  <!-- ======================================================================
+       4. Interactive MFA Controller Script
+       ====================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Simulation State
+      let currentOtp = '';
+      let countdownSeconds = 30;
+      let countdownTimerId = null;
+      let activeUsername = 'analyst@cyberfortress.internal';
+
+      // DOM Elements — Stages
+      const stage1 = document.getElementById('mfaStage1');
+      const stage2 = document.getElementById('mfaStage2');
+      const stageSuccess = document.getElementById('mfaStageSuccess');
+
+      // Tracker Nodes
+      const trackerStep1 = document.getElementById('trackerStep1');
+      const trackerStep2 = document.getElementById('trackerStep2');
+      const trackerStep3 = document.getElementById('trackerStep3');
+      const badgeStep1 = document.getElementById('badgeStep1');
+      const badgeStep2 = document.getElementById('badgeStep2');
+      const badgeStep3 = document.getElementById('badgeStep3');
+      const divider1 = document.getElementById('divider1');
+      const divider2 = document.getElementById('divider2');
+
+      // Step 1 Form Controls
+      const formPrimary = document.getElementById('formPrimaryAuth');
+      const inputUsername = document.getElementById('mfaUsername');
+      const inputPassword = document.getElementById('mfaPassword');
+      const presetButtons = document.querySelectorAll('[data-preset-user]');
+
+      // Step 2 Authenticator Controls
+      const formOtp = document.getElementById('formOtpAuth');
+      const otpInput = document.getElementById('otpInput');
+      const generatedOtpEl = document.getElementById('generatedOtp');
+      const countdownEl = document.getElementById('otpCountdown');
+      const progressBarEl = document.getElementById('otpProgressBar');
+      const accountDisplayEl = document.getElementById('authAccountDisplay');
+      const btnCopyOtp = document.getElementById('btnCopyOtp');
+      const btnCopyText = document.getElementById('btnCopyText');
+      const btnRegenOtp = document.getElementById('btnRegenOtp');
+      const btnBack = document.getElementById('btnBackToLogin');
+      const errorAlertEl = document.getElementById('mfaErrorAlert');
+      const errorMessageEl = document.getElementById('mfaErrorMessage');
+
+      // Step 3 Telemetry Controls
+      const btnReset = document.getElementById('btnResetMfa');
+      const telemetryUser = document.getElementById('telemetryUser');
+      const telemetryToken = document.getElementById('telemetryToken');
+      const telemetrySocStatus = document.getElementById('telemetrySocStatus');
+
+      /**
+       * Preset Identity Selection
+       */
+      presetButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const user = btn.getAttribute('data-preset-user');
+          const pass = btn.getAttribute('data-preset-pass');
+          if (user && pass && inputUsername && inputPassword) {
+            inputUsername.value = user;
+            inputPassword.value = pass;
+            // Visual feedback highlight
+            inputUsername.style.borderColor = 'var(--accent-cyan)';
+            inputPassword.style.borderColor = 'var(--accent-cyan)';
+            setTimeout(() => {
+              inputUsername.style.borderColor = '';
+              inputPassword.style.borderColor = '';
+            }, 500);
+          }
+        });
+      });
+
+      /**
+       * Cryptographic-quality 6-digit OTP Generator
+       */
+      function generateNewOtp() {
+        // Use browser crypto API if available
+        let randomNum;
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          randomNum = (arr[0] % 900000) + 100000;
+        } else {
+          randomNum = Math.floor(100000 + Math.random() * 900000);
+        }
+
+        currentOtp = String(randomNum);
+        
+        // Format display as "XXX XXX"
+        generatedOtpEl.textContent = `${currentOtp.slice(0, 3)} ${currentOtp.slice(3)}`;
+        generatedOtpEl.classList.add('pulse');
+        setTimeout(() => generatedOtpEl.classList.remove('pulse'), 400);
+
+        countdownSeconds = 30;
+        updateTimerDisplay();
+      }
+
+      /**
+       * Updates the 30-Second Countdown and Visual Bar
+       */
+      function updateTimerDisplay() {
+        if (countdownEl) countdownEl.textContent = `${countdownSeconds}s`;
+
+        const percent = (countdownSeconds / 30) * 100;
+        if (progressBarEl) {
+          progressBarEl.style.width = `${percent}%`;
+
+          // Color shift based on urgency
+          if (countdownSeconds <= 5) {
+            progressBarEl.style.backgroundColor = 'var(--accent-crimson)';
+            progressBarEl.style.boxShadow = '0 0 8px var(--accent-crimson)';
+            countdownEl.style.color = 'var(--accent-crimson)';
+          } else if (countdownSeconds <= 10) {
+            progressBarEl.style.backgroundColor = 'var(--accent-amber)';
+            progressBarEl.style.boxShadow = '0 0 8px var(--accent-amber)';
+            countdownEl.style.color = 'var(--accent-amber)';
+          } else {
+            progressBarEl.style.backgroundColor = 'var(--accent-cyan)';
+            progressBarEl.style.boxShadow = '0 0 8px var(--accent-cyan)';
+            countdownEl.style.color = 'var(--accent-cyan)';
+          }
+        }
+      }
+
+      /**
+       * Starts the live 30s TOTP countdown interval
+       */
+      function startOtpCycle() {
+        if (countdownTimerId) clearInterval(countdownTimerId);
+        generateNewOtp();
+
+        countdownTimerId = setInterval(() => {
+          countdownSeconds--;
+          updateTimerDisplay();
+
+          if (countdownSeconds <= 0) {
+            // Auto-refresh when time reaches 0s
+            generateNewOtp();
+          }
+        }, 1000);
+      }
+
+      /**
+       * Step 1 Submit Handler — Credentials Verified -> Trigger Step 2
+       */
+      formPrimary.addEventListener('submit', (e) => {
+        e.preventDefault();
+        activeUsername = inputUsername.value.trim() || 'analyst@cyberfortress.internal';
+
+        // Update Step 2 account display
+        if (accountDisplayEl) {
+          accountDisplayEl.textContent = `Account: ${activeUsername}`;
+        }
+
+        // Transition Stage
+        stage1.style.display = 'none';
+        stage2.style.display = 'block';
+        stageSuccess.style.display = 'none';
+
+        // Update Tracker
+        trackerStep1.className = 'mfa-step-node completed';
+        badgeStep1.innerHTML = '&#10003;';
+        divider1.className = 'mfa-step-divider active';
+        trackerStep2.className = 'mfa-step-node active';
+
+        // Clear previous error
+        hideError();
+
+        // Start Authenticator Cycle
+        startOtpCycle();
+
+        // Focus and reset OTP Input
+        otpInput.value = '';
+        setTimeout(() => otpInput.focus(), 150);
+      });
+
+      /**
+       * Copy / Auto-Fill Code Helper
+       */
+      btnCopyOtp.addEventListener('click', () => {
+        if (!currentOtp) return;
+
+        // Auto-fill into input field
+        otpInput.value = currentOtp;
+        otpInput.focus();
+
+        // Copy to system clipboard
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentOtp).catch(() => {});
+        }
+
+        // Visual feedback on button
+        const originalText = btnCopyText.textContent;
+        btnCopyText.textContent = 'Auto-Filled!';
+        btnCopyOtp.style.borderColor = 'var(--accent-neon-green)';
+        btnCopyOtp.style.color = 'var(--accent-neon-green)';
+
+        setTimeout(() => {
+          btnCopyText.textContent = originalText;
+          btnCopyOtp.style.borderColor = '';
+          btnCopyOtp.style.color = '';
+        }, 1500);
+
+        hideError();
+      });
+
+      /**
+       * Manual Cycle Token Helper
+       */
+      btnRegenOtp.addEventListener('click', () => {
+        generateNewOtp();
+        hideError();
+      });
+
+      /**
+       * Allow only numeric input in OTP field
+       */
+      otpInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        if (e.target.value.length === 6) {
+          hideError();
+        }
+      });
+
+      /**
+       * Step 2 Submit Handler — OTP Verification
+       */
+      formOtp.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = otpInput.value.trim();
+
+        if (entered.length !== 6) {
+          showError('Please enter a complete 6-digit verification code.');
+          return;
+        }
+
+        // Asynchronous Verification with Backend (records event in SQLite)
+        let backendOk = false;
+        try {
+          const res = await fetch('/api/mfa/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: activeUsername,
+              otp: entered,
+              expected_otp: currentOtp
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          backendOk = res.ok && data.success;
+        } catch (err) {
+          // Fallback to client-side verification if offline / static mode
+          console.warn('Backend API unreachable, falling back to local verification:', err);
+          backendOk = (entered === currentOtp);
+        }
+
+        // Evaluate Result
+        if (entered === currentOtp || backendOk) {
+          // Success!
+          if (countdownTimerId) clearInterval(countdownTimerId);
+
+          hideError();
+          stage2.style.display = 'none';
+          stageSuccess.style.display = 'block';
+
+          // Update Progress Tracker to Step 3
+          trackerStep2.className = 'mfa-step-node completed';
+          badgeStep2.innerHTML = '&#10003;';
+          divider2.className = 'mfa-step-divider completed';
+          trackerStep3.className = 'mfa-step-node active completed';
+          badgeStep3.innerHTML = '&#10003;';
+
+          // Populate Session Telemetry
+          if (telemetryUser) telemetryUser.textContent = activeUsername;
+          if (telemetryToken) {
+            const randHex = Math.random().toString(16).substring(2, 8).toUpperCase();
+            telemetryToken.textContent = `SES-${Math.floor(1000 + Math.random() * 9000)}-${randHex}-SEC`;
+          }
+          if (telemetrySocStatus) {
+            telemetrySocStatus.textContent = `Dispatched \u2192 Event Low (Reviewed)`;
+          }
+        } else {
+          // Failure: Wrong or expired code
+          showError(
+            `AUTHENTICATION REJECTED // INVALID TOTP CODE. The entered token "${entered}" does not match the active authenticator code (${currentOtp}). Unauthorized attempt logged to SQLite security telemetry.`
+          );
+          otpInput.style.borderColor = 'var(--accent-crimson)';
+          otpInput.classList.add('pulse');
+          setTimeout(() => {
+            otpInput.classList.remove('pulse');
+          }, 400);
+        }
+      });
+
+      function showError(msg) {
+        if (errorAlertEl && errorMessageEl) {
+          errorMessageEl.textContent = msg;
+          errorAlertEl.style.display = 'flex';
+        }
+      }
+
+      function hideError() {
+        if (errorAlertEl) {
+          errorAlertEl.style.display = 'none';
+        }
+        if (otpInput) {
+          otpInput.style.borderColor = '';
+        }
+      }
+
+      /**
+       * Back to Step 1
+       */
+      btnBack.addEventListener('click', () => {
+        if (countdownTimerId) clearInterval(countdownTimerId);
+        hideError();
+
+        stage2.style.display = 'none';
+        stage1.style.display = 'block';
+
+        // Revert Tracker to Step 1
+        trackerStep1.className = 'mfa-step-node active';
+        badgeStep1.textContent = '1';
+        divider1.className = 'mfa-step-divider';
+        trackerStep2.className = 'mfa-step-node';
+        badgeStep2.textContent = '2';
+      });
+
+      /**
+       * Reset Entire Simulation
+       */
+      btnReset.addEventListener('click', () => {
+        if (countdownTimerId) clearInterval(countdownTimerId);
+        hideError();
+
+        stageSuccess.style.display = 'none';
+        stage2.style.display = 'none';
+        stage1.style.display = 'block';
+
+        // Reset Tracker
+        trackerStep1.className = 'mfa-step-node active';
+        badgeStep1.textContent = '1';
+        divider1.className = 'mfa-step-divider';
+
+        trackerStep2.className = 'mfa-step-node';
+        badgeStep2.textContent = '2';
+        divider2.className = 'mfa-step-divider';
+
+        trackerStep3.className = 'mfa-step-node';
+        badgeStep3.textContent = '3';
+
+        // Clear input
+        otpInput.value = '';
+      });
+    });
+  </script>
+</body>
+</html>

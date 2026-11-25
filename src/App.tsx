@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { DashboardView } from './components/DashboardView';
 import { PhishingDemoModule } from './components/PhishingDemoModule';
+import { PasswordCheckerModule } from './components/PasswordCheckerModule';
+import { MfaDemoModule } from './components/MfaDemoModule';
 import { ComingSoonModule } from './components/ComingSoonModule';
 import { LandingPageView } from './components/LandingPageView';
 import { QuickCopilotModal } from './components/QuickCopilotModal';
@@ -12,7 +14,7 @@ import { initialUserStats } from './data/mockData';
 import { ModuleId, UserStats } from './types';
 
 export const App: React.FC = () => {
-  const [currentModule, setCurrentModule] = useState<ModuleId>('landing');
+  const [currentModule, setCurrentModule] = useState<ModuleId>('dashboard');
   const [stats, setStats] = useState<UserStats>(() => {
     const saved = localStorage.getItem('cyberfortress_stats');
     if (saved) {
@@ -145,3 +147,4 @@ export const App: React.FC = () => {
 };
 
 export default App;
+

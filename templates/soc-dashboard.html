@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CyberFortress — Mini SOC Dashboard. Security Operations Center telemetry, incident logging, alert triage, and Chart.js analytics.">
+  <title>Mini SOC Dashboard — CyberFortress</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Core Global Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=elegant">
+  <style>
+    /* SOC Dashboard Specific Styles */
+    .soc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .soc-stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition-normal);
+    }
+    .soc-stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+    }
+    .soc-stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+    .soc-stat-card.total::before { background: var(--accent-cyan); }
+    .soc-stat-card.critical::before { background: var(--accent-rose); }
+    .soc-stat-card.investigating::before { background: var(--accent-amber); }
+    .soc-stat-card.reviewed::before { background: var(--accent-emerald); }
+
+    .soc-stat-val {
+      font-size: 2.25rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+      margin: 0.5rem 0 0.25rem;
+    }
+    .soc-stat-lbl {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .chart-container-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      min-height: 280px;
+    }
+
+    .table-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+    .soc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .soc-table th {
+      background: rgba(10, 17, 34, 0.95);
+      padding: 0.85rem 1rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .soc-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+    .soc-table tr:hover {
+      background: rgba(0, 240, 255, 0.03);
+    }
+
+    /* Modal / Drawer for incident details */
+    .soc-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .soc-modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-focus);
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      padding: 2rem;
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand" aria-label="CyberFortress Home">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>CYBERFORTRESS</span>
+          <span class="brand-badge">SENTINEL v1.0</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="password-checker.html" class="nav-link">Password Checker</a></li>
+          <li><a href="mfa-demo.html" class="nav-link">MFA Demo</a></li>
+          <li><a href="phishing-simulator.html" class="nav-link">Phishing Simulator</a></li>
+          <li><a href="attack-defense.html" class="nav-link">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html" class="nav-link active">Mini SOC</a></li>
+          <li><a href="ctf-challenges.html" class="nav-link">CTF Arena</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <button id="btnGenerateMock" class="btn btn-emerald btn-sm">
+          <span>+ Trigger Alert</span>
+        </button>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+
+    <!-- Page Header -->
+    <div class="section-header" style="margin-bottom: 2rem;">
+      <span class="badge badge-cyan">TELEMETRY & OPERATIONS // FEATURE 5</span>
+      <h1 style="margin-top: 0.75rem;">Mini SOC Incident Monitoring Dashboard</h1>
+      <p>
+        Monitor simulated cyber security alerts, triage incidents by severity, analyze telemetry charts powered by Chart.js, and manage alert lifecycle statuses backed by SQLite.
+      </p>
+    </div>
+
+    <!-- Stats Ribbon -->
+    <div class="soc-stats-grid hud-frame">
+      <div class="soc-stat-card total">
+        <div class="soc-stat-lbl">Total Security Events</div>
+        <div class="soc-stat-val" id="statTotal" style="color: var(--accent-cyan);">--</div>
+        <small style="color: var(--text-muted); font-size: 0.75rem;">All logged telemetry</small>
+      </div>
+      <div class="soc-stat-card critical">
+        <div class="soc-stat-lbl">Critical & High Alerts</div>
+        <div class="soc-stat-val" id="statCritical" style="color: var(--accent-rose);">--</div>
+        <small style="color: var(--text-muted); font-size: 0.75rem;">Immediate response required</small>
+      </div>
+      <div class="soc-stat-card investigating">
+        <div class="soc-stat-lbl">Under Investigation</div>
+        <div class="soc-stat-val" id="statInvestigating" style="color: var(--accent-amber);">--</div>
+        <small style="color: var(--text-muted); font-size: 0.75rem;">Active analyst workflow</small>
+      </div>
+      <div class="soc-stat-card reviewed">
+        <div class="soc-stat-lbl">Reviewed & Resolved</div>
+        <div class="soc-stat-val" id="statReviewed" style="color: var(--accent-emerald);">--</div>
+        <small style="color: var(--text-muted); font-size: 0.75rem;">Mitigated incidents</small>
+      </div>
+    </div>
+
+    <!-- Chart.js Visualization Grid -->
+    <div class="charts-grid">
+      <!-- Chart 1: Severity Distribution -->
+      <div class="chart-container-box hud-frame">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1rem; color: var(--text-primary);">Alert Severity Distribution</h3>
+          <span class="badge badge-cyan">Chart.js</span>
+        </div>
+        <div style="position: relative; height: 230px; display: flex; justify-content: center;">
+          <canvas id="severityChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Event Categories -->
+      <div class="chart-container-box hud-frame">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1rem; color: var(--text-primary);">Security Incident Categories</h3>
+          <span class="badge badge-emerald">Telemetry Feed</span>
+        </div>
+        <div style="position: relative; height: 230px;">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Filter & Controls -->
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Filters:</span>
+        
+        <select id="filterSeverity" class="form-input" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+          <option value="ALL">All Severities</option>
+          <option value="Critical">Critical</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+
+        <select id="filterStatus" class="form-input" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+          <option value="ALL">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="Investigating">Investigating</option>
+          <option value="Reviewed">Reviewed</option>
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <button id="btnRefresh" class="btn btn-outline btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Security Events Table -->
+    <div class="table-container hud-frame">
+      <table class="soc-table" id="socTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Event Type</th>
+            <th>Severity</th>
+            <th>Source IP</th>
+            <th>Target Service</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="socTableBody">
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              Loading security telemetry from SQLite...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- Incident Investigation Modal -->
+  <div class="soc-modal-backdrop" id="incidentModal">
+    <div class="soc-modal">
+      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.25rem;">
+        <div>
+          <span class="badge badge-cyan" id="modalSeverity">Severity</span>
+          <h2 style="font-size: 1.25rem; margin-top: 0.5rem;" id="modalTitle">Incident Details</h2>
+        </div>
+        <button id="modalCloseBtn" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem; line-height: 1;">&times;</button>
+      </div>
+
+      <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem; background: var(--bg-primary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        <p><strong>Event ID:</strong> #<span id="modalEventId"></span></p>
+        <p><strong>Timestamp:</strong> <span id="modalTimestamp"></span></p>
+        <p><strong>Source IP:</strong> <span id="modalSourceIp" style="color: var(--accent-rose);"></span></p>
+        <p><strong>Target:</strong> <span id="modalTarget"></span></p>
+      </div>
+
+      <h4 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--text-primary);">Description & Telemetry:</h4>
+      <p id="modalDesc" style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+
+      <h4 style="font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--text-primary);">Update Triage Status:</h4>
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+        <button class="btn btn-outline btn-sm triage-btn" data-status="Open">Open</button>
+        <button class="btn btn-outline btn-sm triage-btn" data-status="Investigating">Investigating</button>
+        <button class="btn btn-emerald btn-sm triage-btn" data-status="Reviewed">Reviewed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <span class="brand-title">CYBERFORTRESS</span>
+        </div>
+        <p class="footer-tagline">
+          Empowering defenders through hands-on cyber attack simulations, zero-storage cryptographic auditing, and security awareness.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Learning Modules</h4>
+        <ul class="footer-links">
+          <li><a href="password-checker.html">Password Checker</a></li>
+          <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
+          <li><a href="mfa-demo.html">MFA Demonstration</a></li>
+          <li><a href="attack-defense.html">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
+          <li><a href="ctf-challenges.html">CTF Challenges</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">System Telemetry</h4>
+        <div class="footer-status-pill">
+          <span class="status-dot"></span>
+          <span>Core Modules: Active (6/6)</span>
+        </div>
+        <div class="footer-status-pill" style="margin-top: 0.5rem;">
+          <span class="status-dot" style="background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan);"></span>
+          <span id="footerClock">UTC 00:00:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 CyberFortress Sentinel. Academic Cybersecurity ICT Project. Motto: Learn. Simulate. Detect. Defend.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=final"></script>
+  <script src="js/soc-dashboard.js?v=final"></script>
+</body>
+</html>

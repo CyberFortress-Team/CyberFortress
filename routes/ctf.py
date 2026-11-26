@@ -2,6 +2,7 @@ import hashlib
 import sqlite3
 from flask import Blueprint, jsonify, request
 from db import get_db, log_security_event
+from routes.audit import log_security_audit
 from routes.rate_limit import auth_rate_limiter, get_client_ip, rate_limit_response
 
 ctf_bp = Blueprint('ctf', __name__, url_prefix='/api/ctf')
@@ -127,6 +128,7 @@ def submit_flag():
         }), 200
     else:
         auth_rate_limiter.record_failure('ctf_submit', client_ip)
+        log_security_audit('ctf_invalid_flag', challenge_id=challenge_id, path=request.path)
         return jsonify({
             'status': 'error',
             'correct': False,

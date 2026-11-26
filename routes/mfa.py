@@ -3,6 +3,7 @@ import time
 import uuid
 from flask import Blueprint, jsonify, request
 from db import log_security_event
+from routes.audit import log_security_audit
 from routes.rate_limit import auth_rate_limiter, get_client_ip, rate_limit_response
 
 mfa_bp = Blueprint('mfa', __name__, url_prefix='/api/mfa')
@@ -221,6 +222,7 @@ def mfa_verify():
     session = MFA_SESSIONS.get(session_id)
     if not session:
         auth_rate_limiter.record_failure('mfa_verify', client_ip)
+        log_security_audit('mfa_otp_failed', reason='invalid_or_expired_session', path=request.path)
         return jsonify({
             'status': 'error',
             'message': 'MFA session expired or invalid. Please re-authenticate at step 1.'
@@ -257,6 +259,7 @@ def mfa_verify():
         # Failed verification
         auth_rate_limiter.record_failure('mfa_verify', client_ip)
         username = session['username']
+        log_security_audit('mfa_otp_failed', username=username, attempts=session['attempts'], path=request.path)
         log_security_event(
             'MFA Verification Failure',
             'High',

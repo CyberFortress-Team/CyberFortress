@@ -121,11 +121,17 @@ try {
         throw "Flask server did not become ready on $BaseUrl within timeout. $errText"
     }
 
-    # 1. Health & observability headers
+    # 1. Health & OpenAPI Docs
     Invoke-ApiTest -Name "Health Check" -Method "GET" -Path "/api/health" -ExpectedStatus 200 -Assert {
         param($d, $h)
         if ($d.status -ne "online") { throw "Unexpected status" }
         if ($h -notmatch "X-Response-Time-Ms:") { throw "Missing X-Response-Time-Ms header" }
+    } | Out-Null
+
+    Invoke-ApiTest -Name "OpenAPI Docs" -Method "GET" -Path "/api/docs" -ExpectedStatus 200 -Assert {
+        param($d)
+        if ($d.openapi -ne "3.0.3") { throw "Expected OpenAPI 3.0.3" }
+        if ($d.endpoint_count -lt 19) { throw "Expected at least 19 endpoints" }
     } | Out-Null
 
     # 2. Attack & Defense Simulator

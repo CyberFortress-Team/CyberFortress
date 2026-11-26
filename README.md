@@ -114,9 +114,19 @@ python app.py
 
 ### Running the Automated Test Suite
 ```bash
-# Run all 27 unit and integration tests
-python -m unittest tests/test_backend.py
+# Run all 34 unit and integration tests
+python -m unittest tests/test_backend.py -v
 ```
+
+```powershell
+# Run live HTTP smoke tests against all endpoints
+powershell -ExecutionPolicy Bypass -File tests/smoke_test.ps1
+```
+
+### Security Hardening & Production Controls
+- **Database Concurrency & Integrity (`db.py`, `schema.sql`):** SQLite runs with `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 5000` (5000ms), `PRAGMA foreign_keys = ON`, `CHECK (score BETWEEN 0 AND 100)` on `quiz_results`, and `UNIQUE(challenge_id)` on `ctf_scores` to prevent duplicate point awards.
+- **Sliding-Window Per-IP Rate Limiting (`routes/rate_limit.py`):** Returns HTTP `429 Too Many Requests` (with `Retry-After` header and `retry_after_seconds`) after 5 failed attempts within 60 seconds per client IP on `POST /api/mfa/login`, `POST /api/mfa/verify`, and `POST /api/ctf/submit`.
+- **Request Validation & Observability (`app.py`, `config.py`):** Enforces `MAX_CONTENT_LENGTH = 16384` bytes (`413`), strict `application/json` `Content-Type` validation (`415`) and JSON syntax checking (`400`) on `POST`/`PUT`/`PATCH /api/*`, security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), and `X-Response-Time-Ms` latency telemetry on every response.
 
 ### SQLite Database Schema (5 Core Tables)
 - `quiz_results`: Stores Phishing Simulator attempts, quiz scores, and timestamps.
@@ -322,7 +332,7 @@ python -m unittest tests/test_backend.py
 }
 ```
 
-* **Endpoint:** `POST /api/mfa/compare`
+* **Endpoint:** `POST /api/mfa/compare` *(Supports `phishing_breach`, `credential_stuffing`, `session_hijacking`)*
 * **Request Body:**
 ```json
 {
@@ -351,7 +361,7 @@ python -m unittest tests/test_backend.py
 ---
 
 #### 4. Phishing Awareness Quiz (PRD Feature 1)
-* **Endpoint:** `POST /api/quiz/submit`
+* **Endpoint:** `POST /api/quiz/submit` *(Scores `< 60` automatically log a `Medium` SOC alert and include `event_id` + `soc_event_logged`)*
 * **Request Body:**
 ```json
 {
@@ -482,6 +492,36 @@ python -m unittest tests/test_backend.py
 }
 ```
 
+* **Endpoint:** `GET /api/soc/timeline?granularity=hour&limit=24` *(Time-series alert counts by `hour` or `day`)*
+* **Response (200 OK):**
+```json
+{
+  "status": "success",
+  "granularity": "hour",
+  "count": 1,
+  "timeline": [
+    {
+      "bucket": "2026-11-26 18:00",
+      "total": 11,
+      "critical": 3,
+      "high": 4,
+      "medium": 3,
+      "low": 1
+    }
+  ],
+  "chart_data": {
+    "labels": ["2026-11-26 18:00"],
+    "datasets": {
+      "total": [11],
+      "critical": [3],
+      "high": [4],
+      "medium": [3],
+      "low": [1]
+    }
+  }
+}
+```
+
 * **Endpoint:** `PATCH /api/soc/events/1`
 * **Request Body:**
 ```json
@@ -543,7 +583,7 @@ python -m unittest tests/test_backend.py
 }
 ```
 
-* **Endpoint:** `POST /api/ctf/submit`
+* **Endpoint:** `POST /api/ctf/submit` *(Rate-limited after 5 failed attempts/60s; prevents duplicate point awards when `already_solved: true`)*
 * **Request Body:**
 ```json
 {

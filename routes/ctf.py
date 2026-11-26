@@ -1,6 +1,8 @@
 import hashlib
+import sqlite3
 from flask import Blueprint, jsonify, request
 from db import get_db, log_security_event
+from routes.rate_limit import auth_rate_limiter, get_client_ip, rate_limit_response
 
 ctf_bp = Blueprint('ctf', __name__, url_prefix='/api/ctf')
 
@@ -42,17 +44,28 @@ def get_challenges():
 def submit_flag():
     """
     Validates a submitted CTF flag against the challenge's SHA-256 hash.
-    Upon successful solve, records points in ctf_scores and emits a SOC audit event.
+    Upon successful solve, records points in ctf_scores once per challenge
+    and emits a SOC audit event.
     """
+    client_ip = get_client_ip()
+    allowed, retry_after = auth_rate_limiter.check('ctf_submit', client_ip)
+    if not allowed:
+        return rate_limit_response(retry_after)
+
     data = request.get_json(silent=True) or {}
-    challenge_id = data.get('challenge_id')
+    raw_challenge_id = data.get('challenge_id')
     flag_input = (data.get('flag') or data.get('answer') or '').strip()
 
-    if not challenge_id or not flag_input:
+    if raw_challenge_id is None or not flag_input:
         return jsonify({
             'status': 'error',
             'message': 'Both challenge_id and flag are required.'
         }), 400
+
+    try:
+        challenge_id = int(raw_challenge_id)
+    except (ValueError, TypeError):
+        return jsonify({'status': 'error', 'message': 'challenge_id must be an integer.'}), 400
 
     db = get_db()
     challenge = db.execute(
@@ -63,13 +76,14 @@ def submit_flag():
     ).fetchone()
 
     if not challenge:
+        auth_rate_limiter.record_failure('ctf_submit', client_ip)
         return jsonify({'status': 'error', 'message': f'Challenge #{challenge_id} not found.'}), 404
 
     # Hash submitted flag and verify
     submitted_hash = hash_flag(flag_input)
 
     if submitted_hash == challenge['flag_hash']:
-        # Correct flag! Check if already solved
+        # Correct flag! Award points strictly once per challenge_id
         already_solved = db.execute(
             'SELECT score_id FROM ctf_scores WHERE challenge_id = ?',
             (challenge_id,)
@@ -77,21 +91,31 @@ def submit_flag():
 
         points_awarded = 0
         if not already_solved:
-            db.execute(
-                'INSERT INTO ctf_scores (challenge_id, score) VALUES (?, ?)',
-                (challenge_id, challenge['points'])
-            )
-            db.commit()
-            points_awarded = challenge['points']
+            try:
+                db.execute(
+                    'INSERT INTO ctf_scores (challenge_id, score) VALUES (?, ?)',
+                    (challenge_id, challenge['points'])
+                )
+                db.commit()
+                points_awarded = challenge['points']
 
-            # Cross-Feature Integration: Log flag capture to SOC dashboard
-            log_security_event(
-                'CTF Flag Captured',
-                'Low',
-                f'User solved CTF Challenge #{challenge_id} ("{challenge["challenge_title"]}") and earned {challenge["points"]} XP.',
-                'Reviewed'
-            )
+                # Cross-Feature Integration: Log flag capture to SOC dashboard
+                log_security_event(
+                    'CTF Flag Captured',
+                    'Low',
+                    f'User solved CTF Challenge #{challenge_id} ("{challenge["challenge_title"]}") and earned {challenge["points"]} XP.',
+                    'Reviewed'
+                )
+            except sqlite3.IntegrityError:
+                db.rollback()
+                already_solved = True
+                points_awarded = 0
 
+        message = (
+            f'Challenge "{challenge["challenge_title"]}" already solved. No duplicate points awarded.'
+            if already_solved
+            else f'Congratulations! Flag captured for "{challenge["challenge_title"]}".'
+        )
         return jsonify({
             'status': 'success',
             'correct': True,
@@ -99,9 +123,10 @@ def submit_flag():
             'challenge_title': challenge['challenge_title'],
             'points_awarded': points_awarded,
             'already_solved': already_solved,
-            'message': f'Congratulations! Flag captured for "{challenge["challenge_title"]}".'
+            'message': message
         }), 200
     else:
+        auth_rate_limiter.record_failure('ctf_submit', client_ip)
         return jsonify({
             'status': 'error',
             'correct': False,

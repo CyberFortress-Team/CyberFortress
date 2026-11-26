@@ -3,6 +3,7 @@ import time
 import uuid
 from flask import Blueprint, jsonify, request
 from db import log_security_event
+from routes.rate_limit import auth_rate_limiter, get_client_ip, rate_limit_response
 
 mfa_bp = Blueprint('mfa', __name__, url_prefix='/api/mfa')
 
@@ -132,6 +133,11 @@ def mfa_login():
     Validates username and password against demonstration credentials.
     Upon success, generates a time-sensitive 6-digit OTP and session token.
     """
+    client_ip = get_client_ip()
+    allowed, retry_after = auth_rate_limiter.check('mfa_login', client_ip)
+    if not allowed:
+        return rate_limit_response(retry_after)
+
     clean_expired_sessions()
     data = request.get_json(silent=True) or {}
     username = (data.get('username') or '').strip().lower()
@@ -145,6 +151,7 @@ def mfa_login():
 
     user = DEMO_USERS.get(username)
     if not user or user['password'] != password:
+        auth_rate_limiter.record_failure('mfa_login', client_ip)
         log_security_event(
             'Failed Primary Login',
             'Medium',
@@ -195,6 +202,11 @@ def mfa_verify():
     Validates submitted 6-digit OTP code against session token.
     Demonstrates successful vs. failed outcomes and logs audit events.
     """
+    client_ip = get_client_ip()
+    allowed, retry_after = auth_rate_limiter.check('mfa_verify', client_ip)
+    if not allowed:
+        return rate_limit_response(retry_after)
+
     clean_expired_sessions()
     data = request.get_json(silent=True) or {}
     session_id = data.get('session_id')
@@ -208,6 +220,7 @@ def mfa_verify():
 
     session = MFA_SESSIONS.get(session_id)
     if not session:
+        auth_rate_limiter.record_failure('mfa_verify', client_ip)
         return jsonify({
             'status': 'error',
             'message': 'MFA session expired or invalid. Please re-authenticate at step 1.'
@@ -242,6 +255,7 @@ def mfa_verify():
         }), 200
     else:
         # Failed verification
+        auth_rate_limiter.record_failure('mfa_verify', client_ip)
         username = session['username']
         log_security_event(
             'MFA Verification Failure',

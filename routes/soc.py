@@ -193,3 +193,63 @@ def create_security_event():
         'event_id': cursor.lastrowid,
         'message': 'Security event successfully recorded.'
     }), 201
+
+
+@soc_bp.route('/timeline', methods=['GET'])
+def get_soc_timeline():
+    """
+    Returns time-series alert counts grouped by hour or day for Chart.js visualizations.
+    """
+    granularity = (request.args.get('granularity') or 'hour').strip().lower()
+    limit = request.args.get('limit', default=24, type=int)
+
+    time_formats = {
+        'hour': '%Y-%m-%d %H:00',
+        'day': '%Y-%m-%d'
+    }
+    if granularity not in time_formats:
+        return jsonify({
+            'status': 'error',
+            'message': "Invalid granularity. Choose from 'hour' or 'day'."
+        }), 400
+
+    clamped_limit = max(1, min(limit, 168))
+    fmt = time_formats[granularity]
+
+    db = get_db()
+    rows = db.execute(
+        '''SELECT bucket, total, critical, high, medium, low
+           FROM (
+               SELECT
+                   strftime(?, timestamp) AS bucket,
+                   COUNT(*) AS total,
+                   SUM(CASE WHEN severity = 'Critical' THEN 1 ELSE 0 END) AS critical,
+                   SUM(CASE WHEN severity = 'High' THEN 1 ELSE 0 END) AS high,
+                   SUM(CASE WHEN severity = 'Medium' THEN 1 ELSE 0 END) AS medium,
+                   SUM(CASE WHEN severity = 'Low' THEN 1 ELSE 0 END) AS low
+               FROM security_events
+               GROUP BY bucket
+               ORDER BY bucket DESC
+               LIMIT ?
+           )
+           ORDER BY bucket ASC''',
+        (fmt, clamped_limit)
+    ).fetchall()
+
+    timeline = [dict(row) for row in rows]
+    return jsonify({
+        'status': 'success',
+        'granularity': granularity,
+        'count': len(timeline),
+        'timeline': timeline,
+        'chart_data': {
+            'labels': [item['bucket'] for item in timeline],
+            'datasets': {
+                'total': [item['total'] for item in timeline],
+                'critical': [item['critical'] for item in timeline],
+                'high': [item['high'] for item in timeline],
+                'medium': [item['medium'] for item in timeline],
+                'low': [item['low'] for item in timeline]
+            }
+        }
+    }), 200

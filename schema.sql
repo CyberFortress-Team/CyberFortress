@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS ctf_challenges (
 
 CREATE TABLE IF NOT EXISTS ctf_scores (
     score_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    challenge_id INTEGER NOT NULL,
+    challenge_id INTEGER NOT NULL UNIQUE,
     score INTEGER NOT NULL,
     completion_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (challenge_id) REFERENCES ctf_challenges(challenge_id) ON DELETE CASCADE

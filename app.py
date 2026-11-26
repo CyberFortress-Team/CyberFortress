@@ -1,6 +1,8 @@
 ﻿import os
-from flask import Flask, jsonify, send_from_directory
+import time
+from flask import Flask, g, jsonify, request, send_from_directory
 from flask_cors import CORS
+from werkzeug.exceptions import BadRequest
 from config import Config
 from db import close_db, init_db
 from routes import (
@@ -13,9 +15,9 @@ from routes import (
     ctf_bp
 )
 
-def create_app():
+def create_app(config_class=Config):
     app = Flask(__name__, static_folder='dist', template_folder='dist')
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
     # Initialize SQLite database and baseline seed data
     init_db(app)
@@ -30,10 +32,32 @@ def create_app():
     app.register_blueprint(soc_bp)
     app.register_blueprint(ctf_bp)
 
+    @app.before_request
+    def prepare_request():
+        g.request_start_time = time.perf_counter()
+        if request.path.startswith('/api/') and request.method in ('POST', 'PUT', 'PATCH'):
+            if not request.is_json:
+                return jsonify({
+                    "status": "error",
+                    "message": "Unsupported Media Type: Content-Type must be application/json."
+                }), 415
+            raw_body = request.get_data(cache=True)
+            if raw_body:
+                try:
+                    request.get_json(silent=False)
+                except BadRequest:
+                    return jsonify({
+                        "status": "error",
+                        "message": "Malformed JSON payload."
+                    }), 400
+
     @app.after_request
     def set_security_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
+        start_time = getattr(g, 'request_start_time', None)
+        elapsed_ms = (time.perf_counter() - start_time) * 1000.0 if start_time is not None else 0.0
+        response.headers['X-Response-Time-Ms'] = f"{elapsed_ms:.2f}"
         return response
 
     @app.errorhandler(400)
@@ -43,6 +67,20 @@ def create_app():
     @app.errorhandler(404)
     def not_found(error):
         return jsonify({"status": "error", "message": "Endpoint not found"}), 404
+
+    @app.errorhandler(413)
+    def payload_too_large(error):
+        return jsonify({
+            "status": "error",
+            "message": f"Payload too large. Maximum allowed size is {app.config['MAX_CONTENT_LENGTH']} bytes."
+        }), 413
+
+    @app.errorhandler(415)
+    def unsupported_media_type(error):
+        return jsonify({
+            "status": "error",
+            "message": "Unsupported Media Type: Content-Type must be application/json."
+        }), 415
 
     @app.errorhandler(500)
     def internal_error(error):
@@ -59,7 +97,16 @@ def create_app():
 
     return app
 
-app = create_app()
+_default_app = None
+
+def __getattr__(name):
+    if name == 'app':
+        global _default_app
+        if _default_app is None:
+            _default_app = create_app()
+        return _default_app
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 if __name__ == '__main__':
+    app = create_app()
     app.run(host='0.0.0.0', port=app.config["PORT"], debug=app.config["DEBUG"])

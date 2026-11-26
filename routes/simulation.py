@@ -298,6 +298,7 @@ def run_simulation():
         'explanation': chosen_defense['explanation'],
         'stages': stages,
         'xp_awarded': xp_awarded,
+        'event_id': event_id,
         'soc_event_logged': {
             'event_id': event_id,
             'event_type': soc_event_type,

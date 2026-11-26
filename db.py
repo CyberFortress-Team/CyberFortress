@@ -6,12 +6,24 @@ from flask import current_app, g
 def hash_flag(plain_flag: str) -> str:
     return hashlib.sha256(plain_flag.strip().encode('utf-8')).hexdigest()
 
+def _configure_connection(conn: sqlite3.Connection, enable_wal: bool = False) -> None:
+    """Apply SQLite busy timeout, foreign keys, and optional WAL mode."""
+    conn.row_factory = sqlite3.Row
+    conn.execute('PRAGMA busy_timeout = 5000;')
+    conn.execute('PRAGMA foreign_keys = ON;')
+    if enable_wal:
+        try:
+            conn.execute('PRAGMA journal_mode = WAL;')
+        except sqlite3.OperationalError as exc:
+            err_msg = str(exc).lower()
+            if 'readonly' not in err_msg and 'unable to open' not in err_msg:
+                raise
+
 def get_db():
     if 'db' not in g:
         db_path = current_app.config['DATABASE_PATH']
-        g.db = sqlite3.connect(db_path)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute('PRAGMA foreign_keys = ON;')
+        g.db = sqlite3.connect(db_path, timeout=5.0)
+        _configure_connection(g.db)
     return g.db
 
 def close_db(e=None):
@@ -23,9 +35,8 @@ def init_db(app):
     db_path = app.config['DATABASE_PATH']
     schema_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'schema.sql')
 
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    conn.execute('PRAGMA foreign_keys = ON;')
+    conn = sqlite3.connect(db_path, timeout=5.0)
+    _configure_connection(conn, enable_wal=True)
 
     with open(schema_path, 'r', encoding='utf-8') as f:
         conn.executescript(f.read())

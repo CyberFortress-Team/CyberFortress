@@ -34,22 +34,33 @@ def submit_quiz():
     result_id = cursor.lastrowid
 
     # If user failed phishing detection, log an awareness alert
+    event_id = None
     if score_val < 60:
-        log_security_event(
+        event_id = log_security_event(
             'Phishing Awareness Training Alert',
             'Medium',
             f'User scored {score_val}% on Phishing Awareness Simulator. Remedial training recommended.',
             'Open'
         )
 
-    return jsonify({
+    payload = {
         'status': 'success',
         'result_id': result_id,
         'quiz_type': quiz_type,
         'score': score_val,
         'passed': score_val >= 70,
         'message': 'Quiz result successfully recorded in database.'
-    }), 201
+    }
+    if event_id is not None:
+        payload['event_id'] = event_id
+        payload['soc_event_logged'] = {
+            'event_id': event_id,
+            'event_type': 'Phishing Awareness Training Alert',
+            'severity': 'Medium',
+            'event_status': 'Open'
+        }
+
+    return jsonify(payload), 201
 
 @quiz_bp.route('/results', methods=['GET'])
 def get_quiz_results():

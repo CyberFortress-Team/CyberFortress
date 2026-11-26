@@ -1072,18 +1072,18 @@
               CyberFortress CTF Arena
             </h3>
             <p class="text-xs text-slate-300 font-sans leading-relaxed mb-4">
-              Solve safe educational puzzles: Base64 cipher breaking, log correlation forensics, flag capture (`CS{...}`), and student leaderboard.
+              Solve safe educational puzzles: ROT-13 Caesar cipher breaking, log correlation forensics, flag capture (`FLAG{...}`), and student leaderboard.
             </p>
 
             <!-- Distinct Graphical Visualizer: Flag Vault Decryption Dial -->
             <div class="relative w-full h-28 rounded-xl bg-slate-950/70 border border-teal-500/20 overflow-hidden flex items-center justify-between px-4 mb-4">
               <!-- Flag Box -->
               <div>
-                <span class="text-[10px] font-mono text-slate-400 block">CURRENT MISSION</span>
+                <span class="text-[10px] font-mono text-slate-400 block">CHALLENGE #03 • ROT-13 MISSION</span>
                 <span class="text-sm font-mono font-bold text-teal-300 block">
-                  CS{cyber_sentinel_2026}
+                  FLAG{...} Cipher Intercept
                 </span>
-                <span class="text-[10px] font-mono text-indigo-400 block mt-0.5">REWARD: +50 XP</span>
+                <span class="text-[10px] font-mono text-indigo-400 block mt-0.5">REWARD: +200 XP</span>
               </div>
 
               <!-- Vault Dial Graphic -->
@@ -2103,43 +2103,31 @@
       .then(data => {
         if (data.status === 'success' || data.correct) {
           SoundFx.play('access');
-          State.xp += (data.points_awarded || 50);
+          State.xp += (data.points_awarded || 200);
           updateXpDisplay();
           res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
           res.innerHTML = `
-            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+${data.points_awarded || 50} XP)</div>
+            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+${data.points_awarded || 200} XP)</div>
             <div>${data.message} Points recorded in SQLite database!</div>
           `;
         } else {
-          // Check local alternate format
-          if (val === 'CS{shield_active_defense_2026}' || val.toLowerCase().includes('shield_active_defense')) {
-            SoundFx.play('access');
-            State.xp += 50;
-            updateXpDisplay();
-            res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
-            res.innerHTML = `
-              <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+50 XP)</div>
-              <div>Flag captured. Points awarded!</div>
-            `;
-          } else {
-            SoundFx.play('alert');
-            res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
-            res.innerHTML = `
-              <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
-              <div>${data.message || 'Decode the cipher or analyze headers to recover the flag.'}</div>
-            `;
-          }
+          SoundFx.play('alert');
+          res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
+          res.innerHTML = `
+            <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
+            <div>${data.message || 'Decode the ROT-13 cipher to recover the FLAG{...} key.'}</div>
+          `;
         }
       })
       .catch(() => {
         // Graceful fallback if backend offline
-        if (val === 'CS{shield_active_defense_2026}' || val === 'FLAG{rot13_is_not_encryption}' || val.toLowerCase().includes('shield_active_defense')) {
+        if (val === 'FLAG{rot13_is_not_encryption}') {
           SoundFx.play('access');
-          State.xp += 50;
+          State.xp += 200;
           updateXpDisplay();
           res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
           res.innerHTML = `
-            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+50 XP)</div>
+            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+200 XP)</div>
             <div>Flag captured. Points awarded!</div>
           `;
         } else {
@@ -2147,7 +2135,7 @@
           res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
           res.innerHTML = `
             <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
-            <div>Decode the Base64 cipher above to recover the hidden key.</div>
+            <div>Decode the ROT-13 cipher above to recover the hidden FLAG{...} key.</div>
           `;
         }
       });

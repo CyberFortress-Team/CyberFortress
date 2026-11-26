@@ -1,4 +1,6 @@
-from flask import Blueprint, Response, jsonify
+import time
+from flask import Blueprint, Response, current_app, jsonify
+from db import get_db, get_db_diagnostics
 
 health_bp = Blueprint('health', __name__)
 
@@ -86,10 +88,15 @@ OPENAPI_SPEC = {
 
 @health_bp.route('/api/health', methods=['GET'])
 def health_check():
+    start_time = current_app.extensions.get('start_time')
+    uptime_seconds = round(time.monotonic() - start_time, 3) if start_time is not None else 0.0
+    diag = get_db_diagnostics(get_db())
     return jsonify({
         "status": "online",
         "version": "1.0",
-        "service": "CyberFortress Sentinel"
+        "service": "CyberFortress Sentinel",
+        "uptime_seconds": uptime_seconds,
+        "database": diag
     }), 200
 
 

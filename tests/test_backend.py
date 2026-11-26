@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+import uuid
 
 from app import create_app
 from config import Config
@@ -56,6 +57,10 @@ class BackendTestCase(unittest.TestCase):
         data = res.get_json()
         self.assertEqual(data.get('status'), 'online')
         self.assertEqual(data.get('service'), 'CyberFortress Sentinel')
+        self.assertGreaterEqual(data.get('uptime_seconds', -1), 0.0)
+        self.assertEqual(data['database']['journal_mode'].lower(), 'wal')
+        self.assertEqual(data['database']['table_counts']['security_events'], 9)
+        self.assertEqual(data['database']['table_counts']['ctf_challenges'], 4)
         # Security & observability headers
         self.assertEqual(res.headers.get('X-Content-Type-Options'), 'nosniff')
         self.assertEqual(res.headers.get('X-Frame-Options'), 'DENY')
@@ -63,6 +68,8 @@ class BackendTestCase(unittest.TestCase):
         self.assertEqual(res.headers.get('Permissions-Policy'), 'geolocation=(), microphone=(), camera=()')
         self.assertIn('X-Response-Time-Ms', res.headers)
         self.assertGreaterEqual(float(res.headers['X-Response-Time-Ms']), 0.0)
+        self.assertIn('X-Request-ID', res.headers)
+        self.assertEqual(uuid.UUID(res.headers['X-Request-ID']).version, 4)
 
     # ---------------------------------------------------------
     # 2. Attack & Defense Simulator (Feature 2)
@@ -589,6 +596,63 @@ class BackendTestCase(unittest.TestCase):
         purged = clean_expired_sessions()
         self.assertGreaterEqual(purged, 1)
         self.assertNotIn('expired-test-sid', MFA_SESSIONS)
+
+    def test_request_id_propagation_and_audit_log(self):
+        custom_id = str(uuid.uuid4())
+        res = self.client.get('/api/missing_trace_endpoint', headers={'X-Request-ID': custom_id})
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(res.headers.get('X-Request-ID'), custom_id)
+
+        with open(self.audit_log_path, 'r', encoding='utf-8') as f:
+            log_text = f.read()
+        self.assertIn(f'request_id={custom_id}', log_text)
+
+        # Invalid incoming X-Request-ID is replaced with a fresh UUID4
+        bad_id_res = self.client.get('/api/health', headers={'X-Request-ID': 'not-a-valid-uuid'})
+        generated = bad_id_res.headers.get('X-Request-ID')
+        self.assertNotEqual(generated, 'not-a-valid-uuid')
+        self.assertEqual(uuid.UUID(generated).version, 4)
+
+    def test_db_cli_check_and_backup(self):
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        backup_dir = tempfile.mkdtemp()
+        try:
+            check_res = subprocess.run(
+                [sys.executable, 'db.py', '--check', '--db', self.db_path],
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            self.assertIn('integrity=ok', check_res.stdout.lower())
+            self.assertIn('security_events=9', check_res.stdout)
+            self.assertIn('ctf_challenges=4', check_res.stdout)
+
+            backup_res = subprocess.run(
+                [sys.executable, 'db.py', '--backup', '--db', self.db_path, '--backup-dir', backup_dir],
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            self.assertIn('[DB BACKUP]', backup_res.stdout)
+
+            backups = [f for f in os.listdir(backup_dir) if f.endswith('.db')]
+            self.assertEqual(len(backups), 1)
+            backup_conn = sqlite3.connect(os.path.join(backup_dir, backups[0]))
+            self.assertEqual(backup_conn.execute('PRAGMA integrity_check;').fetchone()[0].lower(), 'ok')
+            self.assertEqual(backup_conn.execute('SELECT COUNT(*) FROM security_events').fetchone()[0], 9)
+            backup_conn.close()
+        finally:
+            for f in os.listdir(backup_dir):
+                try:
+                    os.unlink(os.path.join(backup_dir, f))
+                except OSError:
+                    pass
+            try:
+                os.rmdir(backup_dir)
+            except OSError:
+                pass
 
 if __name__ == '__main__':
     unittest.main()

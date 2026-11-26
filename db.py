@@ -1,9 +1,18 @@
 ﻿import argparse
+from datetime import datetime, timezone
 import hashlib
 import os
 import sqlite3
 from flask import current_app, g
 from config import Config
+
+CORE_TABLES = (
+    'quiz_results',
+    'security_events',
+    'ctf_challenges',
+    'ctf_scores',
+    'simulation_results'
+)
 
 
 def hash_flag(plain_flag: str) -> str:
@@ -36,6 +45,24 @@ def close_db(e=None):
     db = g.pop('db', None)
     if db is not None:
         db.close()
+
+
+def get_db_diagnostics(conn: sqlite3.Connection, include_integrity: bool = False) -> dict:
+    """Inspect SQLite journal_mode, table row counts, and optional PRAGMA integrity_check."""
+    journal_mode = conn.execute('PRAGMA journal_mode;').fetchone()[0]
+    table_counts = {}
+    for table in CORE_TABLES:
+        table_counts[table] = conn.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
+
+    info = {
+        'journal_mode': journal_mode,
+        'table_counts': table_counts
+    }
+    if include_integrity:
+        rows = conn.execute('PRAGMA integrity_check;').fetchall()
+        integrity_results = [row[0] for row in rows]
+        info['integrity'] = integrity_results[0] if len(integrity_results) == 1 else '; '.join(integrity_results)
+    return info
 
 
 def init_db_path(db_path: str) -> dict:
@@ -112,15 +139,14 @@ def init_db_path(db_path: str) -> dict:
         )
 
     conn.commit()
-    journal_mode = conn.execute('PRAGMA journal_mode;').fetchone()[0]
-    events_total = conn.execute('SELECT COUNT(*) FROM security_events').fetchone()[0]
-    ctf_total = conn.execute('SELECT COUNT(*) FROM ctf_challenges').fetchone()[0]
+    diag = get_db_diagnostics(conn)
     conn.close()
     return {
         'db_path': db_path,
-        'journal_mode': journal_mode,
-        'security_events': events_total,
-        'ctf_challenges': ctf_total
+        'journal_mode': diag['journal_mode'],
+        'security_events': diag['table_counts']['security_events'],
+        'ctf_challenges': diag['table_counts']['ctf_challenges'],
+        'table_counts': diag['table_counts']
     }
 
 
@@ -138,6 +164,42 @@ def reset_db(db_path: str = None) -> dict:
     return init_db_path(target_path)
 
 
+def check_db(db_path: str = None) -> dict:
+    """Run PRAGMA integrity_check and return table row counts for the SQLite database."""
+    target_path = db_path or Config.DATABASE_PATH
+    conn = sqlite3.connect(target_path, timeout=5.0)
+    try:
+        _configure_connection(conn)
+        diag = get_db_diagnostics(conn, include_integrity=True)
+        return {'db_path': target_path, **diag}
+    finally:
+        conn.close()
+
+
+def backup_db(db_path: str = None, backup_dir: str = None) -> dict:
+    """Create a consistent online SQLite backup in backups/ using sqlite3.Connection.backup()."""
+    src_path = db_path or Config.DATABASE_PATH
+    target_dir = backup_dir or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'backups')
+    os.makedirs(target_dir, exist_ok=True)
+
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_%f')
+    dest_path = os.path.join(target_dir, f'cyberfortress_backup_{stamp}.db')
+
+    src_conn = sqlite3.connect(src_path, timeout=5.0)
+    dest_conn = sqlite3.connect(dest_path)
+    try:
+        src_conn.backup(dest_conn)
+    finally:
+        dest_conn.close()
+        src_conn.close()
+
+    return {
+        'source_path': src_path,
+        'backup_path': dest_path,
+        'size_bytes': os.path.getsize(dest_path)
+    }
+
+
 def log_security_event(event_type: str, severity: str, description: str, event_status: str = 'Open') -> int:
     """Helper to log a security event into the SQLite security_events table."""
     db = get_db()
@@ -153,7 +215,10 @@ def log_security_event(event_type: str, severity: str, description: str, event_s
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='CyberFortress SQLite database management CLI.')
     parser.add_argument('--reset', action='store_true', help='Delete and re-initialize the SQLite database.')
+    parser.add_argument('--check', action='store_true', help='Run PRAGMA integrity_check and display table row counts.')
+    parser.add_argument('--backup', action='store_true', help='Create an online SQLite backup inside backups/.')
     parser.add_argument('--db', default=None, help='Optional database path override.')
+    parser.add_argument('--backup-dir', default=None, help='Optional backup directory override.')
     args = parser.parse_args()
 
     if args.reset:
@@ -163,6 +228,23 @@ if __name__ == '__main__':
             f"journal_mode={summary['journal_mode']} | "
             f"security_events={summary['security_events']} | "
             f"ctf_challenges={summary['ctf_challenges']}"
+        )
+    elif args.check:
+        summary = check_db(args.db)
+        counts_str = ', '.join(f'{k}={v}' for k, v in summary['table_counts'].items())
+        print(
+            f"[DB CHECK] {summary['db_path']} | "
+            f"integrity={summary['integrity']} | "
+            f"journal_mode={summary['journal_mode']} | "
+            f"{counts_str}"
+        )
+        if str(summary['integrity']).lower() != 'ok':
+            raise SystemExit(1)
+    elif args.backup:
+        summary = backup_db(args.db, args.backup_dir)
+        print(
+            f"[DB BACKUP] Created {summary['backup_path']} "
+            f"from {summary['source_path']} ({summary['size_bytes']} bytes)"
         )
     else:
         parser.print_help()

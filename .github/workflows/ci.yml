@@ -26,7 +26,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt coverage
 
-      - name: Run backend unit and integration tests
-        run: python -m unittest tests/test_backend.py -v
+      - name: Run unit tests with coverage enforcement (>= 85%)
+        run: |
+          coverage run --source=app,config,db,routes -m unittest tests/test_backend.py -v
+          coverage report -m --fail-under=85

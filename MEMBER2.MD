@@ -5,7 +5,7 @@
 **Source Document:** `PRD (2).txt` (Sections 3, 4, 5, 6, 8, 9, 10, 11, 12)  
 **Role:** Backend Developer & Database Manager  
 **Branch:** `member2`  
-**Status:** **COMPLETED** (All 9 Assigned Tasks, 7 Shared Responsibilities, and 7 Roadmap Phases Implemented & Verified with 40/40 Tests Passing)  
+**Status:** **COMPLETED** (All 9 Assigned Tasks, 7 Shared Responsibilities, and 7 Roadmap Phases Implemented & Verified with 42/42 Tests Passing)  
 
 ---
 
@@ -18,11 +18,11 @@ Backend functionality, RESTful API architecture, attack and defense simulation l
 
 | # | Assigned Task (PRD Section 6) | Status | Code Artifacts | Implementation Details |
 |---|---|:---:|---|---|
-| **1** | **Set up the Flask application** | ✅ Complete | `app.py`<br>`config.py`<br>`.github/workflows/ci.yml` | Implemented application factory pattern (`create_app()`), environment configuration (`Config`, `MAX_CONTENT_LENGTH = 16384`), CORS support (`flask-cors`), strict JSON `Content-Type` validation, security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Response-Time-Ms`), `RotatingFileHandler` audit logging (`logs/security_audit.log`), GitHub Actions CI (`ci.yml`), port `5000` binding, and SPA fallback routing. |
+| **1** | **Set up the Flask application** | ✅ Complete | `app.py`<br>`config.py`<br>`Dockerfile`<br>`.github/workflows/ci.yml` | Implemented application factory pattern (`create_app()`), `Dockerfile` + `.dockerignore` (port `5000`, `/api/health` `HEALTHCHECK`), environment configuration (`Config`, `MAX_CONTENT_LENGTH = 16384`), CORS support (`flask-cors`), strict JSON `Content-Type` validation, security & tracing headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Request-ID`, `X-Response-Time-Ms`), `RotatingFileHandler` audit logging (`logs/security_audit.log`), GitHub Actions CI (`ci.yml` with `--fail-under=85` coverage), and SPA fallback routing. |
 | **2** | **Develop the backend routes** | ✅ Complete | `routes/` (9 blueprint/helper modules + `__init__.py`) | Developed 22 RESTful route bindings (21 handler functions) across 7 modular blueprints (`health_bp`, `simulation_bp`, `mfa_bp`, `quiz_bp`, `password_bp`, `soc_bp`, `ctf_bp`) including `GET /api/docs` & `GET /api/docs/ui`, shared per-IP rate limiting (`routes/rate_limit.py`), and shared audit logging (`routes/audit.py`). |
 | **3** | **Implement Attack & Defense Simulator logic** | ✅ Complete | `routes/simulation.py` | Built 5-stage progression engine (Reconnaissance -> Delivery -> Detection -> Mitigation Response -> Outcome) for 4 predefined scenarios (Phishing, Weak Password, Unauthorized Login, Network Intrusion) with dynamic mitigation evaluation (`Mitigated` vs `Compromised`). |
 | **4** | **Implement MFA Demonstration logic** | ✅ Complete | `routes/mfa.py` | Created 2-step simulated authentication flow: primary credential verification, 6-digit TOTP token generation/validation with 5-minute session expiration, 3-factor taxonomy (Knowledge, Possession, Inherence), and side-by-side comparative analysis. |
-| **5** | **Create and configure the SQLite database** | ✅ Complete | `schema.sql`<br>`db.py` | Designed 5 normalized tables matching PRD Section 8 with `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 5000` (5000ms), `PRAGMA foreign_keys = ON`, `UNIQUE(challenge_id)` on `ctf_scores`, indexing on high-cardinality fields, `python db.py --reset` CLI re-initialization, and initial baseline seeding (9 SOC alerts, 4 CTF challenges). |
+| **5** | **Create and configure the SQLite database** | ✅ Complete | `schema.sql`<br>`db.py` | Designed 5 normalized tables matching PRD Section 8 with `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 5000` (5000ms), `PRAGMA foreign_keys = ON`, `UNIQUE(challenge_id)` on `ctf_scores`, indexing on high-cardinality fields, `db.py` CLI (`--reset`, `--check`, `--backup` to `backups/`), and initial baseline seeding (9 SOC alerts, 4 CTF challenges). |
 | **6** | **Connect frontend forms to backend routes** | ✅ Complete | `templates/index.html`<br>`dist/index.html` | Wired asynchronous `fetch()` API calls to all Flask endpoints across modals (Phishing Quiz, Simulator, Password Checker, MFA, Mini SOC, CTF) with graceful local fallbacks if backend is offline. |
 | **7** | **Implement answer validation** | ✅ Complete | `routes/ctf.py`<br>`routes/quiz.py` | Built secure SHA-256 hash comparison for CTF flags (`hashlib.sha256`), automatic score calculations, integer range validation (0–100), and dynamic point awarding. |
 | **8** | **Manage appropriate database records** | ✅ Complete | `db.py`<br>`cyberfortress.db` | Implemented persistence layers for `simulation_results`, `quiz_results`, `ctf_scores`, and automated cross-module pipelines logging simulated incidents directly into `security_events`. |
@@ -50,7 +50,7 @@ Backend functionality, RESTful API architecture, attack and defense simulation l
 - **Web Framework:** Flask 3.1.3 + `flask-cors` 6.0.5
 - **Database Engine:** SQLite 3 (WAL mode, 5000ms busy timeout, `PRAGMA foreign_keys = ON;`)
 - **Security & Cryptography:** Python standard library `hashlib` (SHA-256 for CTF flags), `uuid` (session tokens), `re` & `math` (entropy calculation)
-- **Automated Testing Harness & CI:** Python standard library `unittest` (40 test cases), PowerShell live smoke suite (`tests/smoke_test.ps1`), and GitHub Actions CI (`.github/workflows/ci.yml`)
+- **Automated Testing Harness, CI & Containerization:** Python standard library `unittest` (42 test cases), `coverage` (`--fail-under=85` in `.github/workflows/ci.yml`), PowerShell live smoke suite (`tests/smoke_test.ps1`), and Docker (`Dockerfile` + `.dockerignore`)
 - **Frontend Integration:** Asynchronous JavaScript (`fetch` API, JSON request/response envelopes)
 
 ---
@@ -195,9 +195,10 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 * **Implementation Details:**
   - Designed application factory pattern in `app.py` (`create_app()`).
   - Implemented environment-driven configuration in `config.py` (`Config.PORT = 5000`, `Config.DEBUG`, `Config.DATABASE_PATH`, `Config.CORS_ORIGINS`).
-  - Added security headers middleware (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(), microphone=(), camera=()`).
+  - Added security and tracing headers middleware (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(), microphone=(), camera=()`, `X-Request-ID` UUID4 propagation, `X-Response-Time-Ms`).
+  - Added containerization via `Dockerfile` and `.dockerignore` exposing port `5000` with a `/api/health` `HEALTHCHECK`.
   - Configured SPA routing to serve frontend assets while reserving `/api/*` for REST endpoints.
-  - Health check & OpenAPI endpoints: `GET /api/health` returning operational status, `GET /api/docs` returning a structured OpenAPI 3.0.3 JSON summary, and `GET /api/docs/ui` serving an interactive dark-themed HTML API explorer powered by `/api/docs`.
+  - Health check & OpenAPI endpoints: `GET /api/health` returning operational status, `uptime_seconds`, and SQLite `journal_mode` + table row counts; `GET /api/docs` returning a structured OpenAPI 3.0.3 JSON summary; and `GET /api/docs/ui` serving an interactive dark-themed HTML API explorer powered by `/api/docs`.
 
 ---
 
@@ -207,7 +208,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 * **Implementation Details:**
   - Authored `schema.sql` matching PRD Section 8 with all 5 core tables (`quiz_results`, `security_events`, `ctf_challenges`, `ctf_scores`, `simulation_results`).
   - Created performance indexes: `idx_security_events_severity`, `idx_security_events_status`, `idx_ctf_scores_challenge`.
-  - Built connection management and reset CLI in `db.py` (`get_db()`, `close_db()`, `init_db()`, `reset_db()`, `python db.py --reset`) enforcing `PRAGMA journal_mode = WAL;`, `PRAGMA busy_timeout = 5000;`, and `PRAGMA foreign_keys = ON;`.
+  - Built connection management and CLI utilities in `db.py` (`get_db()`, `close_db()`, `init_db()`, `get_db_diagnostics()`, `reset_db()`, `check_db()`, `backup_db()`, `python db.py --reset | --check | --backup`) enforcing `PRAGMA journal_mode = WAL;`, `PRAGMA busy_timeout = 5000;`, and `PRAGMA foreign_keys = ON;` with online SQLite backups to `backups/`.
   - Seeded baseline dataset: 9 diverse SOC security events and 4 beginner-friendly CTF challenges with zero plaintext flags.
 
 ---
@@ -248,7 +249,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
   - **Strict Parameterized Queries:** All SQLite interactions use parameterized queries (`?`) to prevent SQL injection. Verified by `test_sql_injection_defense`.
   - **Zero-Storage Compliance:** Passwords submitted to `/api/password/check` are evaluated in-memory only and never persisted. Verified by `test_password_zero_storage_policy`.
   - **Flag Hash Privacy:** CTF endpoint `/api/ctf/challenges` explicitly strips `flag_hash` so answers cannot be extracted via client inspection.
-  - **Standardized Error Envelopes & Hardening:** Implemented `MAX_CONTENT_LENGTH = 16384` (`413`), strict JSON `Content-Type` validation (`415`), `X-Response-Time-Ms`, `Referrer-Policy`, and `Permissions-Policy` headers, `RotatingFileHandler` security audit logging to `logs/security_audit.log` (recording `400`/`404`/`429`/`500` responses, failed MFA OTP attempts, and invalid CTF flags with timestamp and IP while redacting `/api/password/check` payloads), sliding-window per-IP rate limiting (`429` after 5 failed attempts/60s), and structured JSON error handling for `400`, `401`, `404`, `405`, `413`, `415`, `429`, and `500`.
+  - **Standardized Error Envelopes & Hardening:** Implemented `MAX_CONTENT_LENGTH = 16384` (`413`), strict JSON `Content-Type` validation (`415`), `X-Request-ID` UUID4 tracing, `X-Response-Time-Ms`, `Referrer-Policy`, and `Permissions-Policy` headers, `RotatingFileHandler` security audit logging to `logs/security_audit.log` (recording `request_id`, `400`/`404`/`429`/`500` responses, failed MFA OTP attempts, and invalid CTF flags with timestamp and IP while redacting `/api/password/check` payloads), sliding-window per-IP rate limiting (`429` after 5 failed attempts/60s), and structured JSON error handling for `400`, `401`, `404`, `405`, `413`, `415`, `429`, and `500`.
 
 ---
 
@@ -256,8 +257,8 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 * **Mapped Scope:** PRD Section 9 (Roadmap), Section 10 (Non-Functional Requirements) & Section 12 (Success Criteria)
 * **Status:** ✅ Complete
 * **Implementation Details:**
-  - Developed full automated test suite in `tests/test_backend.py` with 40 unit and integration tests, live HTTP PowerShell smoke test script `tests/smoke_test.ps1`, and GitHub Actions workflow `.github/workflows/ci.yml`.
-  - Test command: `python -m unittest tests/test_backend.py` -> **40/40 Tests Passing in ~3.4s**.
+  - Developed full automated test suite in `tests/test_backend.py` with 42 unit and integration tests, live HTTP PowerShell smoke test script `tests/smoke_test.ps1`, and GitHub Actions workflow `.github/workflows/ci.yml` (`coverage` `--fail-under=85`).
+  - Test command: `python -m unittest tests/test_backend.py` -> **42/42 Tests Passing in ~4.5s**.
   - Documented full API reference, schema definitions, and setup instructions in `README.md` and `MEMBER2.MD`.
 
 ---
@@ -266,7 +267,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 
 | Endpoint | Method | PRD Feature | Description | Request Body / Query Params | Success Response Sample |
 |---|:---:|:---:|---|---|---|
-| `/api/health` | `GET` | Core | Sentinel system health check | None | `{ "status": "online", "service": "CyberFortress Sentinel" }` |
+| `/api/health` | `GET` | Core | Sentinel health, uptime & DB diagnostics | None | `{ "status": "online", "uptime_seconds": 1.2, "database": { "journal_mode": "wal", "table_counts": {...} } }` |
 | `/api/docs` | `GET` | Core | OpenAPI 3.0.3 JSON endpoint summary | None | `{ "openapi": "3.0.3", "endpoint_count": 21, "paths": {...} }` |
 | `/api/docs/ui` | `GET` | Core | Interactive dark HTML API explorer | None | HTML5 interactive API tester UI |
 | `/api/simulation/scenarios` | `GET` | Feature 2 | List attack scenarios & defenses | None | `{ "status": "success", "scenarios": [...] }` |
@@ -296,7 +297,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 | Requirement | PRD Target | Member 2 Backend Implementation | Verification Status |
 |---|---|---|:---:|
 | **1. Usability** | Beginners understand feedback without advanced knowledge | Standardized response JSON envelopes with human-readable educational messages and clear field names. | ✅ Verified |
-| **2. Performance** | Smooth API response times (< 200ms per endpoint) | Lightweight SQLite queries with WAL mode, 5000ms timeout, indexed columns, and `X-Response-Time-Ms` header; entire 40-test suite executes in ~3.4s. | ✅ Verified |
+| **2. Performance** | Smooth API response times (< 200ms per endpoint) | Lightweight SQLite queries with WAL mode, 5000ms timeout, indexed columns, and `X-Response-Time-Ms` header; entire 42-test suite executes in ~4.5s. | ✅ Verified |
 | **3. Reliability** | Graceful error handling without crashing server | Global error handlers for 400, 404, 405, 413, 415, 429, 500; comprehensive input boundary checks across all endpoints. | ✅ Verified |
 | **4. Security** | Input validation, parameterized queries, Zero-Storage | 100% parameterized SQL (`?`); Zero-Storage policy for password check; SHA-256 for flags; HTTP security headers. | ✅ Verified |
 | **5. Maintainability** | Modular code organization | Clean blueprint structure (`routes/`), application factory (`app.py`), and central configuration (`config.py`). | ✅ Verified |
@@ -324,11 +325,13 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 ## 12. Verification & Automated Test Execution Log
 
 ```
-Ran 40 tests in 3.366s
+Ran 42 tests in 4.480s
 OK
 
 [TEST RESULTS]
-- test_health_endpoint: PASSED (200 OK + nosniff + DENY + Referrer-Policy + Permissions-Policy + X-Response-Time-Ms headers)
+- test_health_endpoint: PASSED (200 OK + uptime_seconds + WAL & table_counts + security/tracing headers including X-Request-ID)
+- test_request_id_propagation_and_audit_log: PASSED (X-Request-ID UUID4 propagation to response headers & security_audit.log)
+- test_db_cli_check_and_backup: PASSED (python db.py --check integrity_check=ok & online sqlite3 backup via --backup)
 - test_api_docs_endpoint: PASSED (200 OK + OpenAPI 3.0.3 endpoint summary)
 - test_api_docs_ui_endpoint: PASSED (200 OK + dark-themed HTML API explorer powered by /api/docs)
 - test_405_method_not_allowed_json: PASSED (405 JSON error envelope on unsupported HTTP method)

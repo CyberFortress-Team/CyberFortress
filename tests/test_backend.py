@@ -1,0 +1,452 @@
+import json
+import os
+import sqlite3
+import tempfile
+import unittest
+
+from app import create_app
+from config import Config
+from db import get_db
+from routes.rate_limit import auth_rate_limiter
+
+class BackendTestCase(unittest.TestCase):
+    def setUp(self):
+        auth_rate_limiter.reset()
+        # Create a temporary SQLite database for test isolation
+        self.db_fd, self.db_path = tempfile.mkstemp()
+        
+        class TestConfig(Config):
+            TESTING = True
+            DATABASE_PATH = self.db_path
+            DEBUG = False
+
+        self.app = create_app(TestConfig)
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        os.close(self.db_fd)
+        for suffix in ('', '-wal', '-shm'):
+            try:
+                os.unlink(self.db_path + suffix)
+            except OSError:
+                pass
+
+    # ---------------------------------------------------------
+    # 1. Health Check Endpoint
+    # ---------------------------------------------------------
+    def test_health_endpoint(self):
+        res = self.client.get('/api/health')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'online')
+        self.assertEqual(data.get('service'), 'CyberFortress Sentinel')
+        # Security & observability headers
+        self.assertEqual(res.headers.get('X-Content-Type-Options'), 'nosniff')
+        self.assertEqual(res.headers.get('X-Frame-Options'), 'DENY')
+        self.assertIn('X-Response-Time-Ms', res.headers)
+        self.assertGreaterEqual(float(res.headers['X-Response-Time-Ms']), 0.0)
+
+    # ---------------------------------------------------------
+    # 2. Attack & Defense Simulator (Feature 2)
+    # ---------------------------------------------------------
+    def test_simulation_scenarios_list(self):
+        res = self.client.get('/api/simulation/scenarios')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'success')
+        scenario_ids = [s['id'] for s in data['scenarios']]
+        self.assertIn('phishing_incident', scenario_ids)
+        self.assertIn('weak_password', scenario_ids)
+        self.assertIn('unauthorized_login', scenario_ids)
+        self.assertIn('network_intrusion', scenario_ids)
+
+    def test_simulation_run_mitigated(self):
+        payload = {
+            'scenario_id': 'weak_password',
+            'defense_id': 'account_lockout'
+        }
+        res = self.client.post('/api/simulation/run', json=payload)
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('outcome'), 'Mitigated')
+        self.assertTrue(data.get('is_mitigated'))
+        self.assertEqual(len(data.get('stages')), 5)
+        self.assertIn('soc_event_logged', data)
+        self.assertEqual(data.get('event_id'), data['soc_event_logged']['event_id'])
+        self.assertEqual(data['soc_event_logged']['event_status'], 'Reviewed')
+
+    def test_simulation_run_compromised(self):
+        payload = {
+            'scenario_id': 'network_intrusion',
+            'defense_id': 'none'
+        }
+        res = self.client.post('/api/simulation/run', json=payload)
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('outcome'), 'Compromised')
+        self.assertFalse(data.get('is_mitigated'))
+        self.assertEqual(data['soc_event_logged']['event_status'], 'Open')
+
+    def test_simulation_run_invalid_scenario(self):
+        res = self.client.post('/api/simulation/run', json={'scenario_id': 'zero_day_worm'})
+        self.assertEqual(res.status_code, 404)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'error')
+
+    def test_simulation_history(self):
+        # Run two simulations
+        self.client.post('/api/simulation/run', json={'scenario_id': 'phishing_incident', 'defense_id': 'mfa'})
+        self.client.post('/api/simulation/run', json={'scenario_id': 'unauthorized_login', 'defense_id': 'none'})
+
+        res = self.client.get('/api/simulation/history')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertGreaterEqual(data.get('count'), 2)
+        self.assertEqual(data['history'][0]['scenario_type'], 'Unauthorized Login Attempt')
+
+    # ---------------------------------------------------------
+    # 3. MFA Demonstration (Feature 4)
+    # ---------------------------------------------------------
+    def test_mfa_methods_endpoint(self):
+        res = self.client.get('/api/mfa/methods')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertIn('methods', data)
+        self.assertIn('authentication_factors', data)
+        self.assertGreaterEqual(len(data['methods']), 3)
+
+    def test_mfa_demo_credentials(self):
+        res = self.client.get('/api/mfa/demo-credentials')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertIn('demo_accounts', data)
+        self.assertIn('authentication_factors', data)
+        self.assertIn('comparative_security', data)
+
+    def test_mfa_full_authentication_flow(self):
+        # Step 1: Login with valid credentials
+        login_res = self.client.post('/api/mfa/login', json={
+            'username': 'analyst',
+            'password': 'CyberFortress2026!'
+        })
+        self.assertEqual(login_res.status_code, 200)
+        login_data = login_res.get_json()
+        self.assertTrue(login_data.get('requires_mfa'))
+        session_id = login_data.get('session_id')
+        demo_otp = login_data.get('demo_otp')
+        self.assertIsNotNone(session_id)
+        self.assertIsNotNone(demo_otp)
+        self.assertIn('demo_otp_hint', login_data)
+        self.assertIn('presentation_helper', login_data)
+        self.assertEqual(login_data['presentation_helper']['otp_code'], demo_otp)
+
+        # Step 2: Verify with correct OTP
+        verify_res = self.client.post('/api/mfa/verify', json={
+            'session_id': session_id,
+            'otp_code': demo_otp
+        })
+        self.assertEqual(verify_res.status_code, 200)
+        verify_data = verify_res.get_json()
+        self.assertTrue(verify_data.get('verified'))
+        self.assertTrue(verify_data.get('access_granted'))
+
+    def test_mfa_invalid_login(self):
+        res = self.client.post('/api/mfa/login', json={
+            'username': 'analyst',
+            'password': 'WrongPassword999!'
+        })
+        self.assertEqual(res.status_code, 401)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'error')
+
+    def test_mfa_invalid_otp_code(self):
+        # Step 1: Login
+        login_res = self.client.post('/api/mfa/login', json={
+            'username': 'demo_user',
+            'password': 'Password123!'
+        })
+        session_id = login_res.get_json()['session_id']
+
+        # Step 2: Submit incorrect OTP
+        verify_res = self.client.post('/api/mfa/verify', json={
+            'session_id': session_id,
+            'otp_code': '000000'
+        })
+        self.assertEqual(verify_res.status_code, 401)
+        verify_data = verify_res.get_json()
+        self.assertFalse(verify_data.get('verified'))
+        self.assertFalse(verify_data.get('access_granted'))
+
+    def test_mfa_compare_scenarios(self):
+        for vector in ('phishing_breach', 'credential_stuffing', 'session_hijacking'):
+            res = self.client.post('/api/mfa/compare', json={'attack_vector': vector})
+            self.assertEqual(res.status_code, 200)
+            data = res.get_json()
+            self.assertIn('comparison', data)
+            self.assertFalse(data['comparison']['without_mfa']['protected'])
+            self.assertTrue(data['comparison']['with_mfa']['protected'])
+
+    def test_quiz_db_check_constraint(self):
+        with self.app.app_context():
+            db = get_db()
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("INSERT INTO quiz_results (quiz_type, score) VALUES ('phishing_awareness', 150)")
+
+    # ---------------------------------------------------------
+    # 4. Phishing Quiz Results (Feature 1)
+    # ---------------------------------------------------------
+    def test_quiz_submit_and_retrieve(self):
+        payload = {'quiz_type': 'phishing_awareness', 'score': 85}
+        res = self.client.post('/api/quiz/submit', json=payload)
+        self.assertEqual(res.status_code, 201)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'success')
+        self.assertTrue(data.get('passed'))
+
+        get_res = self.client.get('/api/quiz/results')
+        self.assertEqual(get_res.status_code, 200)
+        get_data = get_res.get_json()
+        self.assertGreaterEqual(get_data['statistics']['total_attempts'], 1)
+
+    def test_quiz_submit_invalid_score(self):
+        res = self.client.post('/api/quiz/submit', json={'quiz_type': 'phishing_awareness', 'score': 150})
+        self.assertEqual(res.status_code, 400)
+
+    # ---------------------------------------------------------
+    # 5. Password Security Checker (Feature 3) - Zero Storage
+    # ---------------------------------------------------------
+    def test_password_check_weak(self):
+        res = self.client.post('/api/password/check', json={'password': 'password123'})
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data['metrics']['strength_level'], 'Very Weak')
+        self.assertTrue(data['metrics']['is_common_password'])
+
+    def test_password_check_strong(self):
+        res = self.client.post('/api/password/check', json={'password': 'River!Cloud7-Mango-Security'})
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertIn(data['metrics']['strength_level'], ['Strong', 'Very Strong'])
+        self.assertGreater(data['metrics']['entropy_bits'], 70)
+
+    def test_password_zero_storage_policy(self):
+        # Ensure password is NEVER saved to any database table
+        test_pass = 'SecretSuperPasswordToVerifyZeroStorage!2026'
+        self.client.post('/api/password/check', json={'password': test_pass})
+
+        with self.app.app_context():
+            db = get_db()
+            for table in ['quiz_results', 'security_events', 'ctf_challenges', 'ctf_scores', 'simulation_results']:
+                rows = db.execute(f"SELECT * FROM {table}").fetchall()
+                for row in rows:
+                    for val in row:
+                        self.assertNotIn(test_pass, str(val), f"Password leaked into table {table}!")
+
+    # ---------------------------------------------------------
+    # 6. Mini SOC Dashboard (Feature 5)
+    # ---------------------------------------------------------
+    def test_soc_events_list_and_filter(self):
+        res = self.client.get('/api/soc/events')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertGreaterEqual(data.get('total'), 9)  # Baseline seeded events
+
+        # Filter by severity
+        crit_res = self.client.get('/api/soc/events?severity=Critical')
+        self.assertEqual(crit_res.status_code, 200)
+        crit_data = crit_res.get_json()
+        for ev in crit_data['events']:
+            self.assertEqual(ev['severity'], 'Critical')
+
+    def test_soc_stats(self):
+        res = self.client.get('/api/soc/stats')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertIn('metrics', data)
+        self.assertIn('chart_data', data)
+        self.assertGreater(data['metrics']['total_events'], 0)
+
+    def test_soc_patch_event_status(self):
+        patch_res = self.client.patch('/api/soc/events/1', json={'event_status': 'Reviewed'})
+        self.assertEqual(patch_res.status_code, 200)
+        data = patch_res.get_json()
+        self.assertEqual(data['event']['event_status'], 'Reviewed')
+
+    def test_soc_create_event(self):
+        create_res = self.client.post('/api/soc/events', json={
+            'event_type': 'Custom Test Alert',
+            'severity': 'High',
+            'description': 'Integration verification alert.',
+            'event_status': 'Open'
+        })
+        self.assertEqual(create_res.status_code, 201)
+
+    # ---------------------------------------------------------
+    # 7. CyberFortress CTF Challenges (Feature 6)
+    # ---------------------------------------------------------
+    def test_ctf_challenges_without_flag_hashes(self):
+        res = self.client.get('/api/ctf/challenges')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('count'), 4)
+        for ch in data['challenges']:
+            self.assertNotIn('flag_hash', ch, "flag_hash must NEVER be exposed via API!")
+
+    def test_ctf_submit_correct_flag(self):
+        # Challenge 1 flag: FLAG{sp00f3d_r3turn_p4th}
+        res = self.client.post('/api/ctf/submit', json={
+            'challenge_id': 1,
+            'flag': 'FLAG{sp00f3d_r3turn_p4th}'
+        })
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertTrue(data.get('correct'))
+        self.assertEqual(data.get('points_awarded'), 100)
+
+        # Check scoreboard stats
+        stats_res = self.client.get('/api/ctf/stats')
+        stats_data = stats_res.get_json()
+        self.assertEqual(stats_data['metrics']['total_score'], 100)
+        self.assertEqual(stats_data['metrics']['challenges_solved'], 1)
+
+    def test_ctf_submit_incorrect_flag(self):
+        res = self.client.post('/api/ctf/submit', json={
+            'challenge_id': 1,
+            'flag': 'FLAG{wrong_flag_attempt}'
+        })
+        self.assertEqual(res.status_code, 400)
+        data = res.get_json()
+        self.assertFalse(data.get('correct'))
+
+    # ---------------------------------------------------------
+    # 8. SQL Injection & Error Handling
+    # ---------------------------------------------------------
+    def test_sql_injection_defense(self):
+        payload = "' OR 1=1; DROP TABLE security_events; --"
+        res = self.client.get(f'/api/soc/events?search={payload}')
+        self.assertEqual(res.status_code, 200)
+
+        # Confirm security_events table still exists and is untouched
+        with self.app.app_context():
+            db = get_db()
+            count = db.execute('SELECT COUNT(*) FROM security_events').fetchone()[0]
+            self.assertGreater(count, 0)
+
+    def test_404_error_envelope(self):
+        res = self.client.get('/api/nonexistent_endpoint')
+        self.assertEqual(res.status_code, 404)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'error')
+
+    # ---------------------------------------------------------
+    # 9. Production-Grade Upgrades (WAL, Rate Limiting, Hardening, Timeline)
+    # ---------------------------------------------------------
+    def test_database_wal_and_timeout(self):
+        with self.app.app_context():
+            db = get_db()
+            journal_mode = db.execute('PRAGMA journal_mode;').fetchone()[0]
+            busy_timeout = db.execute('PRAGMA busy_timeout;').fetchone()[0]
+            self.assertEqual(journal_mode.lower(), 'wal')
+            self.assertEqual(busy_timeout, 5000)
+
+    def test_rate_limiting_mfa_login_and_ip_isolation(self):
+        ip_a = {'X-Forwarded-For': '203.0.113.10'}
+        ip_b = {'X-Forwarded-For': '203.0.113.11'}
+
+        for _ in range(5):
+            res = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'bad'}, headers=ip_a)
+            self.assertEqual(res.status_code, 401)
+
+        blocked = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'CyberFortress2026!'}, headers=ip_a)
+        self.assertEqual(blocked.status_code, 429)
+        self.assertIn('Retry-After', blocked.headers)
+        self.assertGreaterEqual(blocked.get_json().get('retry_after_seconds'), 1)
+
+        # Different IP is unaffected
+        other_ip = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'CyberFortress2026!'}, headers=ip_b)
+        self.assertEqual(other_ip.status_code, 200)
+
+    def test_rate_limiting_mfa_verify_and_ctf_submit(self):
+        login_res = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'CyberFortress2026!'})
+        session_id = login_res.get_json()['session_id']
+
+        for _ in range(5):
+            res = self.client.post('/api/mfa/verify', json={'session_id': session_id, 'otp_code': '000000'})
+            self.assertEqual(res.status_code, 401)
+
+        blocked_verify = self.client.post('/api/mfa/verify', json={'session_id': session_id, 'otp_code': '000000'})
+        self.assertEqual(blocked_verify.status_code, 429)
+
+        for _ in range(5):
+            res = self.client.post('/api/ctf/submit', json={'challenge_id': 1, 'flag': 'FLAG{wrong}'})
+            self.assertEqual(res.status_code, 400)
+
+        blocked_ctf = self.client.post('/api/ctf/submit', json={'challenge_id': 1, 'flag': 'FLAG{sp00f3d_r3turn_p4th}'})
+        self.assertEqual(blocked_ctf.status_code, 429)
+
+    def test_ctf_prevent_duplicate_points(self):
+        first = self.client.post('/api/ctf/submit', json={'challenge_id': 1, 'flag': 'FLAG{sp00f3d_r3turn_p4th}'})
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.get_json().get('points_awarded'), 100)
+        self.assertFalse(first.get_json().get('already_solved'))
+
+        second = self.client.post('/api/ctf/submit', json={'challenge_id': 1, 'flag': 'FLAG{sp00f3d_r3turn_p4th}'})
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.get_json().get('points_awarded'), 0)
+        self.assertTrue(second.get_json().get('already_solved'))
+
+        stats = self.client.get('/api/ctf/stats').get_json()
+        self.assertEqual(stats['metrics']['total_score'], 100)
+        self.assertEqual(stats['metrics']['challenges_solved'], 1)
+
+        with self.app.app_context():
+            with self.assertRaises(sqlite3.IntegrityError):
+                get_db().execute('INSERT INTO ctf_scores (challenge_id, score) VALUES (1, 100)')
+
+    def test_request_hardening_content_type_and_size(self):
+        non_json = self.client.post('/api/quiz/submit', data='score=80', content_type='text/plain')
+        self.assertEqual(non_json.status_code, 415)
+        self.assertEqual(non_json.get_json().get('status'), 'error')
+
+        bad_json = self.client.post('/api/quiz/submit', data='{invalid', content_type='application/json')
+        self.assertEqual(bad_json.status_code, 400)
+
+        oversized = self.client.post('/api/password/check', data='{"password":"' + ('a' * 17000) + '"}', content_type='application/json')
+        self.assertEqual(oversized.status_code, 413)
+        self.assertEqual(oversized.get_json().get('status'), 'error')
+
+    def test_low_quiz_score_returns_soc_event_id(self):
+        low_res = self.client.post('/api/quiz/submit', json={'quiz_type': 'phishing_awareness', 'score': 40})
+        self.assertEqual(low_res.status_code, 201)
+        data = low_res.get_json()
+        self.assertIsNotNone(data.get('event_id'))
+        self.assertEqual(data['soc_event_logged']['event_id'], data['event_id'])
+
+        with self.app.app_context():
+            row = get_db().execute('SELECT event_id, severity FROM security_events WHERE event_id = ?', (data['event_id'],)).fetchone()
+            self.assertIsNotNone(row)
+            self.assertEqual(row['severity'], 'Medium')
+
+    def test_soc_timeline(self):
+        before = self.client.get('/api/soc/timeline?granularity=hour').get_json()
+        initial_total = sum(before['chart_data']['datasets']['total'])
+
+        self.client.post('/api/simulation/run', json={'scenario_id': 'weak_password', 'defense_id': 'none'})
+        res = self.client.get('/api/soc/timeline?granularity=hour')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'success')
+        self.assertEqual(data.get('granularity'), 'hour')
+        self.assertGreaterEqual(data.get('count'), 1)
+        self.assertIn('chart_data', data)
+        self.assertEqual(len(data['chart_data']['labels']), data['count'])
+        self.assertEqual(sum(data['chart_data']['datasets']['total']), initial_total + 1)
+
+        day_res = self.client.get('/api/soc/timeline?granularity=day')
+        self.assertEqual(day_res.status_code, 200)
+
+        bad_res = self.client.get('/api/soc/timeline?granularity=minute')
+        self.assertEqual(bad_res.status_code, 400)
+
+if __name__ == '__main__':
+    unittest.main()

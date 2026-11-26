@@ -10,7 +10,7 @@ import uuid
 
 from app import create_app
 from config import Config
-from db import get_db
+from db import backup_db, check_db, get_db, reset_db
 from routes.mfa import MFA_SESSIONS, MFA_SESSION_TTL_SECONDS, clean_expired_sessions
 from routes.rate_limit import auth_rate_limiter
 
@@ -653,6 +653,80 @@ class BackendTestCase(unittest.TestCase):
                 os.rmdir(backup_dir)
             except OSError:
                 pass
+
+    def test_db_python_api_reset_check_backup(self):
+        fd, api_db = tempfile.mkstemp(suffix='.db')
+        os.close(fd)
+        backup_dir = tempfile.mkdtemp()
+        try:
+            reset_summary = reset_db(api_db)
+            self.assertEqual(reset_summary['security_events'], 9)
+            self.assertEqual(reset_summary['ctf_challenges'], 4)
+
+            check_summary = check_db(api_db)
+            self.assertEqual(check_summary['integrity'].lower(), 'ok')
+            self.assertEqual(check_summary['journal_mode'].lower(), 'wal')
+
+            backup_summary = backup_db(api_db, backup_dir)
+            self.assertTrue(os.path.exists(backup_summary['backup_path']))
+            self.assertGreater(backup_summary['size_bytes'], 0)
+        finally:
+            for suffix in ('', '-wal', '-shm'):
+                try:
+                    os.unlink(api_db + suffix)
+                except OSError:
+                    pass
+            for f in os.listdir(backup_dir):
+                try:
+                    os.unlink(os.path.join(backup_dir, f))
+                except OSError:
+                    pass
+            try:
+                os.rmdir(backup_dir)
+            except OSError:
+                pass
+
+    def test_password_all_strength_tiers_and_validation(self):
+        bad = self.client.post('/api/password/check', json={'password': 12345})
+        self.assertEqual(bad.status_code, 400)
+
+        cases = [
+            ('', 'Empty'),
+            ('abc', 'Very Weak'),
+            ('abcdefgh', 'Weak'),
+            ('MyPass2026', 'Moderate'),
+            ('Cyber!Fort12', 'Strong'),
+        ]
+        for pwd, expected_level in cases:
+            res = self.client.post('/api/password/check', json={'password': pwd})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.get_json()['metrics']['strength_level'], expected_level)
+
+    def test_soc_validation_and_filtering_branches(self):
+        filtered = self.client.get('/api/soc/events?status=Open&search=SSH')
+        self.assertEqual(filtered.status_code, 200)
+        self.assertGreaterEqual(filtered.get_json()['total'], 1)
+
+        self.assertEqual(self.client.get('/api/soc/events?severity=Extreme').status_code, 400)
+        self.assertEqual(self.client.get('/api/soc/events?status=Closed').status_code, 400)
+        self.assertEqual(self.client.patch('/api/soc/events/1', json={'event_status': 'Invalid'}).status_code, 400)
+        self.assertEqual(self.client.patch('/api/soc/events/99999', json={'event_status': 'Reviewed'}).status_code, 404)
+        self.assertEqual(self.client.post('/api/soc/events', json={'event_type': ''}).status_code, 400)
+        self.assertEqual(self.client.post('/api/soc/events', json={'event_type': 'X', 'severity': 'Bad', 'description': 'Y'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/soc/events', json={'event_type': 'X', 'severity': 'High', 'description': 'Y', 'event_status': 'Bad'}).status_code, 400)
+
+    def test_quiz_ctf_and_simulation_validation_branches(self):
+        self.assertEqual(self.client.post('/api/quiz/submit', json={'quiz_type': 'phishing'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/quiz/submit', json={'score': 'nan'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/simulation/run', json={}).status_code, 400)
+
+        fallback_sim = self.client.post('/api/simulation/run', json={'scenario_id': 'phishing_incident', 'defense_id': 'unknown_ctl'})
+        self.assertEqual(fallback_sim.status_code, 200)
+        self.assertEqual(fallback_sim.get_json()['outcome'], 'Compromised')
+
+        self.assertEqual(self.client.post('/api/ctf/submit', json={'challenge_id': 1}).status_code, 400)
+        self.assertEqual(self.client.post('/api/ctf/submit', json={'challenge_id': 'abc', 'flag': 'FLAG{x}'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/ctf/submit', json={'challenge_id': 9999, 'flag': 'FLAG{x}'}).status_code, 404)
 
 if __name__ == '__main__':
     unittest.main()

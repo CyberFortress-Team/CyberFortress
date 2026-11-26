@@ -9,4 +9,5 @@ __pycache__/
 logs/
 backups/
 *.log
+.coverage
 .env

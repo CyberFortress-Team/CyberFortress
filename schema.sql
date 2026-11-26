@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS quiz_results (
     result_id INTEGER PRIMARY KEY AUTOINCREMENT,
     quiz_type TEXT NOT NULL,
-    score INTEGER NOT NULL,
+    score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 100),
     completion_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

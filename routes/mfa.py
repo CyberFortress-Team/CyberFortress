@@ -300,6 +300,20 @@ def compare_mfa_scenarios():
                 'description': 'Every matched password hits an unresolved MFA roadblock. 0 accounts compromised.',
                 'protected': True
             }
+        },
+        'session_hijacking': {
+            'vector_name': 'Session Hijacking & Token Replay',
+            'attacker_action': 'Attacker intercepts an active browser cookie or attempts re-authentication for sensitive admin actions.',
+            'without_mfa': {
+                'outcome': 'PRIVILEGE ABUSE',
+                'description': 'Attacker performs password resets, exports data, and maintains persistent access with no step-up check.',
+                'protected': False
+            },
+            'with_mfa': {
+                'outcome': 'STEP-UP BLOCKED',
+                'description': 'Sensitive actions trigger step-up FIDO2/TOTP verification. Attacker lacks the possession factor and the session is revoked.',
+                'protected': True
+            }
         }
     }
 

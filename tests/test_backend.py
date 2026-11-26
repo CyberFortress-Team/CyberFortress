@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import tempfile
 import unittest
 
@@ -176,12 +177,19 @@ class BackendTestCase(unittest.TestCase):
         self.assertFalse(verify_data.get('access_granted'))
 
     def test_mfa_compare_scenarios(self):
-        res = self.client.post('/api/mfa/compare', json={'attack_vector': 'phishing_breach'})
-        self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        self.assertIn('comparison', data)
-        self.assertFalse(data['comparison']['without_mfa']['protected'])
-        self.assertTrue(data['comparison']['with_mfa']['protected'])
+        for vector in ('phishing_breach', 'credential_stuffing', 'session_hijacking'):
+            res = self.client.post('/api/mfa/compare', json={'attack_vector': vector})
+            self.assertEqual(res.status_code, 200)
+            data = res.get_json()
+            self.assertIn('comparison', data)
+            self.assertFalse(data['comparison']['without_mfa']['protected'])
+            self.assertTrue(data['comparison']['with_mfa']['protected'])
+
+    def test_quiz_db_check_constraint(self):
+        with self.app.app_context():
+            db = get_db()
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("INSERT INTO quiz_results (quiz_type, score) VALUES ('phishing_awareness', 150)")
 
     # ---------------------------------------------------------
     # 4. Phishing Quiz Results (Feature 1)

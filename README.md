@@ -114,7 +114,7 @@ python app.py
 
 ### Running the Automated Test Suite
 ```bash
-# Run all 25 unit and integration tests
+# Run all 27 unit and integration tests
 python -m unittest tests/test_backend.py
 ```
 

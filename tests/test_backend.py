@@ -4,11 +4,14 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import uuid
 
 from app import create_app
 from config import Config
-from db import get_db
+from db import backup_db, check_db, get_db, reset_db
+from routes.mfa import MFA_SESSIONS, MFA_SESSION_TTL_SECONDS, clean_expired_sessions
 from routes.rate_limit import auth_rate_limiter
 
 class BackendTestCase(unittest.TestCase):
@@ -54,11 +57,19 @@ class BackendTestCase(unittest.TestCase):
         data = res.get_json()
         self.assertEqual(data.get('status'), 'online')
         self.assertEqual(data.get('service'), 'CyberFortress Sentinel')
+        self.assertGreaterEqual(data.get('uptime_seconds', -1), 0.0)
+        self.assertEqual(data['database']['journal_mode'].lower(), 'wal')
+        self.assertEqual(data['database']['table_counts']['security_events'], 9)
+        self.assertEqual(data['database']['table_counts']['ctf_challenges'], 4)
         # Security & observability headers
         self.assertEqual(res.headers.get('X-Content-Type-Options'), 'nosniff')
         self.assertEqual(res.headers.get('X-Frame-Options'), 'DENY')
+        self.assertEqual(res.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin')
+        self.assertEqual(res.headers.get('Permissions-Policy'), 'geolocation=(), microphone=(), camera=()')
         self.assertIn('X-Response-Time-Ms', res.headers)
         self.assertGreaterEqual(float(res.headers['X-Response-Time-Ms']), 0.0)
+        self.assertIn('X-Request-ID', res.headers)
+        self.assertEqual(uuid.UUID(res.headers['X-Request-ID']).version, 4)
 
     # ---------------------------------------------------------
     # 2. Attack & Defense Simulator (Feature 2)
@@ -547,8 +558,175 @@ class BackendTestCase(unittest.TestCase):
         self.assertIn('paths', data)
         self.assertEqual(data.get('endpoint_count'), len(data['paths']))
         self.assertGreaterEqual(len(data['paths']), 19)
-        for path in ('/api/health', '/api/docs', '/api/simulation/run', '/api/mfa/login', '/api/quiz/submit', '/api/password/check', '/api/soc/timeline', '/api/ctf/submit'):
+        for path in ('/api/health', '/api/docs', '/api/docs/ui', '/api/simulation/run', '/api/mfa/login', '/api/quiz/submit', '/api/password/check', '/api/soc/timeline', '/api/ctf/submit'):
             self.assertIn(path, data['paths'])
+
+    def test_api_docs_ui_endpoint(self):
+        res = self.client.get('/api/docs/ui')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('text/html', res.content_type)
+        html = res.get_data(as_text=True)
+        self.assertIn('/api/docs', html)
+        self.assertIn('CyberFortress Sentinel', html)
+
+    def test_405_method_not_allowed_json(self):
+        res = self.client.delete('/api/health')
+        self.assertEqual(res.status_code, 405)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'error')
+        self.assertIn('Method not allowed', data.get('message', ''))
+
+    def test_mfa_session_ttl_expiration_and_cleanup(self):
+        self.assertEqual(MFA_SESSION_TTL_SECONDS, 300)
+        login_res = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'CyberFortress2026!'})
+        login_data = login_res.get_json()
+        sid = login_data['session_id']
+        otp = login_data['demo_otp']
+
+        # Force session past 5-minute TTL
+        MFA_SESSIONS[sid]['created_at'] = time.time() - 305
+        MFA_SESSIONS[sid]['expires_at'] = time.time() - 5
+
+        verify_res = self.client.post('/api/mfa/verify', json={'session_id': sid, 'otp_code': otp})
+        self.assertEqual(verify_res.status_code, 400)
+        self.assertNotIn(sid, MFA_SESSIONS)
+
+        # Confirm direct clean_expired_sessions purges expired entries
+        MFA_SESSIONS['expired-test-sid'] = {'username': 'analyst', 'otp': '123456', 'created_at': time.time() - 400, 'expires_at': time.time() - 100, 'attempts': 0}
+        purged = clean_expired_sessions()
+        self.assertGreaterEqual(purged, 1)
+        self.assertNotIn('expired-test-sid', MFA_SESSIONS)
+
+    def test_request_id_propagation_and_audit_log(self):
+        custom_id = str(uuid.uuid4())
+        res = self.client.get('/api/missing_trace_endpoint', headers={'X-Request-ID': custom_id})
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(res.headers.get('X-Request-ID'), custom_id)
+
+        with open(self.audit_log_path, 'r', encoding='utf-8') as f:
+            log_text = f.read()
+        self.assertIn(f'request_id={custom_id}', log_text)
+
+        # Invalid incoming X-Request-ID is replaced with a fresh UUID4
+        bad_id_res = self.client.get('/api/health', headers={'X-Request-ID': 'not-a-valid-uuid'})
+        generated = bad_id_res.headers.get('X-Request-ID')
+        self.assertNotEqual(generated, 'not-a-valid-uuid')
+        self.assertEqual(uuid.UUID(generated).version, 4)
+
+    def test_db_cli_check_and_backup(self):
+        project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        backup_dir = tempfile.mkdtemp()
+        try:
+            check_res = subprocess.run(
+                [sys.executable, 'db.py', '--check', '--db', self.db_path],
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            self.assertIn('integrity=ok', check_res.stdout.lower())
+            self.assertIn('security_events=9', check_res.stdout)
+            self.assertIn('ctf_challenges=4', check_res.stdout)
+
+            backup_res = subprocess.run(
+                [sys.executable, 'db.py', '--backup', '--db', self.db_path, '--backup-dir', backup_dir],
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            self.assertIn('[DB BACKUP]', backup_res.stdout)
+
+            backups = [f for f in os.listdir(backup_dir) if f.endswith('.db')]
+            self.assertEqual(len(backups), 1)
+            backup_conn = sqlite3.connect(os.path.join(backup_dir, backups[0]))
+            self.assertEqual(backup_conn.execute('PRAGMA integrity_check;').fetchone()[0].lower(), 'ok')
+            self.assertEqual(backup_conn.execute('SELECT COUNT(*) FROM security_events').fetchone()[0], 9)
+            backup_conn.close()
+        finally:
+            for f in os.listdir(backup_dir):
+                try:
+                    os.unlink(os.path.join(backup_dir, f))
+                except OSError:
+                    pass
+            try:
+                os.rmdir(backup_dir)
+            except OSError:
+                pass
+
+    def test_db_python_api_reset_check_backup(self):
+        fd, api_db = tempfile.mkstemp(suffix='.db')
+        os.close(fd)
+        backup_dir = tempfile.mkdtemp()
+        try:
+            reset_summary = reset_db(api_db)
+            self.assertEqual(reset_summary['security_events'], 9)
+            self.assertEqual(reset_summary['ctf_challenges'], 4)
+
+            check_summary = check_db(api_db)
+            self.assertEqual(check_summary['integrity'].lower(), 'ok')
+            self.assertEqual(check_summary['journal_mode'].lower(), 'wal')
+
+            backup_summary = backup_db(api_db, backup_dir)
+            self.assertTrue(os.path.exists(backup_summary['backup_path']))
+            self.assertGreater(backup_summary['size_bytes'], 0)
+        finally:
+            for suffix in ('', '-wal', '-shm'):
+                try:
+                    os.unlink(api_db + suffix)
+                except OSError:
+                    pass
+            for f in os.listdir(backup_dir):
+                try:
+                    os.unlink(os.path.join(backup_dir, f))
+                except OSError:
+                    pass
+            try:
+                os.rmdir(backup_dir)
+            except OSError:
+                pass
+
+    def test_password_all_strength_tiers_and_validation(self):
+        bad = self.client.post('/api/password/check', json={'password': 12345})
+        self.assertEqual(bad.status_code, 400)
+
+        cases = [
+            ('', 'Empty'),
+            ('abc', 'Very Weak'),
+            ('abcdefgh', 'Weak'),
+            ('MyPass2026', 'Moderate'),
+            ('Cyber!Fort12', 'Strong'),
+        ]
+        for pwd, expected_level in cases:
+            res = self.client.post('/api/password/check', json={'password': pwd})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.get_json()['metrics']['strength_level'], expected_level)
+
+    def test_soc_validation_and_filtering_branches(self):
+        filtered = self.client.get('/api/soc/events?status=Open&search=SSH')
+        self.assertEqual(filtered.status_code, 200)
+        self.assertGreaterEqual(filtered.get_json()['total'], 1)
+
+        self.assertEqual(self.client.get('/api/soc/events?severity=Extreme').status_code, 400)
+        self.assertEqual(self.client.get('/api/soc/events?status=Closed').status_code, 400)
+        self.assertEqual(self.client.patch('/api/soc/events/1', json={'event_status': 'Invalid'}).status_code, 400)
+        self.assertEqual(self.client.patch('/api/soc/events/99999', json={'event_status': 'Reviewed'}).status_code, 404)
+        self.assertEqual(self.client.post('/api/soc/events', json={'event_type': ''}).status_code, 400)
+        self.assertEqual(self.client.post('/api/soc/events', json={'event_type': 'X', 'severity': 'Bad', 'description': 'Y'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/soc/events', json={'event_type': 'X', 'severity': 'High', 'description': 'Y', 'event_status': 'Bad'}).status_code, 400)
+
+    def test_quiz_ctf_and_simulation_validation_branches(self):
+        self.assertEqual(self.client.post('/api/quiz/submit', json={'quiz_type': 'phishing'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/quiz/submit', json={'score': 'nan'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/simulation/run', json={}).status_code, 400)
+
+        fallback_sim = self.client.post('/api/simulation/run', json={'scenario_id': 'phishing_incident', 'defense_id': 'unknown_ctl'})
+        self.assertEqual(fallback_sim.status_code, 200)
+        self.assertEqual(fallback_sim.get_json()['outcome'], 'Compromised')
+
+        self.assertEqual(self.client.post('/api/ctf/submit', json={'challenge_id': 1}).status_code, 400)
+        self.assertEqual(self.client.post('/api/ctf/submit', json={'challenge_id': 'abc', 'flag': 'FLAG{x}'}).status_code, 400)
+        self.assertEqual(self.client.post('/api/ctf/submit', json={'challenge_id': 9999, 'flag': 'FLAG{x}'}).status_code, 404)
 
 if __name__ == '__main__':
     unittest.main()

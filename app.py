@@ -1,5 +1,6 @@
 ﻿import os
 import time
+import uuid
 from flask import Flask, g, jsonify, request, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import BadRequest
@@ -25,6 +26,7 @@ def create_app(config_class=Config):
     init_db(app)
     app.teardown_appcontext(close_db)
     app.extensions['security_audit_logger'] = setup_security_audit_logger(app)
+    app.extensions['start_time'] = time.monotonic()
 
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
     app.register_blueprint(health_bp)
@@ -38,7 +40,12 @@ def create_app(config_class=Config):
     @app.before_request
     def prepare_request():
         g.request_start_time = time.perf_counter()
-        if request.path.startswith('/api/') and request.method in ('POST', 'PUT', 'PATCH'):
+        incoming_id = request.headers.get('X-Request-ID', '').strip()
+        try:
+            g.request_id = str(uuid.UUID(incoming_id, version=4)) if incoming_id else str(uuid.uuid4())
+        except ValueError:
+            g.request_id = str(uuid.uuid4())
+        if request.path.startswith('/api/') and request.url_rule is not None and request.method in ('POST', 'PUT', 'PATCH'):
             if not request.is_json:
                 return jsonify({
                     "status": "error",
@@ -58,6 +65,9 @@ def create_app(config_class=Config):
     def set_security_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        response.headers['Permissions-Policy'] = 'geolocation=(), microphone=(), camera=()'
+        response.headers['X-Request-ID'] = getattr(g, 'request_id', str(uuid.uuid4()))
         start_time = getattr(g, 'request_start_time', None)
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0 if start_time is not None else 0.0
         response.headers['X-Response-Time-Ms'] = f"{elapsed_ms:.2f}"
@@ -78,6 +88,10 @@ def create_app(config_class=Config):
     @app.errorhandler(404)
     def not_found(error):
         return jsonify({"status": "error", "message": "Endpoint not found"}), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        return jsonify({"status": "error", "message": "Method not allowed"}), 405
 
     @app.errorhandler(413)
     def payload_too_large(error):

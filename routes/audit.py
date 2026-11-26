@@ -1,7 +1,7 @@
 import logging
 from logging.handlers import RotatingFileHandler
 import os
-from flask import Flask, current_app, request
+from flask import Flask, current_app, g, request
 from routes.rate_limit import get_client_ip
 
 
@@ -42,13 +42,14 @@ def log_security_audit(event: str, **fields) -> None:
         return
 
     ip_addr = fields.pop('ip', None) or get_client_ip()
+    request_id = fields.pop('request_id', None) or getattr(g, 'request_id', 'none')
     path = fields.get('path') or (request.path if request else '')
     if path == '/api/password/check':
         fields.pop('payload', None)
         fields.pop('password', None)
         fields['payload_redacted'] = True
 
-    parts = [f'event={event}', f'ip={ip_addr}']
+    parts = [f'request_id={request_id}', f'event={event}', f'ip={ip_addr}']
     for key, val in fields.items():
         if key in ('password', 'payload') and path == '/api/password/check':
             continue

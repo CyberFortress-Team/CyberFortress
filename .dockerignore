@@ -1,0 +1,26 @@
+.git/
+.github/
+__pycache__/
+*.pyc
+*.pyo
+venv/
+node_modules/
+logs/
+backups/
+*.db
+*.db-wal
+*.db-shm
+.env
+tests/
+PRD (2).txt
+prd.txt
+*.MD
+*.md
+*.png
+*.bat
+src/
+public/
+package*.json
+tsconfig.json
+vite.config.ts
+index.html

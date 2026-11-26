@@ -14,6 +14,8 @@ from routes import (
     soc_bp,
     ctf_bp
 )
+from routes.audit import log_security_audit, setup_security_audit_logger
+
 
 def create_app(config_class=Config):
     app = Flask(__name__, static_folder='dist', template_folder='dist')
@@ -22,6 +24,7 @@ def create_app(config_class=Config):
     # Initialize SQLite database and baseline seed data
     init_db(app)
     app.teardown_appcontext(close_db)
+    app.extensions['security_audit_logger'] = setup_security_audit_logger(app)
 
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
     app.register_blueprint(health_bp)
@@ -58,6 +61,14 @@ def create_app(config_class=Config):
         start_time = getattr(g, 'request_start_time', None)
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0 if start_time is not None else 0.0
         response.headers['X-Response-Time-Ms'] = f"{elapsed_ms:.2f}"
+
+        if response.status_code in (400, 404, 429, 500):
+            log_security_audit(
+                'http_error',
+                status=response.status_code,
+                method=request.method,
+                path=request.path
+            )
         return response
 
     @app.errorhandler(400)

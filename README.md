@@ -108,13 +108,16 @@ The CyberFortress backend provides a modular RESTful API architecture powered by
 # Install Python dependencies
 pip install -r requirements.txt
 
+# Initialize or cleanly reset the SQLite database (WAL mode + baseline seed data)
+python db.py --reset
+
 # Start the Flask server (port 5000)
 python app.py
 ```
 
 ### Running the Automated Test Suite
 ```bash
-# Run all 34 unit and integration tests
+# Run all 37 unit and integration tests
 python -m unittest tests/test_backend.py -v
 ```
 
@@ -124,9 +127,10 @@ powershell -ExecutionPolicy Bypass -File tests/smoke_test.ps1
 ```
 
 ### Security Hardening & Production Controls
-- **Database Concurrency & Integrity (`db.py`, `schema.sql`):** SQLite runs with `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 5000` (5000ms), `PRAGMA foreign_keys = ON`, `CHECK (score BETWEEN 0 AND 100)` on `quiz_results`, and `UNIQUE(challenge_id)` on `ctf_scores` to prevent duplicate point awards.
+- **Database Concurrency, Reset & Integrity (`db.py`, `schema.sql`):** SQLite runs with `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 5000` (5000ms), `PRAGMA foreign_keys = ON`, `CHECK (score BETWEEN 0 AND 100)` on `quiz_results`, and `UNIQUE(challenge_id)` on `ctf_scores` to prevent duplicate point awards. Run `python db.py --reset` to delete and cleanly re-initialize `cyberfortress.db`.
 - **Sliding-Window Per-IP Rate Limiting (`routes/rate_limit.py`):** Returns HTTP `429 Too Many Requests` (with `Retry-After` header and `retry_after_seconds`) after 5 failed attempts within 60 seconds per client IP on `POST /api/mfa/login`, `POST /api/mfa/verify`, and `POST /api/ctf/submit`.
-- **Request Validation & Observability (`app.py`, `config.py`):** Enforces `MAX_CONTENT_LENGTH = 16384` bytes (`413`), strict `application/json` `Content-Type` validation (`415`) and JSON syntax checking (`400`) on `POST`/`PUT`/`PATCH /api/*`, security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), and `X-Response-Time-Ms` latency telemetry on every response.
+- **Rotating Security Audit Log (`routes/audit.py`, `logs/security_audit.log`):** Uses `RotatingFileHandler` (ignored in `.gitignore`) to log HTTP `400`/`404`/`429`/`500` responses, failed MFA OTP attempts, and invalid CTF flag submissions with timestamp and IP, while strictly redacting/omitting `/api/password/check` payloads.
+- **Request Validation & Observability (`app.py`, `config.py`, `GET /api/docs`):** Enforces `MAX_CONTENT_LENGTH = 16384` bytes (`413`), strict `application/json` `Content-Type` validation (`415`) and JSON syntax checking (`400`) on `POST`/`PUT`/`PATCH /api/*`, security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), `X-Response-Time-Ms` latency telemetry, and `GET /api/docs` for a structured OpenAPI `3.0.3` JSON summary of all endpoints.
 
 ### SQLite Database Schema (5 Core Tables)
 - `quiz_results`: Stores Phishing Simulator attempts, quiz scores, and timestamps.
@@ -137,16 +141,31 @@ powershell -ExecutionPolicy Bypass -File tests/smoke_test.ps1
 
 ### 🔌 Complete REST API Reference & Sample JSON Payloads
 
-#### 1. System Health Check
+#### 1. System Health Check & OpenAPI Documentation
 * **Endpoint:** `GET /api/health`
 * **Response (200 OK):**
 ```json
 {
   "status": "online",
   "service": "CyberFortress Sentinel",
-  "version": "1.0.0",
-  "database": "sqlite3",
-  "active_modules": 6
+  "version": "1.0"
+}
+```
+
+* **Endpoint:** `GET /api/docs` *(Structured OpenAPI 3.0.3 JSON Summary)*
+* **Response (200 OK):**
+```json
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CyberFortress Sentinel API",
+    "version": "1.0.0"
+  },
+  "endpoint_count": 20,
+  "paths": {
+    "/api/health": { "get": { "summary": "Sentinel system health check" } },
+    "/api/docs": { "get": { "summary": "Structured OpenAPI 3.0 endpoint summary" } }
+  }
 }
 ```
 

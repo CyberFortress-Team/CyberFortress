@@ -12,3 +12,7 @@ class Config:
         "DATABASE_PATH",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "cyberfortress.db")
     )
+    SECURITY_AUDIT_LOG_PATH = os.getenv(
+        "SECURITY_AUDIT_LOG_PATH",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "security_audit.log")
+    )

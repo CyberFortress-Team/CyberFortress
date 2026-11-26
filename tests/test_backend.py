@@ -1,6 +1,8 @@
 import json
 import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -12,24 +14,36 @@ from routes.rate_limit import auth_rate_limiter
 class BackendTestCase(unittest.TestCase):
     def setUp(self):
         auth_rate_limiter.reset()
-        # Create a temporary SQLite database for test isolation
+        # Create a temporary SQLite database and audit log for test isolation
         self.db_fd, self.db_path = tempfile.mkstemp()
-        
+        self.log_fd, self.audit_log_path = tempfile.mkstemp(suffix='.log')
+        os.close(self.log_fd)
+
         class TestConfig(Config):
             TESTING = True
             DATABASE_PATH = self.db_path
+            SECURITY_AUDIT_LOG_PATH = self.audit_log_path
             DEBUG = False
 
         self.app = create_app(TestConfig)
         self.client = self.app.test_client()
 
     def tearDown(self):
+        logger = self.app.extensions.get('security_audit_logger')
+        if logger:
+            for handler in list(logger.handlers):
+                handler.close()
+                logger.removeHandler(handler)
         os.close(self.db_fd)
         for suffix in ('', '-wal', '-shm'):
             try:
                 os.unlink(self.db_path + suffix)
             except OSError:
                 pass
+        try:
+            os.unlink(self.audit_log_path)
+        except OSError:
+            pass
 
     # ---------------------------------------------------------
     # 1. Health Check Endpoint
@@ -447,6 +461,94 @@ class BackendTestCase(unittest.TestCase):
 
         bad_res = self.client.get('/api/soc/timeline?granularity=minute')
         self.assertEqual(bad_res.status_code, 400)
+
+    # ---------------------------------------------------------
+    # 10. Observability, Audit Logging, CLI Reset & OpenAPI Docs
+    # ---------------------------------------------------------
+    def test_db_cli_reset(self):
+        fd, cli_db = tempfile.mkstemp(suffix='.db')
+        os.close(fd)
+        try:
+            # Seed stale data first so we verify --reset wipes and recreates cleanly
+            project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            subprocess.run(
+                [sys.executable, 'db.py', '--reset', '--db', cli_db],
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            pre_conn = sqlite3.connect(cli_db)
+            pre_conn.execute("INSERT INTO quiz_results (quiz_type, score) VALUES ('stale_quiz', 50)")
+            pre_conn.commit()
+            pre_conn.close()
+
+            res = subprocess.run(
+                [sys.executable, 'db.py', '--reset', '--db', cli_db],
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            self.assertIn('journal_mode=wal', res.stdout.lower())
+            self.assertIn('security_events=9', res.stdout)
+            self.assertIn('ctf_challenges=4', res.stdout)
+
+            conn = sqlite3.connect(cli_db)
+            self.assertEqual(conn.execute('PRAGMA journal_mode;').fetchone()[0].lower(), 'wal')
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM security_events').fetchone()[0], 9)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM ctf_challenges').fetchone()[0], 4)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM quiz_results').fetchone()[0], 0)
+            conn.close()
+        finally:
+            for suffix in ('', '-wal', '-shm'):
+                try:
+                    os.unlink(cli_db + suffix)
+                except OSError:
+                    pass
+
+    def test_security_audit_logging_and_password_redaction(self):
+        headers = {'X-Forwarded-For': '198.51.100.88'}
+        self.client.get('/api/nonexistent_route', headers=headers)
+        self.client.post('/api/quiz/submit', json={'score': 999}, headers=headers)
+
+        login_res = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'CyberFortress2026!'}, headers=headers)
+        sid = login_res.get_json()['session_id']
+        for _ in range(5):
+            self.client.post('/api/mfa/verify', json={'session_id': sid, 'otp_code': '000000'}, headers=headers)
+        # 6th attempt triggers HTTP 429
+        self.client.post('/api/mfa/verify', json={'session_id': sid, 'otp_code': '000000'}, headers=headers)
+        self.client.post('/api/ctf/submit', json={'challenge_id': 1, 'flag': 'FLAG{nope}'}, headers=headers)
+
+        # Trigger both 400 and 200 on /api/password/check with secrets that must NEVER be logged
+        secret_sample = 'AuditRedactSecret!999'
+        valid_secret = 'ValidSecretPass!2026'
+        self.client.post('/api/password/check', data=f'{{"password":"{secret_sample}"', content_type='application/json', headers=headers)
+        self.client.post('/api/password/check', json={'password': valid_secret}, headers=headers)
+
+        with open(self.audit_log_path, 'r', encoding='utf-8') as f:
+            log_text = f.read()
+
+        self.assertIn('ip=198.51.100.88', log_text)
+        self.assertIn('status=404', log_text)
+        self.assertIn('status=400', log_text)
+        self.assertIn('status=429', log_text)
+        self.assertIn('event=mfa_otp_failed', log_text)
+        self.assertIn('event=ctf_invalid_flag', log_text)
+        self.assertIn('payload_redacted=True', log_text)
+        self.assertNotIn(secret_sample, log_text)
+        self.assertNotIn(valid_secret, log_text)
+
+    def test_api_docs_endpoint(self):
+        res = self.client.get('/api/docs')
+        self.assertEqual(res.status_code, 200)
+        data = res.get_json()
+        self.assertEqual(data.get('openapi'), '3.0.3')
+        self.assertIn('paths', data)
+        self.assertEqual(data.get('endpoint_count'), len(data['paths']))
+        self.assertGreaterEqual(len(data['paths']), 19)
+        for path in ('/api/health', '/api/docs', '/api/simulation/run', '/api/mfa/login', '/api/quiz/submit', '/api/password/check', '/api/soc/timeline', '/api/ctf/submit'):
+            self.assertIn(path, data['paths'])
 
 if __name__ == '__main__':
     unittest.main()

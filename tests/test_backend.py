@@ -4,11 +4,13 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 from app import create_app
 from config import Config
 from db import get_db
+from routes.mfa import MFA_SESSIONS, MFA_SESSION_TTL_SECONDS, clean_expired_sessions
 from routes.rate_limit import auth_rate_limiter
 
 class BackendTestCase(unittest.TestCase):
@@ -57,6 +59,8 @@ class BackendTestCase(unittest.TestCase):
         # Security & observability headers
         self.assertEqual(res.headers.get('X-Content-Type-Options'), 'nosniff')
         self.assertEqual(res.headers.get('X-Frame-Options'), 'DENY')
+        self.assertEqual(res.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin')
+        self.assertEqual(res.headers.get('Permissions-Policy'), 'geolocation=(), microphone=(), camera=()')
         self.assertIn('X-Response-Time-Ms', res.headers)
         self.assertGreaterEqual(float(res.headers['X-Response-Time-Ms']), 0.0)
 
@@ -547,8 +551,44 @@ class BackendTestCase(unittest.TestCase):
         self.assertIn('paths', data)
         self.assertEqual(data.get('endpoint_count'), len(data['paths']))
         self.assertGreaterEqual(len(data['paths']), 19)
-        for path in ('/api/health', '/api/docs', '/api/simulation/run', '/api/mfa/login', '/api/quiz/submit', '/api/password/check', '/api/soc/timeline', '/api/ctf/submit'):
+        for path in ('/api/health', '/api/docs', '/api/docs/ui', '/api/simulation/run', '/api/mfa/login', '/api/quiz/submit', '/api/password/check', '/api/soc/timeline', '/api/ctf/submit'):
             self.assertIn(path, data['paths'])
+
+    def test_api_docs_ui_endpoint(self):
+        res = self.client.get('/api/docs/ui')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('text/html', res.content_type)
+        html = res.get_data(as_text=True)
+        self.assertIn('/api/docs', html)
+        self.assertIn('CyberFortress Sentinel', html)
+
+    def test_405_method_not_allowed_json(self):
+        res = self.client.delete('/api/health')
+        self.assertEqual(res.status_code, 405)
+        data = res.get_json()
+        self.assertEqual(data.get('status'), 'error')
+        self.assertIn('Method not allowed', data.get('message', ''))
+
+    def test_mfa_session_ttl_expiration_and_cleanup(self):
+        self.assertEqual(MFA_SESSION_TTL_SECONDS, 300)
+        login_res = self.client.post('/api/mfa/login', json={'username': 'analyst', 'password': 'CyberFortress2026!'})
+        login_data = login_res.get_json()
+        sid = login_data['session_id']
+        otp = login_data['demo_otp']
+
+        # Force session past 5-minute TTL
+        MFA_SESSIONS[sid]['created_at'] = time.time() - 305
+        MFA_SESSIONS[sid]['expires_at'] = time.time() - 5
+
+        verify_res = self.client.post('/api/mfa/verify', json={'session_id': sid, 'otp_code': otp})
+        self.assertEqual(verify_res.status_code, 400)
+        self.assertNotIn(sid, MFA_SESSIONS)
+
+        # Confirm direct clean_expired_sessions purges expired entries
+        MFA_SESSIONS['expired-test-sid'] = {'username': 'analyst', 'otp': '123456', 'created_at': time.time() - 400, 'expires_at': time.time() - 100, 'attempts': 0}
+        purged = clean_expired_sessions()
+        self.assertGreaterEqual(purged, 1)
+        self.assertNotIn('expired-test-sid', MFA_SESSIONS)
 
 if __name__ == '__main__':
     unittest.main()

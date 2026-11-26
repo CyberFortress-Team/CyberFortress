@@ -38,7 +38,7 @@ def create_app(config_class=Config):
     @app.before_request
     def prepare_request():
         g.request_start_time = time.perf_counter()
-        if request.path.startswith('/api/') and request.method in ('POST', 'PUT', 'PATCH'):
+        if request.path.startswith('/api/') and request.url_rule is not None and request.method in ('POST', 'PUT', 'PATCH'):
             if not request.is_json:
                 return jsonify({
                     "status": "error",
@@ -58,6 +58,8 @@ def create_app(config_class=Config):
     def set_security_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        response.headers['Permissions-Policy'] = 'geolocation=(), microphone=(), camera=()'
         start_time = getattr(g, 'request_start_time', None)
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0 if start_time is not None else 0.0
         response.headers['X-Response-Time-Ms'] = f"{elapsed_ms:.2f}"
@@ -78,6 +80,10 @@ def create_app(config_class=Config):
     @app.errorhandler(404)
     def not_found(error):
         return jsonify({"status": "error", "message": "Endpoint not found"}), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        return jsonify({"status": "error", "message": "Method not allowed"}), 405
 
     @app.errorhandler(413)
     def payload_too_large(error):

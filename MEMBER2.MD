@@ -5,7 +5,7 @@
 **Source Document:** `PRD (2).txt` (Sections 3, 4, 5, 6, 8, 9, 10, 11, 12)  
 **Role:** Backend Developer & Database Manager  
 **Branch:** `member2`  
-**Status:** **COMPLETED** (All 9 Assigned Tasks, 7 Shared Responsibilities, and 7 Roadmap Phases Implemented & Verified with 37/37 Tests Passing)  
+**Status:** **COMPLETED** (All 9 Assigned Tasks, 7 Shared Responsibilities, and 7 Roadmap Phases Implemented & Verified with 40/40 Tests Passing)  
 
 ---
 
@@ -18,15 +18,15 @@ Backend functionality, RESTful API architecture, attack and defense simulation l
 
 | # | Assigned Task (PRD Section 6) | Status | Code Artifacts | Implementation Details |
 |---|---|:---:|---|---|
-| **1** | **Set up the Flask application** | ✅ Complete | `app.py`<br>`config.py` | Implemented application factory pattern (`create_app()`), environment configuration (`Config`, `MAX_CONTENT_LENGTH = 16384`), CORS support (`flask-cors`), strict JSON `Content-Type` validation, `X-Response-Time-Ms` headers, `RotatingFileHandler` audit logging (`logs/security_audit.log`), port `5000` binding, and SPA fallback routing. |
-| **2** | **Develop the backend routes** | ✅ Complete | `routes/` (9 blueprint/helper modules + `__init__.py`) | Developed 21 RESTful route bindings (20 handler functions) across 7 modular blueprints (`health_bp`, `simulation_bp`, `mfa_bp`, `quiz_bp`, `password_bp`, `soc_bp`, `ctf_bp`) including `GET /api/docs`, shared per-IP rate limiting (`routes/rate_limit.py`), and shared audit logging (`routes/audit.py`). |
+| **1** | **Set up the Flask application** | ✅ Complete | `app.py`<br>`config.py`<br>`.github/workflows/ci.yml` | Implemented application factory pattern (`create_app()`), environment configuration (`Config`, `MAX_CONTENT_LENGTH = 16384`), CORS support (`flask-cors`), strict JSON `Content-Type` validation, security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Response-Time-Ms`), `RotatingFileHandler` audit logging (`logs/security_audit.log`), GitHub Actions CI (`ci.yml`), port `5000` binding, and SPA fallback routing. |
+| **2** | **Develop the backend routes** | ✅ Complete | `routes/` (9 blueprint/helper modules + `__init__.py`) | Developed 22 RESTful route bindings (21 handler functions) across 7 modular blueprints (`health_bp`, `simulation_bp`, `mfa_bp`, `quiz_bp`, `password_bp`, `soc_bp`, `ctf_bp`) including `GET /api/docs` & `GET /api/docs/ui`, shared per-IP rate limiting (`routes/rate_limit.py`), and shared audit logging (`routes/audit.py`). |
 | **3** | **Implement Attack & Defense Simulator logic** | ✅ Complete | `routes/simulation.py` | Built 5-stage progression engine (Reconnaissance -> Delivery -> Detection -> Mitigation Response -> Outcome) for 4 predefined scenarios (Phishing, Weak Password, Unauthorized Login, Network Intrusion) with dynamic mitigation evaluation (`Mitigated` vs `Compromised`). |
 | **4** | **Implement MFA Demonstration logic** | ✅ Complete | `routes/mfa.py` | Created 2-step simulated authentication flow: primary credential verification, 6-digit TOTP token generation/validation with 5-minute session expiration, 3-factor taxonomy (Knowledge, Possession, Inherence), and side-by-side comparative analysis. |
 | **5** | **Create and configure the SQLite database** | ✅ Complete | `schema.sql`<br>`db.py` | Designed 5 normalized tables matching PRD Section 8 with `PRAGMA journal_mode = WAL`, `PRAGMA busy_timeout = 5000` (5000ms), `PRAGMA foreign_keys = ON`, `UNIQUE(challenge_id)` on `ctf_scores`, indexing on high-cardinality fields, `python db.py --reset` CLI re-initialization, and initial baseline seeding (9 SOC alerts, 4 CTF challenges). |
 | **6** | **Connect frontend forms to backend routes** | ✅ Complete | `templates/index.html`<br>`dist/index.html` | Wired asynchronous `fetch()` API calls to all Flask endpoints across modals (Phishing Quiz, Simulator, Password Checker, MFA, Mini SOC, CTF) with graceful local fallbacks if backend is offline. |
 | **7** | **Implement answer validation** | ✅ Complete | `routes/ctf.py`<br>`routes/quiz.py` | Built secure SHA-256 hash comparison for CTF flags (`hashlib.sha256`), automatic score calculations, integer range validation (0–100), and dynamic point awarding. |
 | **8** | **Manage appropriate database records** | ✅ Complete | `db.py`<br>`cyberfortress.db` | Implemented persistence layers for `simulation_results`, `quiz_results`, `ctf_scores`, and automated cross-module pipelines logging simulated incidents directly into `security_events`. |
-| **9** | **Handle errors and backend validation** | ✅ Complete | `app.py`<br>`routes/rate_limit.py`<br>`routes/audit.py` | Enforced parameterized SQL queries (`?`), `MAX_CONTENT_LENGTH = 16384`, strict JSON `Content-Type` validation (`415`), sliding-window per-IP rate limiting (`429` after 5 failed attempts/60s), `RotatingFileHandler` audit logging to `logs/security_audit.log` with `/api/password/check` payload redaction, Zero-Storage compliance, flag hash privacy, and JSON error envelopes (`400`, `401`, `404`, `413`, `415`, `429`, `500`). |
+| **9** | **Handle errors and backend validation** | ✅ Complete | `app.py`<br>`routes/rate_limit.py`<br>`routes/audit.py` | Enforced parameterized SQL queries (`?`), `MAX_CONTENT_LENGTH = 16384`, strict JSON `Content-Type` validation (`415`), sliding-window per-IP rate limiting (`429` after 5 failed attempts/60s), `RotatingFileHandler` audit logging to `logs/security_audit.log` with `/api/password/check` payload redaction, Zero-Storage compliance, flag hash privacy, and JSON error envelopes (`400`, `401`, `404`, `405`, `413`, `415`, `429`, `500`). |
 
 ---
 
@@ -50,7 +50,7 @@ Backend functionality, RESTful API architecture, attack and defense simulation l
 - **Web Framework:** Flask 3.1.3 + `flask-cors` 6.0.5
 - **Database Engine:** SQLite 3 (WAL mode, 5000ms busy timeout, `PRAGMA foreign_keys = ON;`)
 - **Security & Cryptography:** Python standard library `hashlib` (SHA-256 for CTF flags), `uuid` (session tokens), `re` & `math` (entropy calculation)
-- **Automated Testing Harness:** Python standard library `unittest` (37 test cases) + PowerShell live smoke suite (`tests/smoke_test.ps1`)
+- **Automated Testing Harness & CI:** Python standard library `unittest` (40 test cases), PowerShell live smoke suite (`tests/smoke_test.ps1`), and GitHub Actions CI (`.github/workflows/ci.yml`)
 - **Frontend Integration:** Asynchronous JavaScript (`fetch` API, JSON request/response envelopes)
 
 ---
@@ -169,7 +169,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
   - `analyst` / `CyberFortress2026!` (Role: Senior Security Operations Analyst)
   - `demo_user` / `Password123!` (Role: Junior Cybersecurity Intern)
 - **Step 1 (`POST /api/mfa/login`):** Validates primary credentials and generates a temporary session token with a 6-digit virtual TOTP code. Returns `demo_otp_hint` and a structured `presentation_helper` object (`{ otp_code, instructions, expires_in_seconds }`) to ensure seamless classroom and live evaluator demonstrations.
-- **Step 2 (`POST /api/mfa/verify`):** Validates the submitted OTP against the session token, enforcing a 5-minute expiration window.
+- **Step 2 (`POST /api/mfa/verify`):** Validates the submitted OTP against the session token, enforcing a thread-safe 5-minute TTL (`MFA_SESSION_TTL_SECONDS = 300`, `clean_expired_sessions()`) that purges and rejects expired sessions.
 - **Educational Taxonomy (`GET /api/mfa/methods` & `GET /api/mfa/demo-credentials`):** Details Knowledge (Something you know), Possession (Something you have), and Inherence (Something you are), covering 4 supported methods (TOTP, FIDO2, Biometrics, SMS).
 - **Comparative Analysis (`POST /api/mfa/compare`):** Demonstrates attack outcomes with vs. without MFA across credential stuffing, phishing breaches, and session hijacking.
 
@@ -195,9 +195,9 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 * **Implementation Details:**
   - Designed application factory pattern in `app.py` (`create_app()`).
   - Implemented environment-driven configuration in `config.py` (`Config.PORT = 5000`, `Config.DEBUG`, `Config.DATABASE_PATH`, `Config.CORS_ORIGINS`).
-  - Added security headers middleware (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`).
+  - Added security headers middleware (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(), microphone=(), camera=()`).
   - Configured SPA routing to serve frontend assets while reserving `/api/*` for REST endpoints.
-  - Health check & OpenAPI endpoints: `GET /api/health` returning operational status and `GET /api/docs` returning a structured OpenAPI 3.0.3 JSON summary of all endpoints.
+  - Health check & OpenAPI endpoints: `GET /api/health` returning operational status, `GET /api/docs` returning a structured OpenAPI 3.0.3 JSON summary, and `GET /api/docs/ui` serving an interactive dark-themed HTML API explorer powered by `/api/docs`.
 
 ---
 
@@ -226,8 +226,8 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 * **Mapped Tasks:** Task 2 (Develop backend routes), Task 7 (Implement answer validation), Task 8 (Manage database records)
 * **Status:** ✅ Complete
 * **Implementation Details:**
-  - Developed and verified 21 RESTful route bindings (20 handler functions) across 7 modular blueprints (`health`, `simulation`, `mfa`, `quiz`, `password`, `soc`, `ctf`).
-  - Standardized JSON request/response structures with clear status codes (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `413 Payload Too Large`, `415 Unsupported Media Type`, `429 Too Many Requests`).
+  - Developed and verified 22 RESTful route bindings (21 handler functions) across 7 modular blueprints (`health`, `simulation`, `mfa`, `quiz`, `password`, `soc`, `ctf`).
+  - Standardized JSON request/response structures with clear status codes (`200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `405 Method Not Allowed`, `413 Payload Too Large`, `415 Unsupported Media Type`, `429 Too Many Requests`).
   - **Comprehensive Payload Documentation:** Updated `README.md` with complete sample JSON request and response payloads for every single endpoint to accelerate team integration and evaluator grading.
 
 ---
@@ -248,7 +248,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
   - **Strict Parameterized Queries:** All SQLite interactions use parameterized queries (`?`) to prevent SQL injection. Verified by `test_sql_injection_defense`.
   - **Zero-Storage Compliance:** Passwords submitted to `/api/password/check` are evaluated in-memory only and never persisted. Verified by `test_password_zero_storage_policy`.
   - **Flag Hash Privacy:** CTF endpoint `/api/ctf/challenges` explicitly strips `flag_hash` so answers cannot be extracted via client inspection.
-  - **Standardized Error Envelopes & Hardening:** Implemented `MAX_CONTENT_LENGTH = 16384` (`413`), strict JSON `Content-Type` validation (`415`), `X-Response-Time-Ms` observability headers, `RotatingFileHandler` security audit logging to `logs/security_audit.log` (recording `400`/`404`/`429`/`500` responses, failed MFA OTP attempts, and invalid CTF flags with timestamp and IP while redacting `/api/password/check` payloads), sliding-window per-IP rate limiting (`429` after 5 failed attempts/60s), and structured JSON error handling for `400`, `401`, `404`, `413`, `415`, `429`, and `500`.
+  - **Standardized Error Envelopes & Hardening:** Implemented `MAX_CONTENT_LENGTH = 16384` (`413`), strict JSON `Content-Type` validation (`415`), `X-Response-Time-Ms`, `Referrer-Policy`, and `Permissions-Policy` headers, `RotatingFileHandler` security audit logging to `logs/security_audit.log` (recording `400`/`404`/`429`/`500` responses, failed MFA OTP attempts, and invalid CTF flags with timestamp and IP while redacting `/api/password/check` payloads), sliding-window per-IP rate limiting (`429` after 5 failed attempts/60s), and structured JSON error handling for `400`, `401`, `404`, `405`, `413`, `415`, `429`, and `500`.
 
 ---
 
@@ -256,8 +256,8 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 * **Mapped Scope:** PRD Section 9 (Roadmap), Section 10 (Non-Functional Requirements) & Section 12 (Success Criteria)
 * **Status:** ✅ Complete
 * **Implementation Details:**
-  - Developed full automated test suite in `tests/test_backend.py` with 37 unit and integration tests, plus live HTTP PowerShell smoke test script `tests/smoke_test.ps1`.
-  - Test command: `python -m unittest tests/test_backend.py` -> **37/37 Tests Passing in ~3.2s**.
+  - Developed full automated test suite in `tests/test_backend.py` with 40 unit and integration tests, live HTTP PowerShell smoke test script `tests/smoke_test.ps1`, and GitHub Actions workflow `.github/workflows/ci.yml`.
+  - Test command: `python -m unittest tests/test_backend.py` -> **40/40 Tests Passing in ~3.4s**.
   - Documented full API reference, schema definitions, and setup instructions in `README.md` and `MEMBER2.MD`.
 
 ---
@@ -267,7 +267,8 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 | Endpoint | Method | PRD Feature | Description | Request Body / Query Params | Success Response Sample |
 |---|:---:|:---:|---|---|---|
 | `/api/health` | `GET` | Core | Sentinel system health check | None | `{ "status": "online", "service": "CyberFortress Sentinel" }` |
-| `/api/docs` | `GET` | Core | OpenAPI 3.0.3 JSON endpoint summary | None | `{ "openapi": "3.0.3", "endpoint_count": 20, "paths": {...} }` |
+| `/api/docs` | `GET` | Core | OpenAPI 3.0.3 JSON endpoint summary | None | `{ "openapi": "3.0.3", "endpoint_count": 21, "paths": {...} }` |
+| `/api/docs/ui` | `GET` | Core | Interactive dark HTML API explorer | None | HTML5 interactive API tester UI |
 | `/api/simulation/scenarios` | `GET` | Feature 2 | List attack scenarios & defenses | None | `{ "status": "success", "scenarios": [...] }` |
 | `/api/simulation/run` | `POST` | Feature 2 | Run attack simulation & evaluate | `{ "scenario_id": "weak_password", "defense_id": "account_lockout" }` | `{ "outcome": "Mitigated", "stages": [...], "soc_event_logged": {...} }` |
 | `/api/simulation/history` | `GET` | Feature 2 | Query past simulation records | `?limit=10` | `{ "status": "success", "history": [...] }` |
@@ -295,8 +296,8 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 | Requirement | PRD Target | Member 2 Backend Implementation | Verification Status |
 |---|---|---|:---:|
 | **1. Usability** | Beginners understand feedback without advanced knowledge | Standardized response JSON envelopes with human-readable educational messages and clear field names. | ✅ Verified |
-| **2. Performance** | Smooth API response times (< 200ms per endpoint) | Lightweight SQLite queries with WAL mode, 5000ms timeout, indexed columns, and `X-Response-Time-Ms` header; entire 37-test suite executes in ~3.2s. | ✅ Verified |
-| **3. Reliability** | Graceful error handling without crashing server | Global error handlers for 400, 404, 413, 415, 429, 500; comprehensive input boundary checks across all endpoints. | ✅ Verified |
+| **2. Performance** | Smooth API response times (< 200ms per endpoint) | Lightweight SQLite queries with WAL mode, 5000ms timeout, indexed columns, and `X-Response-Time-Ms` header; entire 40-test suite executes in ~3.4s. | ✅ Verified |
+| **3. Reliability** | Graceful error handling without crashing server | Global error handlers for 400, 404, 405, 413, 415, 429, 500; comprehensive input boundary checks across all endpoints. | ✅ Verified |
 | **4. Security** | Input validation, parameterized queries, Zero-Storage | 100% parameterized SQL (`?`); Zero-Storage policy for password check; SHA-256 for flags; HTTP security headers. | ✅ Verified |
 | **5. Maintainability** | Modular code organization | Clean blueprint structure (`routes/`), application factory (`app.py`), and central configuration (`config.py`). | ✅ Verified |
 | **6. Compatibility** | Standard cross-platform RESTful JSON | Standard JSON over HTTP; tested on Windows and Unix-compatible environments. | ✅ Verified |
@@ -314,7 +315,7 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 | **5** | SQLite saves intended application records | Database persists records across all 5 core tables with foreign keys enforced. | ✅ Passed |
 | **6** | Chart.js visualizes simulated security events | `/api/soc/stats` formats and serves datasets directly consumable by Chart.js. | ✅ Passed |
 | **7** | Application works without critical errors | Clean error envelopes prevent crashes on invalid or malformed user inputs. | ✅ Passed |
-| **8** | Team member can explain their contributions | Complete documentation of all 9 tasks, 7 phases, and 21 API routes (20 handlers). | ✅ Passed |
+| **8** | Team member can explain their contributions | Complete documentation of all 9 tasks, 7 phases, and 22 API routes (21 handlers). | ✅ Passed |
 | **9** | Repository contains organized source code & docs | Clean modular files, clear schema, unit tests, and thorough documentation. | ✅ Passed |
 | **10** | Team can demonstrate complete application | Backend fully integrated and ready for interactive demonstration. | ✅ Passed |
 
@@ -323,12 +324,15 @@ The SQLite database structure adheres strictly to PRD Section 8, with 5 normaliz
 ## 12. Verification & Automated Test Execution Log
 
 ```
-Ran 37 tests in 3.244s
+Ran 40 tests in 3.366s
 OK
 
 [TEST RESULTS]
-- test_health_endpoint: PASSED (200 OK + nosniff + DENY + X-Response-Time-Ms headers)
+- test_health_endpoint: PASSED (200 OK + nosniff + DENY + Referrer-Policy + Permissions-Policy + X-Response-Time-Ms headers)
 - test_api_docs_endpoint: PASSED (200 OK + OpenAPI 3.0.3 endpoint summary)
+- test_api_docs_ui_endpoint: PASSED (200 OK + dark-themed HTML API explorer powered by /api/docs)
+- test_405_method_not_allowed_json: PASSED (405 JSON error envelope on unsupported HTTP method)
+- test_mfa_session_ttl_expiration_and_cleanup: PASSED (5-minute TTL check rejects & purges expired MFA sessions)
 - test_db_cli_reset: PASSED (python db.py --reset wipes stale data & seeds 9 events + 4 CTF challenges in WAL mode)
 - test_security_audit_logging_and_password_redaction: PASSED (logs 400/404/429, MFA OTP failures, invalid CTF flags; redacts /api/password/check payloads)
 - test_simulation_scenarios_list: PASSED (4 predefined scenarios returned)

@@ -1,4 +1,5 @@
 import random
+import threading
 import time
 import uuid
 from flask import Blueprint, jsonify, request
@@ -8,9 +9,11 @@ from routes.rate_limit import auth_rate_limiter, get_client_ip, rate_limit_respo
 
 mfa_bp = Blueprint('mfa', __name__, url_prefix='/api/mfa')
 
-# In-memory store for demonstration MFA verification sessions (expires after 5 minutes)
-# Format: session_id -> { "username": ..., "otp": ..., "created_at": ... }
+# In-memory store for demonstration MFA verification sessions (5-minute TTL = 300s)
+# Format: session_id -> { "username": ..., "otp": ..., "created_at": ..., "expires_at": ... }
+MFA_SESSION_TTL_SECONDS = 300
 MFA_SESSIONS = {}
+MFA_SESSIONS_LOCK = threading.Lock()
 
 # Predefined educational demonstration credentials (as specified in PRD Section 3.4)
 DEMO_USERS = {
@@ -84,12 +87,19 @@ SUPPORTED_MFA_METHODS = [
     }
 ]
 
-def clean_expired_sessions():
-    """Removes MFA sessions older than 5 minutes (300 seconds)."""
+def _is_session_expired(session: dict, now: float) -> bool:
+    expires_at = session.get('expires_at', session['created_at'] + MFA_SESSION_TTL_SECONDS)
+    return now >= expires_at
+
+
+def clean_expired_sessions() -> int:
+    """Remove MFA sessions exceeding the 5-minute TTL and return purged count."""
     now = time.time()
-    expired = [sid for sid, data in MFA_SESSIONS.items() if now - data['created_at'] > 300]
-    for sid in expired:
-        MFA_SESSIONS.pop(sid, None)
+    with MFA_SESSIONS_LOCK:
+        expired = [sid for sid, data in MFA_SESSIONS.items() if _is_session_expired(data, now)]
+        for sid in expired:
+            MFA_SESSIONS.pop(sid, None)
+    return len(expired)
 
 @mfa_bp.route('/methods', methods=['GET'])
 @mfa_bp.route('/demo-credentials', methods=['GET'])
@@ -164,16 +174,19 @@ def mfa_login():
             'message': 'Invalid username or password. Use demo account: analyst / CyberFortress2026!'
         }), 401
 
-    # Generate 6-digit demonstration OTP and session ID
+    # Generate 6-digit demonstration OTP and session ID with 5-minute TTL
     session_id = str(uuid.uuid4())
     otp_code = f"{random.randint(100000, 999999)}"
+    now = time.time()
 
-    MFA_SESSIONS[session_id] = {
-        'username': username,
-        'otp': otp_code,
-        'created_at': time.time(),
-        'attempts': 0
-    }
+    with MFA_SESSIONS_LOCK:
+        MFA_SESSIONS[session_id] = {
+            'username': username,
+            'otp': otp_code,
+            'created_at': now,
+            'expires_at': now + MFA_SESSION_TTL_SECONDS,
+            'attempts': 0
+        }
 
     return jsonify({
         'status': 'success',
@@ -219,7 +232,12 @@ def mfa_verify():
             'message': 'Session ID and 6-digit OTP code are required.'
         }), 400
 
-    session = MFA_SESSIONS.get(session_id)
+    with MFA_SESSIONS_LOCK:
+        session = MFA_SESSIONS.get(session_id)
+        if session and _is_session_expired(session, time.time()):
+            MFA_SESSIONS.pop(session_id, None)
+            session = None
+
     if not session:
         auth_rate_limiter.record_failure('mfa_verify', client_ip)
         log_security_audit('mfa_otp_failed', reason='invalid_or_expired_session', path=request.path)

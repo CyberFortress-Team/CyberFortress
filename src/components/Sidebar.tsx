@@ -59,29 +59,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'password' as ModuleId,
       label: 'Password Checker',
       icon: KeyRound,
-      badge: 'SOON',
-      isDemo: false
+      badge: 'LIVE',
+      isDemo: true
     },
     {
       id: 'mfa' as ModuleId,
       label: 'MFA Demo',
       icon: Smartphone,
-      badge: 'SOON',
-      isDemo: false
+      badge: 'LIVE',
+      isDemo: true
     },
     {
       id: 'soc' as ModuleId,
       label: 'Mini SOC Console',
       icon: Terminal,
-      badge: 'SOON',
-      isDemo: false
+      badge: 'LIVE',
+      isDemo: true
     },
     {
       id: 'ctf' as ModuleId,
       label: 'CTF Challenges',
       icon: Trophy,
-      badge: 'SOON',
-      isDemo: false
+      badge: 'LIVE',
+      isDemo: true
     },
     {
       id: 'learning' as ModuleId,

@@ -143,3 +143,145 @@
 .animate-pulse-subtle {
   animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Global CTF Arena Typography & Anti-Clipping Rules (Stages 1-10) */
+.ctf-arena-shell,
+.ctf-arena-shell * {
+  box-sizing: border-box;
+}
+
+.ctf-arena-shell p,
+.ctf-arena-shell pre,
+.ctf-arena-shell code,
+.ctf-arena-shell li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ============================================================================
+   Dynamic Category-Themed Cyber Backdrops & Frosted Glassmorphism (Stages 1-10)
+   ============================================================================ */
+.ctf-glass-card {
+  background: rgba(11, 18, 32, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+@keyframes ctf-grid-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(40px, 40px, 0);
+  }
+}
+
+@keyframes ctf-radar-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.ctf-bg-layer {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 20px;
+}
+
+/* 1. OSINT & Recon / Forensics / Network / Linux */
+.ctf-backdrop-recon {
+  background: radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.22), transparent 48%),
+    radial-gradient(circle at 82% 80%, rgba(6, 182, 212, 0.16), transparent 50%),
+    linear-gradient(145deg, #040b18 0%, #071426 55%, #030812 100%);
+}
+
+.ctf-backdrop-recon::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background-image: linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: ctf-grid-drift 18s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ctf-backdrop-recon::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: -30%;
+  width: 160%;
+  height: 160%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(34, 211, 238, 0.08) 35deg, transparent 70deg);
+  animation: ctf-radar-spin 16s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 2. Web Exploitation / Auth / API & Cloud */
+.ctf-backdrop-web {
+  background: radial-gradient(circle at 20% 25%, rgba(59, 130, 246, 0.24), transparent 50%),
+    radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.22), transparent 52%),
+    linear-gradient(145deg, #060919 0%, #0b1130 50%, #070a1c 100%);
+}
+
+.ctf-backdrop-web::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background-image: radial-gradient(rgba(99, 102, 241, 0.22) 1.2px, transparent 1.2px),
+    linear-gradient(rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px, 48px 48px, 48px 48px;
+  animation: ctf-grid-drift 22s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 3. Cryptography / Reverse Engineering */
+.ctf-backdrop-crypto {
+  background: radial-gradient(circle at 15% 80%, rgba(16, 185, 129, 0.2), transparent 48%),
+    radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.22), transparent 50%),
+    linear-gradient(145deg, #05080f 0%, #0a0f18 55%, #070612 100%);
+}
+
+.ctf-backdrop-crypto::before {
+  content: '0x4F 0101 0xA9 1100 0x7E 0011 0xC4 1010 0x1B 0110 0x9D 1110 0x3A 0100 0xE2 1001';
+  position: absolute;
+  inset: -40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 2.6;
+  letter-spacing: 6px;
+  color: rgba(16, 185, 129, 0.07);
+  word-break: break-all;
+  animation: ctf-grid-drift 26s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 4. Red-vs-Blue Final Boss Gauntlet */
+.ctf-backdrop-boss {
+  background: radial-gradient(circle at 15% 50%, rgba(25, 199, 243, 0.24), transparent 50%),
+    radial-gradient(circle at 85% 50%, rgba(244, 63, 94, 0.24), transparent 50%),
+    linear-gradient(135deg, #070c1a 0%, #140914 55%, #070d1a 100%);
+}
+
+.ctf-backdrop-boss::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background-image: linear-gradient(rgba(244, 63, 94, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 199, 243, 0.09) 1px, transparent 1px);
+  background-size: 36px 36px;
+  animation: ctf-grid-drift 16s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}

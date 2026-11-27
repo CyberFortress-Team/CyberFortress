@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import { 
   Shield, 
   Sparkles, 
@@ -322,3 +322,4 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
     </div>
   );
 };
+

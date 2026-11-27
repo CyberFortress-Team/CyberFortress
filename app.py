@@ -1,237 +1,556 @@
+"""
+CyberFortress — Sentinel Server & API Engine
+PRD Implementation:
+- Flask Backend (Member 2)
+- SQLite Database Integration (Member 2)
+- SOC Telemetry & CTF Challenge Engine (Member 3)
+- Static & Template Page Routing (Member 1)
+"""
+
 import os
+import sys
 import sqlite3
-import webbrowser
-from flask import Flask, render_template, send_from_directory, jsonify, request
-from werkzeug.security import generate_password_hash, check_password_hash
+import math
+from datetime import datetime
+from flask import Flask, jsonify, request, send_from_directory, render_template
 
-app = Flask(__name__, static_folder='dist', template_folder='dist')
-DB_NAME = 'cyberFortress.db'
+# Initialize Database if needed
+import database
 
-def init_db():
-    """Initialize SQLite database with required tables and seed sample data."""
-    conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+database.init_db()
 
-    # Users Table
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            points INTEGER DEFAULT 180,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
+app = Flask(__name__, static_folder=BASE_DIR, static_url_path='')
 
-    # Security Events Table (SOC Dashboard)
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS security_events (
-            id TEXT PRIMARY KEY,
-            time TEXT NOT NULL,
-            type TEXT NOT NULL,
-            source_ip TEXT NOT NULL,
-            target TEXT NOT NULL,
-            severity TEXT NOT NULL,
-            status TEXT NOT NULL,
-            details TEXT NOT NULL
-        )
-    ''')
+def get_db():
+    conn = database.get_db_connection()
+    return conn
 
-    # CTF Challenges Table
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS ctf_challenges (
-            id TEXT PRIMARY KEY,
-            title TEXT NOT NULL,
-            category TEXT NOT NULL,
-            difficulty TEXT NOT NULL,
-            points INTEGER NOT NULL,
-            description TEXT NOT NULL,
-            prompt TEXT NOT NULL,
-            hint TEXT NOT NULL,
-            correct_flag TEXT NOT NULL,
-            explanation TEXT NOT NULL
-        )
-    ''')
-
-    # User Results / Scores Table
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS ctf_scores (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER,
-            challenge_id TEXT,
-            score INTEGER,
-            completion_date DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-
-    # Seed default security events if empty
-    cursor.execute('SELECT COUNT(*) FROM security_events')
-    if cursor.fetchone()[0] == 0:
-        default_events = [
-            ('EVT-9042', '10:08:41', 'SYN Flood Anomaly', '185.191.171.42', 'Edge-WAF-01', 'HIGH', 'BLOCKED', 'Exceeded 12,000 req/sec threshold from single ASN. Automatic rate limiting rule triggered.'),
-            ('EVT-9041', '10:06:19', 'SSH Brute-Force Attempt', '45.155.205.233', 'Bastion-Host-04', 'CRITICAL', 'BLOCKED', '142 consecutive failed root password attempts. IP blacklisted in firewall table for 24h.'),
-            ('EVT-9040', '10:02:55', 'TLS Handshake Mismatch', '194.26.29.112', 'Auth-Gateway', 'MEDIUM', 'DETECTED', 'Legacy SSLv3 handshake negotiation rejected by modern crypto suite.'),
-            ('EVT-9039', '09:58:12', 'DNS Exfiltration Beacon', '10.0.4.88', 'External DNS (1.1.1.1)', 'HIGH', 'REVIEWED', 'High-entropy TXT records query pattern detected. Machine isolated for sandbox forensic triage.'),
-            ('EVT-9038', '09:51:04', 'Legitimate L7 API Inspection', '172.16.20.15', 'Core-API-Cluster', 'OK', 'RESOLVED', 'Regular microservice health probe validated successfully.')
-        ]
-        cursor.executemany('INSERT OR REPLACE INTO security_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)', default_events)
-
-    # Seed default CTF challenges if empty
-    cursor.execute('SELECT COUNT(*) FROM ctf_challenges')
-    if cursor.fetchone()[0] == 0:
-        default_challenges = [
-            ('ctf-1', 'Base64 Decryption Challenge', 'Cryptography', 'Beginner', 25, 'An intercepted network packet contained an obfuscated authentication token encoded in Base64.', 'Decode the following Base64 string to retrieve the hidden flag: `Q3N7Q3liZXJGb3J0cmVzc0Jhc2U2NF9EZWNvZGVkfQ==`', 'Use a standard Base64 decoder or JavaScript atob() function.', 'CS{CyberFortressBase64_Decoded}', 'Base64 is a binary-to-text encoding scheme that represents binary data in an ASCII string format. Decoding the ciphertext reveals the plain text flag.'),
-            ('ctf-2', 'Log Forensics: Brute Force Detection', 'Log Forensics', 'Intermediate', 40, 'Analyze the SSH authentication logs of the bastion gateway to find the attacker’s successful password guess or flag indicator.', 'Examine the logs:\n10:01:21 SSH Failed root (185.220.101.4)\n10:01:30 SSH SUCCESS root (185.220.101.4) [Flag: CS{BruteForce_Detected_2026}]', 'Look closely at the successful authentication log entry bracketed by the attacker IP.', 'CS{BruteForce_Detected_2026}', 'Security log analysis allows SOC analysts to correlate brute-force attempts and identify when an attacker successfully breached an account.'),
-            ('ctf-3', 'Phishing Header Inspection', 'Phishing Analysis', 'Beginner', 20, 'Inspect the received email headers to find the malicious sender domain spoofing Microsoft.', 'A suspicious email header shows:\nFrom: support@micros0ft-security-update.com\nWhat is the exact typo-squatted domain name used in the attacker address?', 'Look at the spelling of microsoft in the sender domain.', 'micros0ft-security-update.com', 'Attackers frequently replace letters with visually similar numbers or characters (typosquatting) to deceive unsuspecting users.'),
-            ('ctf-4', 'MFA & Cryptographic Protocols Quiz', 'Security Quiz', 'Advanced', 50, 'Test your advanced knowledge of Zero Trust authentication standards and FIDO2 hardware tokens.', 'Which authentication standard uses public-key cryptography and is completely immune to phishing attacks even if the user enters credentials on a malicious site? (Enter acronym e.g. FIDO2)', 'It is a W3C web authentication standard often using USB hardware keys or biometrics.', 'FIDO2', 'FIDO2 / WebAuthn binds cryptographic credentials to the specific origin domain, making phishing attacks impossible because the malicious site cannot forge the origin signature.')
-        ]
-        cursor.executemany('INSERT OR REPLACE INTO ctf_challenges VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', default_challenges)
-
-    # Seed default user if empty
-    cursor.execute('SELECT COUNT(*) FROM users')
-    if cursor.fetchone()[0] == 0:
-        hashed_pw = generate_password_hash('cybersecure2026')
-        cursor.execute('INSERT INTO users (username, password_hash, points) VALUES (?, ?, ?)', ('CyberAnalyst', hashed_pw, 250))
-
-    conn.commit()
-    conn.close()
-
-# Initialize database on startup
-init_db()
+# --------------------------------------------------------------------------
+# 1. HTML Page Routes (Member 1 & Core Layouts)
+# --------------------------------------------------------------------------
 
 @app.route('/')
-def index():
-    return render_template('index.html')
+@app.route('/index.html')
+def route_home():
+    return send_from_directory(BASE_DIR, 'index.html')
 
-@app.route('/api/alerts', methods=['GET'])
-def get_alerts():
-    """Retrieve all simulated security events from SQLite."""
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
+@app.route('/password-checker')
+@app.route('/password-checker.html')
+def route_password_checker():
+    return send_from_directory(BASE_DIR, 'password-checker.html')
+
+@app.route('/phishing-simulator')
+@app.route('/phishing-simulator.html')
+def route_phishing_simulator():
+    return send_from_directory(BASE_DIR, 'phishing-simulator.html')
+
+@app.route('/mfa-demo')
+@app.route('/mfa-demo.html')
+def route_mfa_demo():
+    return send_from_directory(BASE_DIR, 'mfa-demo.html')
+
+@app.route('/attack-defense')
+@app.route('/attack-defense.html')
+def route_attack_defense():
+    return send_from_directory(BASE_DIR, 'attack-defense.html')
+
+@app.route('/soc-dashboard')
+@app.route('/soc-dashboard.html')
+def route_soc_dashboard():
+    return send_from_directory(BASE_DIR, 'soc-dashboard.html')
+
+@app.route('/ctf-challenges')
+@app.route('/ctf-challenges.html')
+def route_ctf_challenges():
+    return send_from_directory(BASE_DIR, 'ctf-challenges.html')
+
+# Static assets (css, js, images)
+@app.route('/css/<path:filename>')
+def route_css(filename):
+    return send_from_directory(os.path.join(BASE_DIR, 'css'), filename)
+
+@app.route('/js/<path:filename>')
+def route_js(filename):
+    return send_from_directory(os.path.join(BASE_DIR, 'js'), filename)
+
+# --------------------------------------------------------------------------
+# 2. FEATURE 3: Password Security Evaluation API (Zero-Storage Privacy)
+# --------------------------------------------------------------------------
+
+COMMON_PASSWORDS = {
+    'password', 'password123', 'admin', 'admin123', '123456', '12345678',
+    'qwerty', 'letmein', 'welcome', 'cyberfortress', 'iloveyou', 'secret',
+    'dragon', 'football', 'monkey', 'master', 'shadow', 'trustno1'
+}
+
+@app.route('/api/check-password', methods=['POST'])
+def api_check_password():
+    data = request.get_json(silent=True) or {}
+    pwd = data.get('password', '')
+
+    if not pwd:
+        return jsonify({'error': 'Password input required'}), 400
+
+    length = len(pwd)
+    has_upper = any(c.isupper() for c in pwd)
+    has_lower = any(c.islower() for c in pwd)
+    has_digit = any(c.isdigit() for c in pwd)
+    has_special = any(not c.isalnum() for c in pwd)
+
+    char_pool = 0
+    if has_lower: char_pool += 26
+    if has_upper: char_pool += 26
+    if has_digit: char_pool += 10
+    if has_special: char_pool += 32
+
+    # Shannon Entropy in bits
+    entropy = round(length * math.log2(char_pool), 1) if char_pool > 0 else 0
+    is_common = pwd.lower().strip() in COMMON_PASSWORDS
+
+    # Score calculation
+    score = 0
+    if length >= 8: score += 1
+    if length >= 12: score += 1
+    if has_upper and has_lower: score += 1
+    if has_digit: score += 1
+    if has_special: score += 1
+
+    if is_common:
+        score = 0
+        status = 'Extremely Compromised (Common Dictionary Password)'
+        level = 'danger'
+        crack_time = 'Instant (Precomputed Hash Table)'
+    elif score <= 2:
+        status = 'Weak — Vulnerable to Brute Force'
+        level = 'danger'
+        crack_time = 'Seconds to Hours'
+    elif score <= 4:
+        status = 'Moderate — Acceptable for low-risk accounts'
+        level = 'amber'
+        crack_time = 'Months to Years'
+    else:
+        status = 'Strong — Excellent Cryptographic Resilience'
+        level = 'emerald'
+        crack_time = 'Centuries to Billions of Years'
+
+    # STRICT COMPLIANCE: Do not save 'pwd' anywhere. Zero-storage.
+    return jsonify({
+        'length': length,
+        'entropy_bits': entropy,
+        'is_common': is_common,
+        'has_upper': has_upper,
+        'has_lower': has_lower,
+        'has_digit': has_digit,
+        'has_special': has_special,
+        'score': score,
+        'status': status,
+        'level': level,
+        'crack_time_estimate': crack_time
+    })
+
+# --------------------------------------------------------------------------
+# 3. FEATURE 1: Phishing Awareness Quiz API
+# --------------------------------------------------------------------------
+
+@app.route('/api/phishing/submit', methods=['POST'])
+def api_phishing_submit():
+    data = request.get_json(silent=True) or {}
+    score = data.get('score', 0)
+    total = data.get('total', 4)
+    details = data.get('details', '')
+
+    conn = get_db()
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM security_events')
-    rows = cursor.fetchall()
-    conn.close()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    alerts = []
-    for row in rows:
-        alerts.append({
-            'id': row['id'],
-            'time': row['time'],
-            'type': row['type'],
-            'sourceIp': row['source_ip'],
-            'target': row['target'],
-            'severity': row['severity'],
-            'status': row['status'],
-            'details': row['details']
-        })
-    return jsonify(alerts)
+    cursor.execute('''
+        INSERT INTO quiz_results (quiz_type, score, total_questions, details, completion_date)
+        VALUES (?, ?, ?, ?, ?)
+    ''', ('Phishing Awareness Quiz', score, total, details, now))
 
-@app.route('/api/alerts/triage', methods=['POST'])
-def triage_alert():
-    """Update security event status in SQLite."""
-    data = request.json
-    event_id = data.get('id')
-    new_status = data.get('status')
+    # Telemetry dispatch to Mini SOC
+    soc_desc = f"User completed Phishing Awareness Simulation: Scored {score}/{total}"
+    cursor.execute('''
+        INSERT INTO security_events (event_type, severity, description, source_ip, target_service, event_status, timestamp)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''', ('Phishing Training Telemetry', 'Low', soc_desc, '127.0.0.1', 'Security Awareness LMS', 'Reviewed', now))
 
-    if not event_id or not new_status:
-        return jsonify({'error': 'Missing id or status'}), 400
-
-    conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
-    cursor.execute('UPDATE security_events SET status = ? WHERE id = ?', (new_status, event_id))
     conn.commit()
-    conn.close()
-
-    return jsonify({'success': True, 'id': event_id, 'status': new_status})
-
-@app.route('/api/challenges', methods=['GET'])
-def get_challenges():
-    """Retrieve all CTF challenges from SQLite."""
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    cursor = conn.cursor()
-    cursor.execute('SELECT id, title, category, difficulty, points, description, prompt, hint, explanation FROM ctf_challenges')
-    rows = cursor.fetchall()
-    conn.close()
-
-    challenges = []
-    for row in rows:
-        challenges.append({
-            'id': row['id'],
-            'title': row['title'],
-            'category': row['category'],
-            'difficulty': row['difficulty'],
-            'points': row['points'],
-            'description': row['description'],
-            'prompt': row['prompt'],
-            'hint': row['hint'],
-            'explanation': row['explanation']
-        })
-    return jsonify(challenges)
-
-@app.route('/api/challenge/submit', methods=['POST'])
-def submit_challenge():
-    """Validate CTF challenge flag, update score, and record result."""
-    data = request.json
-    challenge_id = data.get('challenge_id')
-    submitted_flag = data.get('flag')
-
-    if not challenge_id or not submitted_flag:
-        return jsonify({'error': 'Missing challenge_id or flag'}), 400
-
-    conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
-    cursor.execute('SELECT correct_flag, points FROM ctf_challenges WHERE id = ?', (challenge_id,))
-    row = cursor.fetchone()
-
-    if not row:
-        conn.close()
-        return jsonify({'error': 'Challenge not found'}), 404
-
-    correct_flag, points = row[0], row[1]
-    is_correct = (submitted_flag.strip() == correct_flag)
-
-    if is_correct:
-        # Update user points (default user ID 1)
-        cursor.execute('UPDATE users SET points = points + ? WHERE id = 1', (points,))
-        cursor.execute('INSERT INTO ctf_scores (user_id, challenge_id, score) VALUES (1, ?, ?)', (challenge_id, points))
-        conn.commit()
-
-    # Get updated user score
-    cursor.execute('SELECT points FROM users WHERE id = 1')
-    user_row = cursor.fetchone()
-    total_points = user_row[0] if user_row else 180
-
     conn.close()
 
     return jsonify({
-        'success': is_correct,
-        'pointsAwarded': points if is_correct else 0,
-        'totalPoints': total_points
+        'status': 'success',
+        'message': f'Quiz results successfully logged ({score}/{total})',
+        'recorded_at': now
     })
 
-@app.route('/api/user/score', methods=['GET'])
-def get_user_score():
-    """Fetch current user score and stats."""
-    conn = sqlite3.connect(DB_NAME)
+# --------------------------------------------------------------------------
+# 4. FEATURE 2: Attack & Defense Simulator API
+# --------------------------------------------------------------------------
+
+@app.route('/api/attack-defense/simulate', methods=['POST'])
+def api_attack_defense_simulate():
+    data = request.get_json(silent=True) or {}
+    scenario = data.get('scenario', 'brute_force')
+    defenses = data.get('defenses', [])  # list of strings: 'rate_limit', 'mfa', 'firewall', 'email_filter'
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    logs = []
+    blocked = False
+    blocked_step = None
+    outcome = "breached"
+    explanation = ""
+
+    if scenario == 'brute_force':
+        logs.append(f"[{now}] [ATTACKER] Initiating Hydra dictionary brute-force against SSH Port 22.")
+        logs.append(f"[{now}] [ATTACKER] Transmitting credentials list (rockyou.txt subset, 50 req/sec).")
+
+        if 'firewall' in defenses:
+            logs.append(f"[{now}] [DEFENDER] Stateful Firewall dropped SYN packets from untrusted source IP.")
+            blocked = True
+            blocked_step = 1
+            explanation = "Stateful Firewall blocked unauthorized incoming connection before authentication began."
+        elif 'rate_limit' in defenses:
+            logs.append(f"[{now}] [DEFENDER] Fail2ban detected 3 consecutive failed SSH attempts.")
+            logs.append(f"[{now}] [DEFENDER] Source IP automatically blacklisted for 3600 seconds.")
+            blocked = True
+            blocked_step = 2
+            explanation = "Rate-Limiting (Fail2ban) severed the connection after 3 failures, preventing full dictionary traversal."
+        elif 'mfa' in defenses:
+            logs.append(f"[{now}] [ATTACKER] Correct primary password cracked: 'autumn2026'.")
+            logs.append(f"[{now}] [DEFENDER] Multi-Factor Authentication challenge triggered. Awaiting OTP token.")
+            logs.append(f"[{now}] [ATTACKER] Exploit halted: Attacker lacks access to physical 2FA hardware token.")
+            blocked = True
+            blocked_step = 3
+            explanation = "MFA prevented system takeover even though the primary password was breached."
+        else:
+            logs.append(f"[{now}] [ATTACKER] Password discovered after 412 attempts: 'summer2026'.")
+            logs.append(f"[{now}] [ATTACKER] Interactive root shell spawned. System fully compromised.")
+            blocked = False
+            blocked_step = 4
+            explanation = "Without rate-limiting or MFA, dictionary attack cracked the weak password in under 2 minutes."
+
+    elif scenario == 'phishing':
+        logs.append(f"[{now}] [ATTACKER] Spoofed email crafted pretending to be 'IT Support <no-reply@company-portal.xyz>'.")
+        logs.append(f"[{now}] [ATTACKER] Infiltration email sent with malicious credential harvesting link.")
+
+        if 'email_filter' in defenses:
+            logs.append(f"[{now}] [DEFENDER] Secure Email Gateway inspected SPF, DKIM, and DMARC alignments.")
+            logs.append(f"[{now}] [DEFENDER] Domain spoofing detected! SPF=FAIL. Email quarantined.")
+            blocked = True
+            blocked_step = 2
+            explanation = "Email Gateway Filter quarantined the phishing message using cryptographic domain verification (SPF/DKIM)."
+        elif 'mfa' in defenses:
+            logs.append(f"[{now}] [ATTACKER] Employee tricked into inputting username and password on fake portal.")
+            logs.append(f"[{now}] [DEFENDER] Attacker attempted login with stolen credentials. MFA prompt issued.")
+            logs.append(f"[{now}] [DEFENDER] Employee denied unauthorized push request on mobile phone.")
+            blocked = True
+            blocked_step = 3
+            explanation = "Although the user submitted credentials to the phishing page, MFA prevented unauthorized session access."
+        else:
+            logs.append(f"[{now}] [ATTACKER] Stolen credentials accepted. Session cookie acquired.")
+            logs.append(f"[{now}] [ATTACKER] Exfiltrating internal HR database and corporate files.")
+            blocked = False
+            blocked_step = 4
+            explanation = "Phishing attack succeeded because no gateway filter intercepted the link and MFA was not enforced."
+
+    elif scenario == 'unauthorized_login':
+        logs.append(f"[{now}] [ATTACKER] Attempting login using leaked password from dark-web credential dump.")
+
+        if 'mfa' in defenses:
+            logs.append(f"[{now}] [DEFENDER] Primary credentials matched. Secondary TOTP verification requested.")
+            logs.append(f"[{now}] [ATTACKER] Attacker failed 2FA prompt. Authentication session terminated.")
+            blocked = True
+            blocked_step = 3
+            explanation = "MFA rendered stolen credentials useless without physical ownership of the secondary device."
+        elif 'rate_limit' in defenses:
+            logs.append(f"[{now}] [DEFENDER] Geolocation anomaly detected. Account temporarily locked pending admin review.")
+            blocked = True
+            blocked_step = 2
+            explanation = "Anomaly detection and rate limiter restricted unauthorized access attempt."
+        else:
+            logs.append(f"[{now}] [ATTACKER] Login successful. Attacker authenticated as Administrator.")
+            blocked = False
+            blocked_step = 4
+            explanation = "Password-only authentication allowed credential re-use from third-party breach."
+
+    elif scenario == 'port_scan':
+        logs.append(f"[{now}] [ATTACKER] Launching Nmap SYN stealth scan (nmap -sS -p 1-1024 192.168.1.100).")
+
+        if 'firewall' in defenses:
+            logs.append(f"[{now}] [DEFENDER] Edge Firewall detected port probing threshold. Incoming SYN dropped silently.")
+            blocked = True
+            blocked_step = 1
+            explanation = "Firewall stealth mode discarded scan probes, depriving attacker of network visibility."
+        else:
+            logs.append(f"[{now}] [ATTACKER] Open ports mapped: 21 (FTP), 22 (SSH), 80 (HTTP), 3306 (MySQL).")
+            logs.append(f"[{now}] [ATTACKER] Vulnerability discovered on outdated MySQL port service.")
+            blocked = False
+            blocked_step = 4
+            explanation = "Unrestricted network perimeter allowed reconnaissance and service version fingerprinting."
+
+    outcome = "blocked" if blocked else "breached"
+
+    # Persist simulation in SQLite (PRD Table: simulation_results)
+    conn = get_db()
     cursor = conn.cursor()
-    cursor.execute('SELECT username, points FROM users WHERE id = 1')
-    row = cursor.fetchone()
+    selected_def_str = ", ".join(defenses) if defenses else "None"
+    cursor.execute('''
+        INSERT INTO simulation_results (scenario_type, selected_defense, simulation_outcome, details, completion_date)
+        VALUES (?, ?, ?, ?, ?)
+    ''', (scenario, selected_def_str, outcome, explanation, now))
+
+    # Dispatch Telemetry to Mini SOC table (PRD Table: security_events)
+    soc_severity = "Low" if blocked else "Critical"
+    soc_status = "Reviewed" if blocked else "Open"
+    soc_desc = f"Simulation: {scenario.replace('_', ' ').title()} - {outcome.upper()}. {explanation}"
+    cursor.execute('''
+        INSERT INTO security_events (event_type, severity, description, source_ip, target_service, event_status, timestamp)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''', (f"Simulated {scenario.replace('_', ' ').title()}", soc_severity, soc_desc, "198.51.100.82", "Production Server", soc_status, now))
+
+    conn.commit()
     conn.close()
 
-    if row:
-        return jsonify({'username': row[0], 'points': row[1]})
-    return jsonify({'username': 'CyberAnalyst', 'points': 180})
+    return jsonify({
+        'scenario': scenario,
+        'defenses': defenses,
+        'blocked': blocked,
+        'blocked_step': blocked_step,
+        'outcome': outcome,
+        'explanation': explanation,
+        'logs': logs
+    })
 
-@app.route('/<path:filename>')
-def serve_static(filename):
-    return send_from_directory('dist', filename)
+# --------------------------------------------------------------------------
+# 5. FEATURE 4: Multi-Factor Authentication (MFA) Verification API
+# --------------------------------------------------------------------------
 
+@app.route('/api/mfa/verify', methods=['POST'])
+def api_mfa_verify():
+    data = request.get_json(silent=True) or {}
+    username = data.get('username', '')
+    entered_otp = data.get('otp', '').strip()
+    expected_otp = data.get('expected_otp', '').strip()
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_db()
+    cursor = conn.cursor()
+
+    if entered_otp and entered_otp == expected_otp:
+        cursor.execute('''
+            INSERT INTO security_events (event_type, severity, description, source_ip, target_service, event_status, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''', ('MFA Auth Success', 'Low', f"User '{username}' verified 2FA token successfully", '192.168.1.104', 'IAM Portal', 'Reviewed', now))
+        conn.commit()
+        conn.close()
+        return jsonify({'success': True, 'message': 'MFA Token Verified Successfully. Access Granted.'})
+    else:
+        cursor.execute('''
+            INSERT INTO security_events (event_type, severity, description, source_ip, target_service, event_status, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        ''', ('MFA Verification Failure', 'High', f"Invalid 2FA code entered for user '{username}' (Potential credential breach)", '198.51.100.99', 'IAM Portal', 'Open', now))
+        conn.commit()
+        conn.close()
+        return jsonify({'success': False, 'message': 'Invalid OTP code. Authentication rejected.'}), 401
+
+# --------------------------------------------------------------------------
+# 6. FEATURE 5: Mini SOC Dashboard APIs
+# --------------------------------------------------------------------------
+
+@app.route('/api/soc/stats', methods=['GET'])
+def api_soc_stats():
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute('SELECT COUNT(*) FROM security_events')
+    total = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM security_events WHERE severity IN ('Critical', 'High')")
+    critical_high = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM security_events WHERE event_status = 'Investigating'")
+    investigating = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM security_events WHERE event_status = 'Reviewed'")
+    reviewed = cursor.fetchone()[0]
+
+    # Severity distribution
+    cursor.execute('SELECT severity, COUNT(*) FROM security_events GROUP BY severity')
+    sev_counts = {row[0]: row[1] for row in cursor.fetchall()}
+
+    # Category distribution
+    cursor.execute('SELECT event_type, COUNT(*) FROM security_events GROUP BY event_type ORDER BY COUNT(*) DESC LIMIT 6')
+    cat_counts = {row[0]: row[1] for row in cursor.fetchall()}
+
+    conn.close()
+    return jsonify({
+        'total': total,
+        'critical_high': critical_high,
+        'investigating': investigating,
+        'reviewed': reviewed,
+        'severity_distribution': sev_counts,
+        'category_distribution': cat_counts
+    })
+
+@app.route('/api/soc/events', methods=['GET'])
+def api_soc_events():
+    severity = request.args.get('severity', 'ALL')
+    status = request.args.get('status', 'ALL')
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    query = 'SELECT event_id, event_type, severity, description, source_ip, target_service, event_status, timestamp FROM security_events'
+    filters = []
+    params = []
+
+    if severity != 'ALL':
+        filters.append('severity = ?')
+        params.append(severity)
+    if status != 'ALL':
+        filters.append('event_status = ?')
+        params.append(status)
+
+    if filters:
+        query += ' WHERE ' + ' AND '.join(filters)
+
+    query += ' ORDER BY event_id DESC'
+
+    cursor.execute(query, params)
+    rows = cursor.fetchall()
+    events = [dict(row) for row in rows]
+    conn.close()
+
+    return jsonify({'events': events})
+
+@app.route('/api/soc/events/<int:event_id>/status', methods=['POST'])
+def api_soc_update_status(event_id):
+    data = request.get_json(silent=True) or {}
+    new_status = data.get('status', 'Open')
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('UPDATE security_events SET event_status = ? WHERE event_id = ?', (new_status, event_id))
+    conn.commit()
+    conn.close()
+
+    return jsonify({'status': 'success', 'event_id': event_id, 'new_status': new_status})
+
+@app.route('/api/soc/mock-alert', methods=['POST'])
+def api_soc_mock_alert():
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO security_events (event_type, severity, description, source_ip, target_service, event_status, timestamp)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''', ('Live IDS Signature Trigger', 'High', 'Snort rule matched: Outbound C2 beaconing on port 8080', '10.0.5.21', 'Core Gateway', 'Open', now))
+    conn.commit()
+    new_id = cursor.lastrowid
+    conn.close()
+
+    return jsonify({'status': 'success', 'event_id': new_id, 'timestamp': now})
+
+# --------------------------------------------------------------------------
+# 7. FEATURE 6: CyberFortress CTF Challenges API
+# --------------------------------------------------------------------------
+
+@app.route('/api/ctf/challenges', methods=['GET'])
+def api_ctf_challenges():
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('SELECT challenge_id, challenge_title, category, difficulty, points, description, hint FROM ctf_challenges')
+    challenges = [dict(row) for row in cursor.fetchall()]
+
+    # Check solved challenges
+    cursor.execute('SELECT DISTINCT challenge_id FROM ctf_scores')
+    solved_ids = [row[0] for row in cursor.fetchall()]
+
+    for ch in challenges:
+        ch['is_solved'] = ch['challenge_id'] in solved_ids
+
+    # Total score
+    cursor.execute('SELECT SUM(score) FROM ctf_scores')
+    total_score = cursor.fetchone()[0] or 0
+
+    conn.close()
+    return jsonify({
+        'challenges': challenges,
+        'solved_count': len(solved_ids),
+        'total_score': total_score
+    })
+
+@app.route('/api/ctf/submit', methods=['POST'])
+def api_ctf_submit():
+    data = request.get_json(silent=True) or {}
+    challenge_id = data.get('challenge_id')
+    submitted_flag = data.get('flag', '').strip()
+    user_name = data.get('user_name', 'Student')
+
+    if not challenge_id or not submitted_flag:
+        return jsonify({'success': False, 'message': 'Missing challenge ID or flag parameter'}), 400
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute('SELECT challenge_id, challenge_title, points, flag, explanation FROM ctf_challenges WHERE challenge_id = ?', (challenge_id,))
+    challenge = cursor.fetchone()
+
+    if not challenge:
+        conn.close()
+        return jsonify({'success': False, 'message': 'Challenge not found'}), 404
+
+    correct_flag = challenge['flag'].strip()
+
+    if submitted_flag.lower() == correct_flag.lower():
+        # Check if already solved
+        cursor.execute('SELECT COUNT(*) FROM ctf_scores WHERE challenge_id = ?', (challenge_id,))
+        already_solved = cursor.fetchone()[0] > 0
+
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if not already_solved:
+            cursor.execute('''
+                INSERT INTO ctf_scores (challenge_id, user_name, score, completion_date)
+                VALUES (?, ?, ?, ?)
+            ''', (challenge_id, user_name, challenge['points'], now))
+
+            # Telemetry to SOC
+            cursor.execute('''
+                INSERT INTO security_events (event_type, severity, description, source_ip, target_service, event_status, timestamp)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', ('CTF Flag Solved', 'Low', f"User solved '{challenge['challenge_title']}' for +{challenge['points']} pts", '127.0.0.1', 'CTF Arena', 'Reviewed', now))
+            conn.commit()
+
+        # Recalculate score
+        cursor.execute('SELECT SUM(score) FROM ctf_scores')
+        total_score = cursor.fetchone()[0] or 0
+        conn.close()
+
+        return jsonify({
+            'success': True,
+            'message': 'FLAG CAPTURED! Points awarded.',
+            'points_awarded': challenge['points'],
+            'total_score': total_score,
+            'explanation': challenge['explanation']
+        })
+    else:
+        conn.close()
+        return jsonify({
+            'success': False,
+            'message': 'Incorrect flag submission. Review the hint and inspect the artifact carefully.'
+        })
+
+# --------------------------------------------------------------------------
+# Main Execution
+# --------------------------------------------------------------------------
 if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5000))
     print("====================================================")
-    print("   Starting CyberFortress Sentinel (Flask Server)...")
+    print("   CyberFortress Sentinel Server (Flask + SQLite)   ")
+    print("   Role: Member 2 Backend Engine & Integrations    ")
     print("====================================================")
-    print("Opening browser at http://localhost:5000/ ...")
-    webbrowser.open('http://localhost:5000/')
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    print(f"Server online at: http://127.0.0.1:{port}/")
+    print("Motto: Learn. Simulate. Detect. Defend.")
+    app.run(host='0.0.0.0', port=port, debug=False)

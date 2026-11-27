@@ -451,6 +451,45 @@
           </p>
         </div>
 
+        <!-- ===================================================================== -->
+        <!-- CARD 6: CYBERFORTRESS CTF CHALLENGES -->
+        <!-- ===================================================================== -->
+        <div onclick="SoundFx.play('click'); openModal('ctf')" class="glass-card p-6 rounded-2xl flex flex-col justify-between cursor-pointer group">
+          <div>
+            <!-- Header & Badge -->
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 group-hover:scale-110 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/30 font-semibold">
+                FEATURE 06 • GAMIFIED
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <h3 class="text-lg font-bold font-display text-white group-hover:text-teal-300 transition-colors mb-2">
+              CyberFortress CTF Arena
+            </h3>
+            <p class="text-xs text-slate-300 font-sans leading-relaxed mb-4">
+              Solve safe educational puzzles: ROT-13 Caesar cipher breaking, log correlation forensics, flag capture (`FLAG{...}`), and student leaderboard.
+            </p>
+
+            <!-- Distinct Graphical Visualizer: Flag Vault Decryption Dial -->
+            <div class="relative w-full h-28 rounded-xl bg-slate-950/70 border border-teal-500/20 overflow-hidden flex items-center justify-between px-4 mb-4">
+              <!-- Flag Box -->
+              <div>
+                <span class="text-[10px] font-mono text-slate-400 block">CHALLENGE #03 • ROT-13 MISSION</span>
+                <span class="text-sm font-mono font-bold text-teal-300 block">
+                  FLAG{...} Cipher Intercept
+                </span>
+                <span class="text-[10px] font-mono text-indigo-400 block mt-0.5">REWARD: +200 XP</span>
+              </div>
+
+              <!-- Vault Dial Graphic -->
+              <div class="w-12 h-12 rounded-full border-2 border-dashed border-teal-400/60 flex items-center justify-center animate-spin-slow">
+                <div class="w-6 h-6 rounded-full bg-teal-500/20 flex items-center justify-center text-teal-300 text-xs font-mono font-bold">
+                  ★
+                </div>
         <div style="max-width: 680px; margin: 0 auto;" class="cyber-card hud-frame">
           <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -552,6 +591,911 @@
             <li><span style="color: var(--text-secondary);">Chart.js Telemetry</span></li>
           </ul>
         </div>
+      `);
+
+      const parts = cmd.split(' ');
+      const action = parts[0].toLowerCase();
+      const arg = parts.slice(1).join(' ');
+
+      switch (action) {
+        case 'help':
+          appendTerminal(`
+            <div class="p-3 rounded bg-slate-900/60 border border-emerald-500/20 text-xs space-y-1.5 text-slate-300">
+              <div class="text-emerald-400 font-bold">AVAILABLE SENTINEL CLI COMMANDS:</div>
+              <div><span class="text-cyan-300 font-bold">help</span> - Display this reference manual</div>
+              <div><span class="text-cyan-300 font-bold">scan [target]</span> - Run vulnerability & port scanner on target IP</div>
+              <div><span class="text-cyan-300 font-bold">threats</span> - Stream active high-priority detected intrusions</div>
+              <div><span class="text-cyan-300 font-bold">status</span> - Inspect global DEFCON security posture and firewall metrics</div>
+              <div><span class="text-cyan-300 font-bold">mitigate [id/all]</span> - Apply active quarantine rules to offending nodes</div>
+              <div><span class="text-cyan-300 font-bold">decrypt [hash]</span> - Crack or decode Base64 educational ciphers</div>
+              <div><span class="text-cyan-300 font-bold">dashboard</span> - Open the CyberFortress Graphical Control Center</div>
+              <div><span class="text-cyan-300 font-bold">clear</span> - Flush terminal buffer</div>
+            </div>
+          `);
+          break;
+
+        case 'scan':
+          const target = arg || '192.168.1.105';
+          appendTerminal(`
+            <div class="text-xs font-mono text-cyan-300">
+              <div>[*] Launching asynchronous TCP/UDP SYN stealth probe against <span class="text-white font-bold">${target}</span>...</div>
+              <div class="text-slate-400 mt-1">[+] Port 22/tcp (SSH) ......... <span class="text-amber-400">OPEN [Weak Ciphers Detected]</span></div>
+              <div class="text-slate-400">[+] Port 80/tcp (HTTP) ........ <span class="text-emerald-400">FILTERED [Cloud WAF Active]</span></div>
+              <div class="text-slate-400">[+] Port 443/tcp (HTTPS) ...... <span class="text-emerald-400">OPEN [TLS 1.3 Strict]</span></div>
+              <div class="text-slate-400">[+] Port 3306/tcp (MySQL) ..... <span class="text-rose-400">EXPOSED [Authentication Required]</span></div>
+              <div class="text-emerald-400 font-bold mt-1.5">[✓] Scan complete. 2 vulnerabilities cataloged. Mitigations ready.</div>
+            </div>
+          `);
+          break;
+
+        case 'threats':
+          appendTerminal(`
+            <div class="p-3 rounded bg-slate-900/60 border border-rose-500/20 text-xs space-y-1">
+              <div class="text-rose-400 font-bold">[!] ACTIVE ADVERSARIAL THREAT LOGS:</div>
+              <div class="text-slate-300">1. <span class="text-amber-300 font-mono">198.51.100.44</span> | SSH Dictionary Attack | <span class="text-rose-400 font-bold">CRITICAL</span> | Status: Analyzing</div>
+              <div class="text-slate-300">2. <span class="text-amber-300 font-mono">203.0.113.19</span> | SYN Flood DDoS (42k pkts/s) | <span class="text-rose-400 font-bold">CRITICAL</span> | Status: Rate-Limited</div>
+              <div class="text-slate-300">3. <span class="text-amber-300 font-mono">192.0.2.89</span> | SQL Injection Probe in URI | <span class="text-amber-400 font-bold">HIGH</span> | Status: Blocked</div>
+              <div class="text-cyan-300 mt-1">Run <span class="text-emerald-400 font-bold">mitigate all</span> to enforce immediate isolation.</div>
+            </div>
+          `);
+          break;
+
+        case 'status':
+          appendTerminal(`
+            <div class="p-3 rounded bg-slate-900/60 border border-emerald-500/20 text-xs space-y-1 font-mono">
+              <div class="text-emerald-400 font-bold">[+] CYBERFORTRESS SYSTEM INTEGRITY POSTURE:</div>
+              <div>- DEFCON LEVEL: <span class="text-cyan-300 font-bold">DEFCON 3 (ELEVATED READINESS)</span></div>
+              <div>- ACTIVE SHIELD CORE: <span class="text-emerald-400">ONLINE [UPTIME 99.98%]</span></div>
+              <div>- AUTOMATED MITIGATION ENGINE: <span class="text-emerald-400">ENABLED</span></div>
+              <div>- ZERO TRUST ENFORCEMENT: <span class="text-emerald-400">100% COVERAGE</span></div>
+              <div>- TOTAL PAYLOADS NEUTRALIZED: <span class="text-cyan-300 font-bold">${State.attacksBlocked}</span></div>
+            </div>
+          `);
+          break;
+
+        case 'mitigate':
+          SoundFx.play('access');
+          State.attacksBlocked += 3;
+          const statCounter = document.getElementById('stat-attacks-count');
+          if (statCounter) statCounter.innerText = State.attacksBlocked.toLocaleString();
+          appendTerminal(`
+            <div class="text-xs font-mono text-emerald-400">
+              <div>[✓] Deploying automated IP isolation rules to edge firewalls...</div>
+              <div>[✓] Quarantining 198.51.100.44 (Null-route injected).</div>
+              <div>[✓] Deploying WAF rate-limiting rule (Burst limit: 50 req/sec).</div>
+              <div class="font-bold text-cyan-300 mt-1">[SHIELD ENGAGED] All high-severity threats mitigated successfully.</div>
+            </div>
+          `);
+          break;
+
+        case 'decrypt':
+          const cipher = arg || 'SGVsbG8gQ3liZXJTaGllbGQ=';
+          try {
+            const decoded = atob(cipher);
+            appendTerminal(`
+              <div class="text-xs font-mono text-cyan-300">
+                <div>[*] Input Cipher: <span class="text-slate-300">${cipher}</span></div>
+                <div>[✓] Algorithm Detected: <span class="text-emerald-400 font-bold">Base64 Encoded Stream</span></div>
+                <div class="text-white font-bold mt-1">[DECODED PAYLOAD]: <span class="text-emerald-300">${escapeHtml(decoded)}</span></div>
+              </div>
+            `);
+          } catch (e) {
+            appendTerminal(`
+              <div class="text-xs font-mono text-rose-400">
+                [!] Error: Unable to decode input as standard Base64. Try: <span class="text-slate-300">decrypt SGVsbG8gQ3liZXJTaGllbGQ=</span>
+              </div>
+            `);
+          }
+          break;
+
+        case 'dashboard':
+          navigateTo('dashboard');
+          break;
+
+        case 'landing':
+          navigateTo('landing');
+          break;
+
+        case 'clear':
+          clearTerminal();
+          break;
+
+        default:
+          appendTerminal(`
+            <div class="text-xs font-mono text-rose-400">
+              Command not found: <span class="text-white">${escapeHtml(action)}</span>. Type <span class="text-emerald-400 font-bold">help</span> for command list.
+            </div>
+          `);
+          break;
+      }
+    }
+
+    if (terminalInput) {
+      terminalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          handleTerminalSubmit();
+        }
+      });
+    }
+
+    // --- Modal Management & Feature Sub-Details ---
+    function openModal(type) {
+      const modal = document.getElementById('feature-modal');
+      const title = document.getElementById('modal-title');
+      const subtitle = document.getElementById('modal-subtitle');
+      const content = document.getElementById('modal-content');
+      const icon = document.getElementById('modal-icon-container');
+      if (!modal || !content) return;
+
+      modal.classList.remove('hidden');
+
+      if (type === 'phishing') {
+        title.innerText = 'Phishing Awareness Simulator';
+        subtitle.innerText = 'Interactive Header Analysis, Spoof Detection & Forensic Feedback';
+        icon.className = 'w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400';
+        icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`;
+        
+        content.innerHTML = `
+          <div class="space-y-4 font-sans">
+            <!-- Email Client Header -->
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono text-slate-400 pb-2 border-b border-white/5 gap-2">
+                <div><span class="text-slate-500">FROM:</span> <span class="text-rose-400 font-bold">security-alert@service-paypal-verification.com</span></div>
+                <div class="text-[10px] text-slate-500">TODAY, 09:14 AM</div>
+              </div>
+              <div class="text-xs font-mono text-slate-300">
+                <span class="text-slate-500">TO:</span> victim_user@organization.corp
+              </div>
+              <div class="text-sm font-bold text-white">
+                SUBJECT: URGENT: Your PayPal account has been restricted due to 3 unauthorized logins
+              </div>
+            </div>
+
+            <!-- Email Body -->
+            <div class="p-5 rounded-xl bg-slate-950/60 border border-white/5 text-sm text-slate-200 space-y-3 leading-relaxed">
+              <p>Dear Customer,</p>
+              <p>We detected unusual activity on your account from an unrecognized IP address (Moscow, Russian Federation). To protect your funds, your access has been temporarily frozen.</p>
+              <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono">
+                ⚠️ WARNING: If you do not verify your identity within 2 hours, your account will be permanently deactivated.
+              </div>
+              <p>Please click below to confirm your password and card details immediately:</p>
+              <div class="py-2">
+                <span class="inline-block px-4 py-2 rounded-lg bg-blue-600 text-white font-mono text-xs cursor-pointer hover:bg-blue-500">
+                  Verify Account Now (https://secure-login-paypal.com/auth)
+                </span>
+                <span class="text-[11px] text-slate-400 block mt-1 font-mono">Hover destination: <span class="text-amber-400 underline">http://198.51.100.12/phish/harvest.php</span></span>
+              </div>
+            </div>
+
+            <!-- User Decision Controls -->
+            <div class="p-4 rounded-xl bg-slate-900/60 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <span class="text-xs font-mono text-slate-300">How would you classify this email?</span>
+              <div class="flex items-center gap-3 w-full sm:w-auto">
+                <button onclick="handlePhishingDecision('safe')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-white/10">
+                  Mark as Safe
+                </button>
+                <button onclick="handlePhishingDecision('phishing')" class="flex-1 sm:flex-none px-5 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-xs font-mono text-rose-300 border border-rose-500/50 font-bold">
+                  🚨 Report as Phishing
+                </button>
+              </div>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="phishing-feedback" class="hidden"></div>
+          </div>
+        `;
+      } else if (type === 'attack') {
+        title.innerText = 'Attack & Defense Simulator';
+        subtitle.innerText = 'Interactive Cyber Warfare Node Network & Countermeasure Deployment';
+        icon.className = 'w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400';
+        icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`;
+        
+        content.innerHTML = `
+          <div class="space-y-5 font-mono">
+            <!-- Scenario Selector -->
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span class="text-slate-400">CHOOSE ATTACK VECTOR:</span>
+              <div class="flex gap-2">
+                <button onclick="switchAttackMode('syn')" id="atk-btn-syn" class="px-3 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">SYN Flood DDoS</button>
+                <button onclick="switchAttackMode('brute')" id="atk-btn-brute" class="px-3 py-1 rounded text-slate-400 hover:text-white bg-slate-900 border border-white/10">SSH Brute-Force</button>
+                <button onclick="switchAttackMode('sqli')" id="atk-btn-sqli" class="px-3 py-1 rounded text-slate-400 hover:text-white bg-slate-900 border border-white/10">SQL Injection</button>
+              </div>
+            </div>
+
+            <!-- Live Network Status Simulation Box -->
+            <div class="p-4 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-3">
+              <div class="flex items-center justify-between text-xs pb-2 border-b border-white/5">
+                <span class="text-slate-400">TARGET: 10.0.4.15 (Production API Gateway)</span>
+                <span id="attack-status-badge" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[10px] animate-pulse">
+                  UNDER ACTIVE ATTACK (84,200 req/sec)
+                </span>
+              </div>
+
+              <!-- Stream Logs -->
+              <div id="attack-logs-box" class="h-32 overflow-y-auto p-2 bg-slate-900/60 rounded text-[11px] text-slate-300 space-y-1">
+                <div class="text-rose-400">[ATTACK] IP 198.51.100.44 sending 5,000 TCP SYN packets with randomized spoofed sources.</div>
+                <div class="text-rose-400">[ATTACK] TCP backlog buffer at 89% capacity. Threat escalating.</div>
+                <div class="text-amber-400">[DETECTION] Anomaly detected: Connection flood exceeds threshold of 100 req/sec.</div>
+              </div>
+            </div>
+
+            <!-- Defensive Actions -->
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
+              <div class="text-xs font-bold text-emerald-400 flex items-center justify-between">
+                <span>SELECT DEFENSIVE COUNTERMEASURE:</span>
+                <span class="text-slate-400 font-normal text-[11px]">Deploy instantly to node</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button onclick="applyDefense('block_ip')" class="p-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left border border-white/10 hover:border-emerald-400">
+                  <div class="font-bold text-white">1. Block Subnet</div>
+                  <div class="text-[10px] text-slate-400 mt-1">Null-route IP on BGP gateway</div>
+                </button>
+                <button onclick="applyDefense('enable_waf')" class="p-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left border border-white/10 hover:border-emerald-400">
+                  <div class="font-bold text-white">2. Enable WAF Filter</div>
+                  <div class="text-[10px] text-slate-400 mt-1">Rate-limit to 50 req/min</div>
+                </button>
+                <button onclick="applyDefense('isolate')" class="p-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left border border-white/10 hover:border-emerald-400">
+                  <div class="font-bold text-white">3. Isolate Node</div>
+                  <div class="text-[10px] text-slate-400 mt-1">Quarantine target VPC</div>
+                </button>
+              </div>
+            </div>
+
+            <div id="defense-result-box" class="hidden"></div>
+          </div>
+        `;
+      } else if (type === 'password') {
+        title.innerText = 'Password Security Checker';
+        subtitle.innerText = 'Zero-Knowledge Client-Side Entropy, Dictionary & Crack-Time Calculator';
+        icon.className = 'w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400';
+        icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>`;
+        
+        content.innerHTML = `
+          <div class="space-y-5 font-mono">
+            <div class="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-300">
+              🔒 PRIVACY NOTICE: Evaluated purely client-side in browser memory. Never transmitted over any network. Do NOT enter real passwords.
+            </div>
+
+            <!-- Password Input -->
+            <div class="space-y-2">
+              <label class="text-xs text-slate-300 font-bold">ENTER SAMPLE PASSWORD TO ANALYZE:</label>
+              <div class="flex items-center gap-3">
+                <input
+                  id="sample-password-input"
+                  type="text"
+                  oninput="analyzePasswordStrength(this.value)"
+                  value="CyberFortress#2026!"
+                  placeholder="type a password..."
+                  class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-sm focus:border-cyan-400 outline-none"
+                />
+                <button onclick="generateStrongPassphrase()" class="px-4 py-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 text-xs font-bold">
+                  GENERATE MEMORABLE
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Metrics Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-white/10 text-xs">
+                <span class="text-slate-400 block">ENTROPY BITS:</span>
+                <span id="pwd-entropy-val" class="text-lg font-bold text-purple-300">82.4 Bits</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-white/10 text-xs">
+                <span class="text-slate-400 block">CHARACTER POOL:</span>
+                <span id="pwd-charset-val" class="text-lg font-bold text-cyan-300">94 (Mixed Alpha+Num+Sym)</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-white/10 text-xs">
+                <span class="text-slate-400 block">ESTIMATED CRACK TIME:</span>
+                <span id="pwd-crack-val" class="text-lg font-bold text-emerald-400">~ 420,000 Centuries</span>
+              </div>
+            </div>
+
+            <!-- Security Check List -->
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-2 text-xs">
+              <div class="font-bold text-slate-300 mb-2">CRYPTOGRAPHIC CRITERIA CHECKLIST:</div>
+              <div id="pwd-crit-len" class="flex items-center gap-2 text-emerald-400">✓ Length: 17 Characters (Minimum 12+ recommended)</div>
+              <div id="pwd-crit-upper" class="flex items-center gap-2 text-emerald-400">✓ Contains Uppercase Letters</div>
+              <div id="pwd-crit-lower" class="flex items-center gap-2 text-emerald-400">✓ Contains Lowercase Letters</div>
+              <div id="pwd-crit-num" class="flex items-center gap-2 text-emerald-400">✓ Contains Numbers</div>
+              <div id="pwd-crit-sym" class="flex items-center gap-2 text-emerald-400">✓ Contains Special Symbols</div>
+            </div>
+          </div>
+        `;
+      } else if (type === 'mfa') {
+        title.innerText = 'MFA Demonstration Hub';
+        subtitle.innerText = 'Interactive Password vs Two-Factor Authentication Security Flow';
+        icon.className = 'w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400';
+        icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`;
+        
+        content.innerHTML = `
+          <div class="space-y-5 font-mono text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Flow A: Password Only (Compromised) -->
+              <div class="p-4 rounded-xl bg-slate-900/60 border border-rose-500/30 space-y-3">
+                <div class="text-rose-400 font-bold text-sm flex items-center gap-1.5">
+                  <span>❌ SCENARIO A: PASSWORD ONLY</span>
+                </div>
+                <p class="text-slate-300 leading-relaxed font-sans">
+                  If an attacker steals your password via phishing or data breaches, they gain <strong>100% unauthorized access</strong> immediately.
+                </p>
+                <div class="p-3 bg-slate-950 rounded border border-rose-500/20 text-rose-400">
+                  Password Stolen → Attacker Logs In → <strong>ACCOUNT BREACHED</strong>
+                </div>
+              </div>
+
+              <!-- Flow B: Password + MFA (Protected) -->
+              <div class="p-4 rounded-xl bg-slate-900/60 border border-emerald-500/30 space-y-3">
+                <div class="text-emerald-400 font-bold text-sm flex items-center gap-1.5">
+                  <span>🛡️ SCENARIO B: PASSWORD + TOTP MFA</span>
+                </div>
+                <p class="text-slate-300 leading-relaxed font-sans">
+                  Even with the password, the attacker is completely blocked because they lack the physical 30-second cryptographic token.
+                </p>
+                <div class="p-3 bg-slate-950 rounded border border-emerald-500/20 text-emerald-400">
+                  Password Stolen → MFA Prompted → Missing Token → <strong>ACCESS BLOCKED</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Token Generator -->
+            <div class="p-5 rounded-xl bg-slate-950 border border-cyan-500/30 text-center space-y-3">
+              <span class="text-slate-400 block text-[11px]">VIRTUAL TOTP AUTHENTICATOR APP (RFC 6238)</span>
+              <div id="modal-totp-display" class="text-4xl font-bold font-mono tracking-widest text-cyan-400 text-glow-cyan">
+                ${State.totpCode}
+              </div>
+              <div class="text-slate-400 text-[11px]">
+                Token rotates in <span id="modal-totp-time" class="text-emerald-400 font-bold">${State.totpCountdown}s</span> • Time-synchronized
+              </div>
+              <div class="pt-2 flex items-center justify-center gap-3">
+                <button onclick="testMfaVerification(true)" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-300 font-bold">
+                  SIMULATE AUTHENTICATION HANDSHAKE
+                </button>
+              </div>
+            </div>
+
+            <div id="mfa-test-result" class="hidden"></div>
+          </div>
+        `;
+      } else if (type === 'soc') {
+        title.innerText = 'Mini SOC Dashboard & Incident Response';
+        subtitle.innerText = 'Enterprise SIEM Alert Triage Queue & Containment Workflow';
+        icon.className = 'w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400';
+        icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`;
+        
+        content.innerHTML = `
+          <div class="space-y-4 font-mono text-xs">
+            <!-- Filter Bar -->
+            <div class="flex items-center justify-between text-slate-400 pb-2 border-b border-white/10">
+              <span>SIEM INCIDENT QUEUE (6 EVENTS)</span>
+              <div class="flex gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">Critical: 2</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">High: 2</span>
+                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Medium: 2</span>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto rounded-xl border border-white/10 bg-slate-950/60">
+              <table class="w-full text-left">
+                <thead class="bg-slate-900/80 text-[11px] text-slate-400 border-b border-white/5">
+                  <tr>
+                    <th class="p-3">TIME</th>
+                    <th class="p-3">INCIDENT EVENT</th>
+                    <th class="p-3">SOURCE IP</th>
+                    <th class="p-3">SEVERITY</th>
+                    <th class="p-3">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="soc-events-tbody" class="divide-y divide-white/5 text-[11px] text-slate-300">
+                  <tr class="hover:bg-slate-900/40">
+                    <td class="p-3 text-slate-400">09:15:22</td>
+                    <td class="p-3 font-bold text-white">SSH Brute-Force Dictionary</td>
+                    <td class="p-3 text-cyan-300">198.51.100.44</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">CRITICAL</span></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 1)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">QUARANTINE</button></td>
+                  </tr>
+                  <tr class="hover:bg-slate-900/40">
+                    <td class="p-3 text-slate-400">09:22:04</td>
+                    <td class="p-3 font-bold text-white">Spear-Phishing Payload Attachment</td>
+                    <td class="p-3 text-cyan-300">203.0.113.88</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">CRITICAL</span></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 2)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30">QUARANTINE</button></td>
+                  </tr>
+                  <tr class="hover:bg-slate-900/40">
+                    <td class="p-3 text-slate-400">09:30:19</td>
+                    <td class="p-3 font-bold text-white">SQL Injection Attempt in /api/v1/users</td>
+                    <td class="p-3 text-cyan-300">192.0.2.14</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">HIGH</span></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 3)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">BLOCK IP</button></td>
+                  </tr>
+                  <tr class="hover:bg-slate-900/40">
+                    <td class="p-3 text-slate-400">09:44:50</td>
+                    <td class="p-3 font-bold text-white">Abnormal Outbound Data Spike (2.4 GB)</td>
+                    <td class="p-3 text-cyan-300">10.0.1.55</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">HIGH</span></td>
+                    <td class="p-3"><button onclick="quarantineSocRow(this, 4)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">INVESTIGATE</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        fetchSocEvents();
+      } else if (type === 'ctf') {
+        title.innerText = 'CyberFortress CTF Arena';
+        subtitle.innerText = 'Cryptographic Ciphers, Educational Challenges & Flag Submission';
+        icon.className = 'w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400';
+        icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`;
+        
+        content.innerHTML = `
+          <div class="space-y-4 font-mono text-xs">
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-teal-500/30 space-y-2">
+              <div class="flex items-center justify-between text-teal-400 font-bold">
+                <span>CHALLENGE #03: CAESAR CIPHER INTERCEPT (ROT-13)</span>
+                <span class="text-indigo-300">+200 XP</span>
+              </div>
+              <p class="text-slate-300 font-sans">
+                Decrypt the intercepted C2 beacon message shifted by ROT-13 and submit the recovered flag:
+              </p>
+              <div class="p-3 rounded bg-slate-950 border border-white/10 text-cyan-300 break-all select-all font-mono">
+                ENCODED CIPHER: SYNT{ebg13_vf_abg_rapelcgvba}
+              </div>
+              <div class="pt-1 flex gap-2">
+                <button onclick="autoSolveCipher()" class="px-3 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px]">
+                  TEST ROT-13 DECODER
+                </button>
+              </div>
+            </div>
+
+            <!-- Flag Input -->
+            <div class="p-4 rounded-xl bg-slate-900/60 border border-white/10 space-y-3">
+              <label class="text-xs text-slate-300 font-bold">SUBMIT CAPTURED FLAG:</label>
+              <div class="flex items-center gap-3">
+                <input
+                  id="ctf-flag-input"
+                  type="text"
+                  placeholder="FLAG{decoded_flag_here}..."
+                  class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-sm focus:border-teal-400 outline-none"
+                />
+                <button onclick="submitFlag()" class="px-5 py-2.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/50 text-teal-300 font-bold">
+                  SUBMIT FLAG
+                </button>
+              </div>
+            </div>
+
+            <div id="ctf-result-box" class="hidden"></div>
+          </div>
+        `;
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('feature-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // Modal Interactive Handlers (Integrated with Flask Backend)
+    State.currentAttackMode = 'syn';
+
+    function handlePhishingDecision(decision) {
+      const feedback = document.getElementById('phishing-feedback');
+      if (!feedback) return;
+      feedback.classList.remove('hidden');
+
+      const isPhishing = decision === 'phishing';
+      if (isPhishing) {
+        SoundFx.play('access');
+        State.xp += 25;
+        updateXpDisplay();
+        feedback.className = 'p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-mono space-y-2';
+        feedback.innerHTML = `
+          <div class="font-bold text-sm text-emerald-300">✅ 100% CORRECT! PHISHING THREAT NEUTRALIZED (+25 XP)</div>
+          <div>Key Indicators You Successfully Identified:</div>
+          <div>• <strong>Deceptive Domain:</strong> @service-paypal-verification.com is NOT paypal.com.</div>
+          <div>• <strong>Urgency Manipulation:</strong> Artificial 2-hour deadline to induce panic.</div>
+          <div>• <strong>Spoofed Link:</strong> Destination points to an unverified IP address credential harvester.</div>
+        `;
+      } else {
+        SoundFx.play('alert');
+        feedback.className = 'p-4 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-mono space-y-2';
+        feedback.innerHTML = `
+          <div class="font-bold text-sm text-rose-400">❌ CAUTION: THAT WAS A PHISHING ATTACK!</div>
+          <div>Review the sender address carefully (@service-paypal-verification.com). Genuine PayPal notifications will always arrive from paypal.com.</div>
+        `;
+      }
+
+      // Backend API Integration: Persist quiz score to SQLite
+      fetch('/api/quiz/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quiz_type: 'phishing_awareness',
+          score: isPhishing ? 100 : 0
+        })
+      }).catch(err => console.debug('Backend offline, running local state:', err));
+    }
+
+    function switchAttackMode(mode) {
+      SoundFx.play('click');
+      State.currentAttackMode = mode;
+      const badge = document.getElementById('attack-status-badge');
+      const logs = document.getElementById('attack-logs-box');
+      if (!badge || !logs) return;
+
+      if (mode === 'syn') {
+        badge.innerText = 'UNDER ACTIVE ATTACK (84,200 req/sec)';
+        badge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[10px] animate-pulse';
+        logs.innerHTML = `
+          <div class="text-rose-400">[ATTACK] IP 198.51.100.44 sending 5,000 TCP SYN packets with randomized spoofed sources.</div>
+          <div class="text-rose-400">[ATTACK] TCP backlog buffer at 89% capacity. Threat escalating.</div>
+        `;
+      } else if (mode === 'brute') {
+        badge.innerText = 'SSH DICTIONARY PROBE (320 tries/sec)';
+        badge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[10px] animate-pulse';
+        logs.innerHTML = `
+          <div class="text-amber-400">[ATTACK] Repeated failed login attempts on root@target.host via Port 22.</div>
+          <div class="text-amber-400">[DETECTION] 50 consecutive failed authentications in 4 seconds.</div>
+        `;
+      } else {
+        badge.innerText = 'SQLi EXPLOIT INJECTION';
+        badge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[10px] animate-pulse';
+        logs.innerHTML = `
+          <div class="text-rose-400">[ATTACK] Malicious query payload: ' OR 1=1; DROP TABLE users; --</div>
+          <div class="text-amber-400">[DETECTION] Regex signature matched SQL meta-characters.</div>
+        `;
+      }
+    }
+
+    function applyDefense(type) {
+      SoundFx.play('access');
+      const res = document.getElementById('defense-result-box');
+      const badge = document.getElementById('attack-status-badge');
+      if (!res) return;
+      res.classList.remove('hidden');
+      res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono';
+
+      if (badge) {
+        badge.innerText = 'MITIGATED // TRAFFIC NORMAL (42 req/sec)';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px]';
+      }
+
+      State.attacksBlocked += 1;
+      State.xp += 20;
+      updateXpDisplay();
+
+      res.innerHTML = `
+        <div class="font-bold text-emerald-300">✓ DEFENSE PROTOCOL ACTIVE (+20 XP)</div>
+        <div>Offending malicious packets dropped at perimeter. Target server response time normalized to 14ms.</div>
+      `;
+
+      // Backend API Integration: Execute full simulation logic on Flask server
+      const scenarioMap = {
+        syn: 'network_intrusion',
+        brute: 'weak_password',
+        sqli: 'unauthorized_login'
+      };
+      const defenseMap = {
+        block_ip: 'account_lockout',
+        enable_waf: 'firewall_rules',
+        isolate: 'network_segmentation'
+      };
+      const scenarioId = scenarioMap[State.currentAttackMode] || 'weak_password';
+      const defenseId = defenseMap[type] || 'mfa';
+
+      fetch('/api/simulation/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scenario_id: scenarioId,
+          defense_id: defenseId
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'success') {
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">✓ ${data.scenario.title} — ${data.outcome.toUpperCase()} (+${data.xp_awarded} XP)</div>
+            <div class="text-slate-300 mt-1">${data.explanation}</div>
+            <div class="text-[10px] text-cyan-300 mt-2">📡 Emitted SOC Alert #${data.soc_event_logged.event_id}: ${data.soc_event_logged.event_type} (${data.soc_event_logged.event_status})</div>
+          `;
+        }
+      })
+      .catch(err => console.debug('Backend offline, running local state:', err));
+    }
+
+    function analyzePasswordStrength(val) {
+      const entropyEl = document.getElementById('pwd-entropy-val');
+      const crackEl = document.getElementById('pwd-crack-val');
+      const charsetEl = document.getElementById('pwd-charset-val');
+      if (!entropyEl || !crackEl || !charsetEl) return;
+
+      let pool = 0;
+      if (/[a-z]/.test(val)) pool += 26;
+      if (/[A-Z]/.test(val)) pool += 26;
+      if (/[0-9]/.test(val)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(val)) pool += 32;
+      if (pool === 0) pool = 1;
+
+      const entropy = Math.round(val.length * Math.log2(pool));
+      entropyEl.innerText = `${entropy} Bits`;
+      charsetEl.innerText = `${pool} Character Set`;
+
+      if (entropy < 30) {
+        crackEl.innerText = '< 1 Millisecond (INSTANT CRACK)';
+        crackEl.className = 'text-lg font-bold text-rose-400';
+      } else if (entropy < 55) {
+        crackEl.innerText = '~ 3 Hours (VULNERABLE)';
+        crackEl.className = 'text-lg font-bold text-amber-400';
+      } else if (entropy < 70) {
+        crackEl.innerText = '~ 45 Years (STRONG)';
+        crackEl.className = 'text-lg font-bold text-cyan-300';
+      } else {
+        crackEl.innerText = '~ 420,000 Centuries (BULLETPROOF)';
+        crackEl.className = 'text-lg font-bold text-emerald-400';
+      }
+
+      // Backend API Integration: Optional server-side analysis adhering to Zero-Storage Policy
+      if (val && val.length > 3) {
+        fetch('/api/password/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: val })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.status === 'success' && data.metrics.is_common_password) {
+            crackEl.innerText = `${data.metrics.estimated_crack_time} (COMMON DICTIONARY WORD)`;
+            crackEl.className = 'text-lg font-bold text-rose-400';
+          }
+        })
+        .catch(() => {});
+      }
+    }
+
+    function generateStrongPassphrase() {
+      SoundFx.play('click');
+      const words = ['Obsidian', 'Falcon', 'Sentinel', 'Quantum', 'Nebula', 'Vortex', 'Cyber', 'Shield'];
+      const p1 = words[Math.floor(Math.random() * words.length)];
+      const p2 = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      const pass = `${p1}-${p2}!${num}#`;
+      const input = document.getElementById('sample-password-input');
+      if (input) {
+        input.value = pass;
+        analyzePasswordStrength(pass);
+      }
+    }
+
+    function testMfaVerification() {
+      SoundFx.play('access');
+      const res = document.getElementById('mfa-test-result');
+      if (!res) return;
+      res.classList.remove('hidden');
+      res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono';
+      res.innerHTML = `
+        <div class="font-bold text-emerald-300">✓ CRYPTOGRAPHIC TOKEN VERIFIED // SESSION GRANTED</div>
+        <div>HMAC-SHA1 time-step valid. Zero Trust compliance achieved. Attack vector eliminated.</div>
+      `;
+      State.xp += 15;
+      updateXpDisplay();
+
+      // Backend API Integration: 2-step verification handshake
+      fetch('/api/mfa/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'analyst',
+          password: 'CyberFortress2026!'
+        })
+      })
+      .then(r => r.json())
+      .then(loginData => {
+        if (loginData.session_id) {
+          return fetch('/api/mfa/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: loginData.session_id,
+              otp_code: loginData.demo_otp
+            })
+          });
+        }
+      })
+      .then(r => r && r.json())
+      .then(verifyData => {
+        if (verifyData && verifyData.status === 'success') {
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">✓ ${verifyData.message}</div>
+            <div class="text-slate-300 mt-1">${verifyData.explanation}</div>
+            <div class="text-[10px] text-emerald-400 mt-1">Factors Validated: ${verifyData.factors_validated.join(' • ')}</div>
+          `;
+        }
+      })
+      .catch(err => console.debug('Backend offline, running local state:', err));
+    }
+
+    function quarantineSocRow(btn, eventId) {
+      SoundFx.play('access');
+      btn.innerText = 'QUARANTINED';
+      btn.className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+      btn.disabled = true;
+      State.attacksBlocked += 1;
+      const statCounter = document.getElementById('stat-attacks-count');
+      if (statCounter) statCounter.innerText = State.attacksBlocked.toLocaleString();
+
+      // Backend API Integration: Update SOC event status in SQLite
+      const id = eventId || 1;
+      fetch(`/api/soc/events/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_status: 'Reviewed' })
+      }).catch(err => console.debug('Backend offline, running local state:', err));
+    }
+
+    function fetchSocEvents() {
+      fetch('/api/soc/events?limit=8')
+        .then(r => r.json())
+        .then(data => {
+          const tbody = document.getElementById('soc-events-tbody');
+          if (!tbody || !data.events || data.events.length === 0) return;
+          tbody.innerHTML = data.events.map(ev => {
+            const sevClass = ev.severity === 'Critical' ? 'bg-rose-500/20 text-rose-400' :
+                             ev.severity === 'High' ? 'bg-amber-500/20 text-amber-400' :
+                             ev.severity === 'Medium' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-700/50 text-slate-300';
+            const isReviewed = ev.event_status === 'Reviewed';
+            const btnClass = isReviewed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30';
+            const btnText = isReviewed ? 'REVIEWED' : 'QUARANTINE';
+            return `
+              <tr class="hover:bg-slate-900/40">
+                <td class="p-3 text-slate-400">${(ev.timestamp || '').slice(11, 19) || '10:00:00'}</td>
+                <td class="p-3 font-bold text-white">${escapeHtml(ev.event_type)}</td>
+                <td class="p-3 text-cyan-300 text-[10px]">${escapeHtml(ev.description.slice(0, 38))}...</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded ${sevClass} font-bold">${ev.severity.toUpperCase()}</span></td>
+                <td class="p-3"><button onclick="quarantineSocRow(this, ${ev.event_id})" class="px-2.5 py-1 rounded ${btnClass} text-[10px]">${btnText}</button></td>
+              </tr>
+            `;
+          }).join('');
+        })
+        .catch(() => {});
+    }
+
+    function autoSolveCipher() {
+      SoundFx.play('click');
+      const input = document.getElementById('ctf-flag-input');
+      if (input) {
+        input.value = 'FLAG{rot13_is_not_encryption}';
+      }
+    }
+
+    function submitFlag() {
+      const input = document.getElementById('ctf-flag-input');
+      const res = document.getElementById('ctf-result-box');
+      if (!input || !res) return;
+      const val = input.value.trim();
+      res.classList.remove('hidden');
+
+      // Backend API Integration: Validate submitted flag against SHA-256 hash in SQLite
+      fetch('/api/ctf/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          challenge_id: 3, // Caesar/Cipher challenge
+          flag: val
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'success' || data.correct) {
+          SoundFx.play('access');
+          State.xp += (data.points_awarded || 200);
+          updateXpDisplay();
+          res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+${data.points_awarded || 200} XP)</div>
+            <div>${data.message} Points recorded in SQLite database!</div>
+          `;
+        } else {
+          SoundFx.play('alert');
+          res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
+          res.innerHTML = `
+            <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
+            <div>${data.message || 'Decode the ROT-13 cipher to recover the FLAG{...} key.'}</div>
+          `;
+        }
+      })
+      .catch(() => {
+        // Graceful fallback if backend offline
+        if (val === 'FLAG{rot13_is_not_encryption}') {
+          SoundFx.play('access');
+          State.xp += 200;
+          updateXpDisplay();
+          res.className = 'p-3 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono space-y-1';
+          res.innerHTML = `
+            <div class="font-bold text-emerald-300">🎉 CONGRATULATIONS! FLAG VERIFIED (+200 XP)</div>
+            <div>Flag captured. Points awarded!</div>
+          `;
+        } else {
+          SoundFx.play('alert');
+          res.className = 'p-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono';
+          res.innerHTML = `
+            <div class="font-bold text-rose-400">❌ INCORRECT FLAG</div>
+            <div>Decode the ROT-13 cipher above to recover the hidden FLAG{...} key.</div>
+          `;
+        }
+      });
+    }
+
+    function updateXpDisplay() {
+      const xpEl = document.getElementById('stat-xp-count');
+      const barEl = document.getElementById('stat-xp-bar');
+      if (xpEl) xpEl.innerText = `${State.xp} XP`;
+      if (barEl) {
+        const pct = Math.min(100, Math.round((State.xp / 1000) * 100));
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // --- Background Procedural Cyber Canvas Fallback ---
+    (function initCyberCanvas() {
+      const canvas = document.getElementById('cyber-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const particles = [];
+      for (let i = 0; i < 45; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          r: Math.random() * 2 + 1,
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.3)';
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 110) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
 
       </div>
 

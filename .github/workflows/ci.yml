@@ -1,0 +1,34 @@
+name: CyberFortress Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - member2
+  pull_request:
+    branches:
+      - main
+      - member2
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt coverage
+
+      - name: Run unit tests with coverage enforcement (>= 85%)
+        run: |
+          coverage run --source=app,config,db,routes -m unittest tests/test_backend.py -v
+          coverage report -m --fail-under=85

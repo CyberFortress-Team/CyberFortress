@@ -2,8 +2,8 @@
 
 > **Project Type:** ICT Semester Project  
 > **Academic Program:** BS Cybersecurity — First Semester  
-> **Document Reference:** [PRD (2).txt](file:///C:/Users/DELL/Desktop/CyberFortress/CyberFortress/PRD%20(2).txt)  
-> **Technology Stack:** HTML5, CSS3, Vanilla JavaScript, Python Flask, SQLite3, Chart.js  
+> **Document Reference:** [PRD (2).txt](PRD%20(2).txt)  
+> **Technology Stack:** HTML5, CSS3, Vanilla JavaScript for core pages; React, TypeScript, Tailwind CSS and Vite for the Mini SOC/CTF pages; Python Flask and SQLite3 backend  
 > **Project Motto:** *Learn. Simulate. Detect. Defend.*  
 
 ---
@@ -21,8 +21,8 @@ Rather than merely presenting theoretical concepts, CyberFortress provides a saf
 | Member | Role | Primary Responsibility | Key Deliverables |
 | :--- | :--- | :--- | :--- |
 | **Member 1** | Frontend Developer & UI Designer | Website design, layout, styling, and client-side interactions | Homepage (`index.html`), Password Checker (`password-checker.html`), Phishing Simulator (`phishing-simulator.html`), Global CSS (`css/style.css`), Core JS (`js/main.js`) |
-| **Member 2** | Backend Developer & Database Manager | Backend server, database schema, simulation logic, and API validation | Flask Server (`app.py`), SQLite Database (`database.py`, `cyberfortress.db`), Attack & Defense Engine (`/api/attack-defense/simulate`), MFA Verification API |
-| **Member 3** | SOC Dashboard, CTF & Integration Developer | Incident monitoring, data visualization, CTF challenges, and testing | Mini SOC Dashboard (`soc-dashboard.html`, Chart.js), CTF Arena (`ctf-challenges.html`), Caesar Cipher Tool, Test Suite (`test_platform.py`) |
+| **Member 2** | Backend Developer & Database Manager | Backend server, database schema, simulation logic, and API validation | Flask Server (`app.py`), SQLite Database (`db.py`, `schema.sql`), Attack & Defense Engine (`/api/simulation/run`), MFA Verification API |
+| **Member 3** | SOC Dashboard, CTF & Integration Developer | Incident monitoring, data visualization, CTF challenges, and testing | Mini SOC Dashboard (`soc-dashboard.html`, React), CTF Arena (`ctf-challenges.html`), Caesar Cipher Tool, Test Suite (`test_platform.py`) |
 
 ---
 
@@ -50,11 +50,11 @@ Rather than merely presenting theoretical concepts, CyberFortress provides a saf
 ### 4. Multi-Factor Authentication Demo (`mfa-demo.html`)
 - Dual-factor authentication workflow: Primary credentials + Time-Based One-Time Password (TOTP).
 - Rotating 30-second token challenge.
-- Live API verification against `/api/mfa/verify` and SOC telemetry dispatch.
+- Simulated TOTP verification in the demo page, SOC telemetry dispatch, and a tested backend MFA API (`/api/mfa/login`, `/api/mfa/verify`).
 
 ### 5. Mini SOC Incident Monitoring Dashboard (`soc-dashboard.html`)
 - Real-time SOC metrics ribbon (Total Events, High/Critical Alerts, Investigating, Reviewed).
-- Interactive Chart.js visualizations:
+- Interactive SOC visualizations:
   - **Severity Distribution:** Doughnut chart color-coded by threat level.
   - **Incident Categories:** Horizontal bar chart mapping attack frequency.
 - Filterable security event log table with incident investigation drawer (`Open` &rarr; `Investigating` &rarr; `Reviewed`).
@@ -72,106 +72,34 @@ Rather than merely presenting theoretical concepts, CyberFortress provides a saf
 
 ## 🗄️ Database Architecture (SQLite3)
 
-Conforming strictly to **PRD Section 8**, the database `cyberfortress.db` contains 5 relational tables:
+Conforming strictly to **PRD Section 8**, the database `cyberfortress.db` contains 6 relational tables:
 1. `quiz_results` — Stores phishing quiz scores, questions count, and timestamps.
 2. `security_events` — Central SOC audit log capturing attacks, scans, and simulated telemetry.
 3. `ctf_challenges` — Puzzle repository with difficulty, hints, points, and flags.
 4. `ctf_scores` — Student progress, captured flags, and awarded points.
 5. `simulation_results` — Audit trail of attack & defense scenarios and selected countermeasures.
+6. `ctf_arena_progress` — Solved React CTF Arena challenges and cumulative progress.
 
 ---
 
 ## 🚀 How to Run CyberFortress
 
 ### Option 1: Quick Launch Script (Windows)
-Double-click `run_cyberfortress.bat` in the project root folder.
+Double-click `run_cyberfortress.bat` in the project root folder. This starts Flask at `http://127.0.0.1:5000/` and uses the committed `dist/` build for the Mini SOC and CTF pages.
 
-### Option 2: Command Line (Python)
-Ensure Python 3 is installed:
-```bash
-# Start development server
-npm run dev
+### Option 2: Command Line
+Install dependencies, build the React SOC/CTF pages, then start Flask:
 
-# Build production bundle
+```powershell
+pip install -r requirements.txt
+npm install
 npm run build
-
-# Preview production build
-npm run preview
+python app.py
 ```
 
----
+Then open `http://127.0.0.1:5000/`.
 
-## 🛡️ Prototype Feature Highlights
-
-### 1. Sentinel Command Center Dashboard (Pixel-Matched to Reference UI)
-- **Top Metric Status Ribbon:**
-  - `Global Cyber Risk` (14 Low Threat) with circular progress meter
-  - `MTTD` & `MTTR` (0 min)
-  - `KILL CHAIN: NONE`
-  - `DEBT: 0`
-  - `IDENTITY RISK: LOW (0 fails)`
-  - `AI SHIELD: ACTIVE`
-  - `BLOCKED: 42,887` & `CASES: 0`
-- **Secondary Stat Cards Row:**
-  - `Security Events` (46,954, +12%)
-  - `Critical Issues` (752, -2%)
-  - `Warnings` (2,566, +5%)
-  - `Normal Ops` (42,887, OK)
-  - `IPS Attacks` (1,773, ACTIVE)
-  - `Auth Failures` (34, MONITOR)
-  - `App Control` (507, SCANNING)
-- **Central Analytics Grid:**
-  - **Threat Landscape:** Segmented Donut Chart showing 46.2k total events across Operational, Critical, and Warning thresholds
-  - **Attack Vectors:** Vertical bar chart comparing IPS, SSL, DNS, Auth, and App incidents
-  - **Top Egress Destinations:** Radial ring breakdown with 44.4k total events (AU, CA, DE, GB, IE, IN, NL, PK, SG, US)
-  - **Most Active Firewall:** Magenta/pink frequency distribution chart peaking at 14.8k req/sec
-  - **Infrastructure Health:** Real-time node monitors for Edge Gateway, DPI Inspection Cluster, Core Vault, and Standby Failover
-- **Advanced Temporal Intelligence:**
-  - Smooth multi-layer SVG wave area chart tracking 6-hour threat trends (4:00 to 10:00) with interactive hover crosshairs
-- **Neural Awareness & L7 Inspection:**
-  - Live AI quote card, 99.2% stable system entropy bar
-  - Working `>_ CONSOLE` button opening an interactive diagnostic terminal
-  - Working `AUDIT >` button opening a NIST SP 800-53 / ISO 27001 compliance audit modal
-
-### 2. Featured Interactive Demo Module: Phishing Awareness Simulator (PRD Feature 1)
-- **Simulated Corporate Inbox:**
-  - 6 realistic scenarios: Urgent 365 Account Suspension, Legitimate GitHub CVE Advisory, CEO Gift Card BEC Scam, HR Benefits Phish, Google Workspace Sign-In, and DHL Package Delivery Trojan
-- **Live Forensic Inspection:**
-  - Header inspection (SPF, DKIM, Sender domain typosquatting)
-  - Safe Link Sandbox: Hovering over action buttons reveals real hidden target URLs in real-time
-- **Gamified Scoring:**
-  - Classify as "Mark Legitimate" or "Report as Phishing"
-  - Instant pedagogical feedback card with indicator breakdown and defensive takeaways
-  - Confetti celebration, +50 XP reward, and live accuracy score updates that reflect on the Sentinel Dashboard!
-
-### 3. Future Roadmap Modules ("Coming Soon")
-- **Attack & Defense Simulator:** Interactive WAF mitigation toggle teaser
-- **Password Security Checker:** Real-time client-side entropy strength meter teaser
-- **MFA Demonstration Hub:** TOTP and FIDO2 authentication comparison preview
-- **Mini SOC Console & Incident Response:** SIEM event logs and containment playbook
-- **CTF Challenge Arena:** Flag submission sandbox with immediate feedback
-- **Learning Center:** CIA Triad and verifiable academic certificate preview
-- **Early Access Notification Form:** Working subscriber simulation for students and evaluators
-
-### 4. Interactive AI Quick Copilot (Ctrl+K / ⌘K)
-- Autonomous cybersecurity assistant with instant queries for threat analysis, phishing detection indicators, and kill chain definitions.
-
----
-
-## 🎓 Recommended Presentation Flow for Your Teacher / Mam
-
-1. **Start on Landing View:** Click "Landing View" in the top bar to show the cinematic hero with animated cyber fortress logo, "Defend the Digital World" headline, and the 6+1 modular architecture.
-2. **Switch to Sentinel Dashboard:** Click "Explore CyberFortress Sentinel" to reveal the full-fledged SOC command center matching your reference UI.
-3. **Showcase AI Copilot & Terminal:**
-   - Click `QUICK COPILOT` (or press `Ctrl+K`) and select *"Explain the Threat Landscape donut chart"*.
-   - Click `>_ CONSOLE` under Neural Awareness and type `status` or `scan` to demonstrate live CLI diagnostics.
-   - Click `AUDIT >` to show the academic compliance report (Grade AAA).
-4. **Demonstrate the Active Phishing Lab:**
-   - Click "Launch Demo Lab" (or select Phishing Simulator from the left sidebar).
-   - Select the urgent Microsoft email, hover over the action button to demonstrate the hidden typosquatted link `micros0ft-verify.net`.
-   - Click **"Report as Phishing"** to trigger the confetti celebration, earn +50 XP, and show the pedagogical feedback card.
-   - Return to the dashboard to show that the stats and learning score have updated in real time.
-5. **Preview Upcoming Modules:** Click on "Attack & Defense" or "Password Checker" in the sidebar to demonstrate the planned architecture, interactive teaser sandboxes, and early-access roadmap for version 2.0.
+For frontend development, `npm run dev` starts the development workflow defined in `scripts/dev.mjs`.
 
 ---
 
@@ -193,7 +121,7 @@ python app.py
 
 ### Running the Automated Test Suite
 ```bash
-# Run all 37 unit and integration tests
+# Run all 46 backend unit and integration tests
 python -m unittest tests/test_backend.py -v
 ```
 
@@ -208,12 +136,13 @@ powershell -ExecutionPolicy Bypass -File tests/smoke_test.ps1
 - **Rotating Security Audit Log (`routes/audit.py`, `logs/security_audit.log`):** Uses `RotatingFileHandler` (ignored in `.gitignore`) to log HTTP `400`/`404`/`429`/`500` responses, failed MFA OTP attempts, and invalid CTF flag submissions with timestamp and IP, while strictly redacting/omitting `/api/password/check` payloads.
 - **Request Validation & Observability (`app.py`, `config.py`, `GET /api/docs`):** Enforces `MAX_CONTENT_LENGTH = 16384` bytes (`413`), strict `application/json` `Content-Type` validation (`415`) and JSON syntax checking (`400`) on `POST`/`PUT`/`PATCH /api/*`, security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), `X-Response-Time-Ms` latency telemetry, and `GET /api/docs` for a structured OpenAPI `3.0.3` JSON summary of all endpoints.
 
-### SQLite Database Schema (5 Core Tables)
+### SQLite Database Schema (6 Tables)
 - `quiz_results`: Stores Phishing Simulator attempts, quiz scores, and timestamps.
 - `security_events`: High-speed SOC incident log queue with severity classification (`Low`, `Medium`, `High`, `Critical`) and triage status (`Open`, `Investigating`, `Reviewed`).
 - `ctf_challenges`: Cryptographic challenge descriptions, difficulty ratings, point values, and SHA-256 flag hashes.
 - `ctf_scores`: Captures verified flag submissions and user scoreboard XP.
 - `simulation_results`: Audit history of Attack & Defense scenario runs and defensive outcomes.
+- `ctf_arena_progress`: Solved React CTF Arena challenges and cumulative score.
 
 ### 🔌 Complete REST API Reference & Sample JSON Payloads
 
@@ -730,8 +659,8 @@ python test_platform.py
 **Test Results:**
 - 7 / 7 HTML Page Routes (200 OK)
 - 10 / 10 REST API Endpoints
-- 5 / 5 SQLite Database Tables
-- **Total: 26 / 26 Tests Passed (100% Success)**
+- 6 / 6 SQLite Database Tables
+- **Total: 20 / 20 Platform Tests Passed**, plus **46 / 46 Backend Tests Passed**
 
 ---
 
@@ -744,7 +673,7 @@ CyberFortress/
 ├── js/
 │   ├── main.js              # Vanilla JS engine: mobile nav, system clock, entropy evaluator
 │   ├── attack-defense.js    # Kill-chain progression & defense simulation controller
-│   ├── soc-dashboard.js     # Chart.js initialization & SOC incident filtering/triage
+│   ├── soc-dashboard.js     # Legacy SOC helper script
 │   └── ctf-challenges.js    # CTF puzzle renderer, Caesar cipher tool, flag validator
 ├── index.html               # Main landing portal linking all 6 modules
 ├── password-checker.html    # Feature 3: Password Security Checker & Entropy Evaluator
@@ -753,7 +682,11 @@ CyberFortress/
 ├── attack-defense.html      # Feature 2: Attack & Defense Kill-Chain Simulator
 ├── soc-dashboard.html       # Feature 5: Mini SOC Incident Monitoring Dashboard
 ├── ctf-challenges.html      # Feature 6: CyberFortress CTF Challenges Arena
-├── database.py              # SQLite Database initializer & schema manager
+├── db.py                    # SQLite database manager used by the Flask app
+├── schema.sql               # SQLite schema
+├── routes/                  # Flask API blueprints
+├── src/                     # React/TypeScript SOC and CTF source
+├── dist/                    # Built SOC/CTF pages served by Flask
 ├── app.py                   # Python Flask application & REST API server
 ├── test_platform.py         # Automated end-to-end verification test suite
 ├── run_cyberfortress.bat    # Windows one-click launch script

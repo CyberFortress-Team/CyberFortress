@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CyberFortress — Production CTF Challenges Arena. 10 Stages, 100 Interactive Challenges.">
+  <title>CTF Arena — CyberFortress (Sentinel v1.0)</title>
+
+  <!-- Google Fonts: Inter, JetBrains Mono & Rajdhani -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Core Global Stylesheet (Member 1 Top Navbar & Theme) -->
+  <script type="module" crossorigin src="/assets/ctf-CyeWVARf.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/src-Bf-dUMDB.js">
+  <link rel="stylesheet" crossorigin href="/assets/src-XKSJb5Xi.css">
+</head>
+<body class="bg-[#050a14] text-slate-100 overflow-x-hidden">
+
+  <!-- Navigation Bar (Preserved from Member 1 UI) -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand" aria-label="CyberFortress Home">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>CYBERFORTRESS</span>
+          <span class="brand-badge">SENTINEL v1.0</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="password-checker.html" class="nav-link">Password Checker</a></li>
+          <li><a href="mfa-demo.html" class="nav-link">MFA Demo</a></li>
+          <li><a href="phishing-simulator.html" class="nav-link">Phishing Simulator</a></li>
+          <li><a href="attack-defense.html" class="nav-link">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html" class="nav-link">Mini SOC</a></li>
+          <li><a href="ctf-challenges.html" class="nav-link active">CTF Arena</a></li>
+        </ul>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- React CTF Arena Mount -->
+  <main style="padding-top: 1rem; padding-bottom: 3rem; min-height: calc(100vh - 72px); overflow-x: hidden; box-sizing: border-box;">
+    <div id="ctf-root"></div>
+  </main>
+
+  <script src="js/main.js?v=final"></script>
+</body>
+</html>

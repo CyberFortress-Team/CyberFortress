@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CyberFortress — Attack & Defense Simulator. Experience controlled cyber attack simulations and observe how security controls mitigate threats.">
+  <title>Attack & Defense Simulator — CyberFortress</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Core Global Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=elegant">
+  <style>
+    .scenario-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .scenario-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .scenario-btn:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .scenario-btn.active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .scenario-btn .title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+    .scenario-btn .desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .defense-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .defense-toggle-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    .defense-toggle-card.active {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.1);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+    .switch-checkbox {
+      accent-color: var(--accent-emerald);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .simulation-console {
+      background: #020610;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 1.25rem;
+      min-height: 240px;
+      max-height: 340px;
+      overflow-y: auto;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .console-line {
+      display: flex;
+      gap: 0.75rem;
+      line-height: 1.5;
+    }
+    .console-line .ts {
+      color: var(--text-muted);
+      user-select: none;
+    }
+    .console-line.attacker {
+      color: var(--accent-rose);
+    }
+    .console-line.defender {
+      color: var(--accent-emerald);
+    }
+    .console-line.system {
+      color: var(--accent-cyan);
+    }
+
+    .killchain-track {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 2rem 0;
+    }
+    .killchain-track::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 5%;
+      right: 5%;
+      height: 3px;
+      background: var(--border-subtle);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+    .killchain-step {
+      position: relative;
+      z-index: 2;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: all var(--transition-normal);
+    }
+    .killchain-step.active {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+    }
+    .killchain-step.blocked {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.15);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+    .killchain-step.breached {
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.15);
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+    }
+    .killchain-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand" aria-label="CyberFortress Home">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>CYBERFORTRESS</span>
+          <span class="brand-badge">SENTINEL v1.0</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="password-checker.html" class="nav-link">Password Checker</a></li>
+          <li><a href="mfa-demo.html" class="nav-link">MFA Demo</a></li>
+          <li><a href="phishing-simulator.html" class="nav-link">Phishing Simulator</a></li>
+          <li><a href="attack-defense.html" class="nav-link active">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html" class="nav-link">Mini SOC</a></li>
+          <li><a href="ctf-challenges.html" class="nav-link">CTF Arena</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="soc-dashboard.html" class="btn btn-outline btn-sm">
+          <span>Live SOC &rarr;</span>
+        </a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+
+    <!-- Section Header -->
+    <div class="section-header" style="margin-bottom: 2.5rem;">
+      <span class="badge badge-amber">DEFENSIVE SECURITY LAB // FEATURE 2</span>
+      <h1 style="margin-top: 0.75rem;">Attack & Defense Kill-Chain Simulator</h1>
+      <p>
+        Observe simulated cyber attacks in a safe environment. Activate defense mechanisms to witness how firewalls, rate limiters, MFA, and spam filters disrupt adversarial objectives.
+      </p>
+    </div>
+
+    <!-- Scenario Selector Buttons -->
+    <div class="scenario-selector">
+      <div class="scenario-btn active" data-scenario="brute_force">
+        <span class="title">1. Weak Password Attack</span>
+        <span class="desc">Automated dictionary attack on SSH & Admin portal</span>
+      </div>
+      <div class="scenario-btn" data-scenario="phishing">
+        <span class="title">2. Phishing Infiltration</span>
+        <span class="desc">Spear-phishing email with malicious credential harvester</span>
+      </div>
+      <div class="scenario-btn" data-scenario="unauthorized_login">
+        <span class="title">3. Stolen Credential Login</span>
+        <span class="desc">Adversary attempts session hijacking with leaked password</span>
+      </div>
+      <div class="scenario-btn" data-scenario="port_scan">
+        <span class="title">4. Network Port Reconnaissance</span>
+        <span class="desc">Stealth SYN port scanning targeting vulnerable ports</span>
+      </div>
+    </div>
+
+    <!-- Simulator Interactive Layout -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2rem; align-items: start;">
+
+      <!-- Left Column: Attack Setup & Controls -->
+      <div class="cyber-card hud-frame">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <h2 style="font-size: 1.25rem;" id="scenarioHeading">Scenario: Weak Password Attack</h2>
+          <span class="badge badge-rose" id="scenarioDifficulty">Severity: High</span>
+        </div>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem;" id="scenarioDesc">
+          An adversary discovers an exposed SSH service and launches an automated dictionary attack with Hydra, attempting 20,000 common passwords per minute.
+        </p>
+
+        <!-- Defensive Controls Toggle Box -->
+        <h3 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-cyan); margin-bottom: 0.75rem;">
+          Deploy Security Defenses
+        </h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Toggle the defensive layers below before launching the simulation to test mitigation effectiveness:
+        </p>
+
+        <div class="defense-grid">
+          <label class="defense-toggle-card active">
+            <div>
+              <strong style="display: block; font-size: 0.85rem;">Rate Limiter / Fail2ban</strong>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">Lockout after 3 failed attempts</small>
+            </div>
+            <input type="checkbox" id="defRateLimit" class="switch-checkbox" checked>
+          </label>
+
+          <label class="defense-toggle-card">
+            <div>
+              <strong style="display: block; font-size: 0.85rem;">Multi-Factor Auth (MFA)</strong>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">Enforce 2FA OTP prompt</small>
+            </div>
+            <input type="checkbox" id="defMfa" class="switch-checkbox">
+          </label>
+
+          <label class="defense-toggle-card">
+            <div>
+              <strong style="display: block; font-size: 0.85rem;">Stateful Firewall</strong>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">Block untrusted IP subnets</small>
+            </div>
+            <input type="checkbox" id="defFirewall" class="switch-checkbox">
+          </label>
+
+          <label class="defense-toggle-card">
+            <div>
+              <strong style="display: block; font-size: 0.85rem;">Email Gateway Filter</strong>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">SPF/DKIM inspection</small>
+            </div>
+            <input type="checkbox" id="defEmailFilter" class="switch-checkbox">
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button id="runSimBtn" class="btn btn-primary" style="flex: 1;">
+            <span>Run Simulation</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          </button>
+          <button id="resetSimBtn" class="btn btn-outline" style="min-width: 100px;">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Kill-Chain Tracker & Live Console -->
+      <div class="cyber-card hud-frame">
+        <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Adversary Kill-Chain Progression</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Visual representation of Lockheed Martin Cyber Kill-Chain stages:
+        </p>
+
+        <!-- Kill-Chain Steps -->
+        <div class="killchain-track">
+          <div class="killchain-step" id="kc1">1</div>
+          <div class="killchain-step" id="kc2">2</div>
+          <div class="killchain-step" id="kc3">3</div>
+          <div class="killchain-step" id="kc4">4</div>
+        </div>
+        <div class="killchain-labels">
+          <span style="flex: 1;">Reconnaissance</span>
+          <span style="flex: 1;">Delivery / Probing</span>
+          <span style="flex: 1;">Exploitation</span>
+          <span style="flex: 1;">Action on Goal</span>
+        </div>
+
+        <!-- Simulation Terminal Output -->
+        <div style="margin-top: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-secondary);">LIVE SIMULATION LOGS</span>
+            <span class="badge badge-cyan" id="simStatusBadge">AWAITING TRIGGER</span>
+          </div>
+          <div class="simulation-console" id="simConsole">
+            <div class="console-line system">
+              <span class="ts">[00:00:00]</span>
+              <span>[CYBERFORTRESS SIM ENGINE] Ready. Select defenses and click 'Run Simulation'.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Outcome Banner -->
+        <div id="outcomeBox" style="margin-top: 1.5rem; display: none; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface);">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+            <span id="outcomeIcon"></span>
+            <strong id="outcomeTitle" style="font-size: 1.05rem;">Outcome</strong>
+          </div>
+          <p id="outcomeMessage" style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem;"></p>
+          <div style="font-size: 0.8rem; color: var(--accent-cyan);" id="socSyncNotice">
+            &bull; Security event automatically telemetry-dispatched to Mini SOC Dashboard.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Educational Deep Dive -->
+    <div class="cyber-card hud-frame" style="margin-top: 2.5rem;">
+      <h3 style="font-size: 1.15rem; margin-bottom: 1rem; color: var(--accent-cyan);">Defense-in-Depth Principle</h3>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;">
+        No single security control guarantees 100% protection. The <strong>Defense-in-Depth</strong> security architecture implements layered defensive mechanisms (e.g. Network Perimeter Firewalls + Endpoint MFA + Application Rate Limiting + Continuous SOC Monitoring). When an adversary bypasses one protective barrier, the subsequent layers neutralize the breach before damage occurs.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <span class="brand-title">CYBERFORTRESS</span>
+        </div>
+        <p class="footer-tagline">
+          Empowering defenders through hands-on cyber attack simulations, zero-storage cryptographic auditing, and security awareness.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Learning Modules</h4>
+        <ul class="footer-links">
+          <li><a href="password-checker.html">Password Checker</a></li>
+          <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
+          <li><a href="mfa-demo.html">MFA Demonstration</a></li>
+          <li><a href="attack-defense.html">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
+          <li><a href="ctf-challenges.html">CTF Challenges</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">System Telemetry</h4>
+        <div class="footer-status-pill">
+          <span class="status-dot"></span>
+          <span>Core Modules: Active (6/6)</span>
+        </div>
+        <div class="footer-status-pill" style="margin-top: 0.5rem;">
+          <span class="status-dot" style="background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan);"></span>
+          <span id="footerClock">UTC 00:00:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 CyberFortress Sentinel. Academic Cybersecurity ICT Project. Motto: Learn. Simulate. Detect. Defend.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=final"></script>
+  <script src="js/attack-defense.js?v=final"></script>
+</body>
+</html>

@@ -1,8 +1,12 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { DashboardView } from './components/DashboardView';
 import { PhishingDemoModule } from './components/PhishingDemoModule';
+import { PasswordCheckerModule } from './components/PasswordCheckerModule';
+import { MfaDemoModule } from './components/MfaDemoModule';
+import { SocDashboardView } from './components/SocDashboardView';
+import { CtfChallengeArena } from './components/CtfChallengeArena';
 import { ComingSoonModule } from './components/ComingSoonModule';
 import { LandingPageView } from './components/LandingPageView';
 import { QuickCopilotModal } from './components/QuickCopilotModal';
@@ -12,7 +16,7 @@ import { initialUserStats } from './data/mockData';
 import { ModuleId, UserStats } from './types';
 
 export const App: React.FC = () => {
-  const [currentModule, setCurrentModule] = useState<ModuleId>('landing');
+  const [currentModule, setCurrentModule] = useState<ModuleId>('dashboard');
   const [stats, setStats] = useState<UserStats>(() => {
     const saved = localStorage.getItem('cyberfortress_stats');
     if (saved) {
@@ -114,7 +118,45 @@ export const App: React.FC = () => {
             />
           )}
 
-          {!isLandingView && currentModule !== 'dashboard' && currentModule !== 'phishing' && (
+          {!isLandingView && currentModule === 'password' && (
+            <PasswordCheckerModule
+              stats={stats}
+              onUpdateStats={handleUpdateStats}
+              onBackToDashboard={() => setCurrentModule('dashboard')}
+            />
+          )}
+
+          {!isLandingView && currentModule === 'mfa' && (
+            <MfaDemoModule
+              stats={stats}
+              onUpdateStats={handleUpdateStats}
+              onBackToDashboard={() => setCurrentModule('dashboard')}
+            />
+          )}
+
+          {!isLandingView && currentModule === 'soc' && (
+            <SocDashboardView
+              stats={stats}
+              onBackToDashboard={() => setCurrentModule('dashboard')}
+              onUpdateStats={handleUpdateStats}
+            />
+          )}
+
+          {!isLandingView && currentModule === 'ctf' && (
+            <CtfChallengeArena
+              stats={stats}
+              onBackToDashboard={() => setCurrentModule('dashboard')}
+              onUpdateStats={handleUpdateStats}
+            />
+          )}
+
+          {!isLandingView &&
+            currentModule !== 'dashboard' &&
+            currentModule !== 'phishing' &&
+            currentModule !== 'password' &&
+            currentModule !== 'mfa' &&
+            currentModule !== 'soc' &&
+            currentModule !== 'ctf' && (
             <ComingSoonModule
               moduleId={currentModule}
               onNavigateToModule={(id) => setCurrentModule(id)}
@@ -145,3 +187,4 @@ export const App: React.FC = () => {
 };
 
 export default App;
+

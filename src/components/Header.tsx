@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { 
   Shield, 
   Search, 
@@ -34,6 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [timeString, setTimeString] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const searchModules = [
@@ -280,3 +281,4 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+

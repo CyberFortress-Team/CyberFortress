@@ -1,4 +1,13 @@
-﻿import os
+"""
+CyberFortress — Sentinel Server & API Engine
+PRD Implementation:
+- Flask Backend (Member 2)
+- SQLite Database Integration (Member 2)
+- SOC Telemetry & CTF Challenge Engine (Member 3)
+- Static & Template Page Routing (Member 1)
+"""
+
+import os
 import time
 import uuid
 from flask import Flask, g, jsonify, request, send_from_directory
@@ -116,9 +125,27 @@ def create_app(config_class=Config):
     def serve_frontend(path):
         if path.startswith('api/') or path == 'api':
             return jsonify({"status": "error", "message": "Endpoint not found"}), 404
-        if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
-            return send_from_directory(app.static_folder, path)
-        return send_from_directory(app.static_folder, 'index.html')
+
+        normalized = path.lstrip('/')
+        if normalized == '':
+            if os.path.isfile(os.path.join(app.static_folder, 'index.html')):
+                return send_from_directory(app.static_folder, 'index.html')
+            return send_from_directory(app.root_path, 'index.html')
+
+        # 1. Serve Vite-built React pages & bundled assets from dist/
+        dist_candidate = os.path.join(app.static_folder, normalized)
+        if os.path.isfile(dist_candidate):
+            return send_from_directory(app.static_folder, normalized)
+
+        # 2. Serve Member 1 static HTML pages & assets (css/, js/, static/, public/) safely
+        allowed_prefixes = ('css/', 'js/', 'static/', 'public/')
+        is_root_html = '/' not in normalized and normalized.endswith('.html')
+        if is_root_html or normalized.startswith(allowed_prefixes):
+            root_candidate = os.path.join(app.root_path, normalized)
+            if os.path.isfile(root_candidate):
+                return send_from_directory(app.root_path, normalized)
+
+        return jsonify({"status": "error", "message": "Endpoint not found"}), 404
 
     return app
 

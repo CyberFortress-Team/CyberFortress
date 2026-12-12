@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CyberFortress — CTF Challenges Arena. Beginner-friendly Capture The Flag puzzles covering phishing forensics, password entropy, Caesar ciphers, and SQLi logs.">
+  <title>CTF Challenges Arena — CyberFortress</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Core Global Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=elegant">
+  <style>
+    /* CTF Specific Styles */
+    .ctf-header-banner {
+      background: linear-gradient(135deg, rgba(14, 23, 46, 0.95), rgba(5, 10, 20, 0.98));
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .score-counter-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.5rem;
+      text-align: right;
+    }
+    .score-counter-num {
+      font-size: 2.25rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      line-height: 1;
+    }
+
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    .challenge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--transition-normal);
+      position: relative;
+    }
+    .challenge-card:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.15);
+      transform: translateY(-3px);
+    }
+    .challenge-card.solved {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+    }
+    .solved-badge-corner {
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      background: var(--accent-emerald);
+      color: #000;
+      font-weight: bold;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+      display: none;
+    }
+    .challenge-card.solved .solved-badge-corner {
+      display: inline-block;
+    }
+
+    .code-vault {
+      background: #020610;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #38bdf8;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .cipher-tool-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand" aria-label="CyberFortress Home">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>CYBERFORTRESS</span>
+          <span class="brand-badge">SENTINEL v1.0</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="password-checker.html" class="nav-link">Password Checker</a></li>
+          <li><a href="mfa-demo.html" class="nav-link">MFA Demo</a></li>
+          <li><a href="phishing-simulator.html" class="nav-link">Phishing Simulator</a></li>
+          <li><a href="attack-defense.html" class="nav-link">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html" class="nav-link">Mini SOC</a></li>
+          <li><a href="ctf-challenges.html" class="nav-link active">CTF Arena</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="#cipherTool" class="btn btn-outline btn-sm">
+          <span>Cipher Decoder &darr;</span>
+        </a>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+
+    <!-- Banner & Scoreboard -->
+    <div class="ctf-header-banner">
+      <div>
+        <span class="badge badge-rose">COMPETITIVE CHALLENGES // FEATURE 6</span>
+        <h1 style="margin-top: 0.5rem; font-size: 2rem;">CyberFortress CTF Arena</h1>
+        <p style="color: var(--text-secondary); max-width: 600px; margin-top: 0.5rem;">
+          Test your defensive analysis, header forensics, cryptography, and log investigation skills. Submit flags in the standard format <code>CYBER{...}</code>.
+        </p>
+      </div>
+
+      <div class="score-counter-box hud-frame">
+        <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.05em;">Your Points</div>
+        <div class="score-counter-num" id="userScore">0 / 700</div>
+        <small style="color: var(--text-muted); font-size: 0.75rem;" id="solvedCount">0 of 4 Solved</small>
+      </div>
+    </div>
+
+    <!-- Challenges Grid -->
+    <div class="challenges-grid" id="challengesContainer">
+      <!-- Challenges dynamically rendered by js/ctf-challenges.js -->
+    </div>
+
+    <!-- Built-in Interactive Caesar Cipher Decoder Tool -->
+    <div class="cipher-tool-card hud-frame" id="cipherTool">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+        <div>
+          <span class="badge badge-cyan">LAB UTILITY</span>
+          <h2 style="font-size: 1.35rem; margin-top: 0.5rem;">Interactive Caesar Cipher Decoder</h2>
+        </div>
+        <span style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">Shift Key Range: 1 - 25</span>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Use this interactive workbench to solve Challenge 3 or explore classical shift substitution cryptanalysis.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <div>
+          <label class="form-label" for="cipherInput">Encrypted Ciphertext</label>
+          <textarea id="cipherInput" class="form-input" rows="3" placeholder="Paste ciphertext here...">FBEHU{f43v4u_fbsk3u_xqorfn3g}</textarea>
+          
+          <div style="margin-top: 1rem; display: flex; align-items: center; gap: 1rem;">
+            <label class="form-label" style="margin-bottom: 0;">Shift Key:</label>
+            <input type="range" id="shiftRange" min="1" max="25" value="3" style="flex: 1; accent-color: var(--accent-cyan);">
+            <span id="shiftValue" style="font-family: var(--font-mono); font-weight: bold; min-width: 30px;">3</span>
+            <button id="btnCaesarDecode" class="btn btn-primary btn-sm">Decode</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">Decrypted Plaintext Output</label>
+          <div id="cipherOutput" class="code-vault" style="min-height: 100px; display: flex; align-items: center; font-size: 1rem; color: var(--accent-neon-green);">
+            CYBER{c43s4r_cyph3r_unl0ck3d}
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">Copy and submit this flag into Challenge 3 above!</small>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <span class="brand-title">CYBERFORTRESS</span>
+        </div>
+        <p class="footer-tagline">
+          Empowering defenders through hands-on cyber attack simulations, zero-storage cryptographic auditing, and security awareness.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">Learning Modules</h4>
+        <ul class="footer-links">
+          <li><a href="password-checker.html">Password Checker</a></li>
+          <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
+          <li><a href="mfa-demo.html">MFA Demonstration</a></li>
+          <li><a href="attack-defense.html">Attack & Defense</a></li>
+          <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
+          <li><a href="ctf-challenges.html">CTF Challenges</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">System Telemetry</h4>
+        <div class="footer-status-pill">
+          <span class="status-dot"></span>
+          <span>Core Modules: Active (6/6)</span>
+        </div>
+        <div class="footer-status-pill" style="margin-top: 0.5rem;">
+          <span class="status-dot" style="background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan);"></span>
+          <span id="footerClock">UTC 00:00:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 CyberFortress Sentinel. Academic Cybersecurity ICT Project. Motto: Learn. Simulate. Detect. Defend.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=final"></script>
+  <script src="js/ctf-challenges.js?v=final"></script>
+</body>
+</html>

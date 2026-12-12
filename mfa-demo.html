@@ -751,28 +751,30 @@
           return;
         }
 
-        // Asynchronous Verification with Backend (records event in SQLite)
-        let backendOk = false;
-        try {
-          const res = await fetch('/api/mfa/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              username: activeUsername,
-              otp: entered,
-              expected_otp: currentOtp
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          backendOk = res.ok && data.success;
-        } catch (err) {
-          // Fallback to client-side verification if offline / static mode
-          console.warn('Backend API unreachable, falling back to local verification:', err);
-          backendOk = (entered === currentOtp);
-        }
+        // Verify simulated TOTP code and log telemetry event to SQLite SOC
+        const isOtpValid = (entered === currentOtp);
+        fetch('/api/soc/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            isOtpValid
+              ? {
+                  event_type: 'MFA Authentication Succeeded',
+                  severity: 'Low',
+                  description: `User "${activeUsername}" successfully authenticated with Password + TOTP factor.`,
+                  event_status: 'Reviewed'
+                }
+              : {
+                  event_type: 'MFA Verification Failed',
+                  severity: 'Medium',
+                  description: `Failed TOTP verification attempt for user "${activeUsername}".`,
+                  event_status: 'Open'
+                }
+          )
+        }).catch(() => {});
 
         // Evaluate Result
-        if (entered === currentOtp || backendOk) {
+        if (isOtpValid) {
           // Success!
           if (countdownTimerId) clearInterval(countdownTimerId);
 

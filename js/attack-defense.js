@@ -124,17 +124,48 @@ document.addEventListener('DOMContentLoaded', () => {
     simStatusBadge.textContent = 'SIMULATION RUNNING';
 
     try {
-      const response = await fetch('/api/attack-defense/simulate', {
+      const scenarioMap = {
+        brute_force: 'weak_password',
+        phishing: 'phishing_incident',
+        unauthorized_login: 'unauthorized_login',
+        port_scan: 'network_intrusion'
+      };
+      const defenseMap = {
+        weak_password: defenses.includes('rate_limit') ? 'account_lockout' : (defenses.includes('mfa') ? 'mfa' : 'none'),
+        phishing_incident: defenses.includes('email_filter') ? 'email_filtering' : (defenses.includes('mfa') ? 'mfa' : 'none'),
+        unauthorized_login: defenses.includes('firewall') ? 'ip_blocking' : (defenses.includes('mfa') ? 'adaptive_mfa' : 'none'),
+        network_intrusion: defenses.includes('firewall') ? 'firewall_rules' : (defenses.includes('rate_limit') ? 'ips_ids' : 'none')
+      };
+
+      const scenarioId = scenarioMap[currentScenario] || 'weak_password';
+      const defenseId = defenseMap[scenarioId] || 'none';
+
+      const response = await fetch('/api/simulation/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          scenario: currentScenario,
-          defenses: defenses
+          scenario_id: scenarioId,
+          defense_id: defenseId
         })
       });
 
-      const data = await response.json();
-      animateSimulation(data);
+      if (!response.ok) {
+        throw new Error(`Simulation API returned ${response.status}`);
+      }
+
+      const apiData = await response.json();
+      const logs = [];
+      (apiData.stages || []).forEach(stage => {
+        if (stage.attacker_action) logs.push(`[ATTACKER] ${stage.attacker_action}`);
+        if (stage.defender_status) logs.push(`[DEFENDER] ${stage.defender_status}`);
+      });
+
+      animateSimulation({
+        logs,
+        blocked: Boolean(apiData.is_mitigated),
+        blocked_step: apiData.is_mitigated ? 3 : 4,
+        explanation: apiData.explanation || 'Simulation completed.'
+      });
     } catch (err) {
       console.error('Simulation error:', err);
       // Fallback client simulation if server offline

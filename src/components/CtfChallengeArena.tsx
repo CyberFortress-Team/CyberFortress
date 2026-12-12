@@ -10,6 +10,7 @@ import {
 } from '../data/ctfStages';
 import { HeroBanner3D } from './ctf/HeroBanner3D';
 import { StageArenaView } from './ctf/StageArenaView';
+import { dispatchSocEvent } from '../utils/socTelemetry';
 
 interface CtfChallengeArenaProps {
   stats: UserStats;
@@ -132,17 +133,44 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
     }));
   }, []);
 
-  const handleRevealNextHint = useCallback((challengeId: string) => {
-    setProgress((prev) => {
-      const current = prev.revealedHints[challengeId] || 0;
-      if (current >= 3) return prev;
-      return {
-        ...prev,
-        revealedHints: {
-          ...prev.revealedHints,
-          [challengeId]: current + 1,
-        },
-      };
+  const handleRevealNextHint = useCallback(
+    (challengeId: string) => {
+      const current = progress.revealedHints[challengeId] || 0;
+      if (current >= 3) return;
+
+      const stage = CTF_STAGES.find((s) => s.challenges.some((c) => c.id === challengeId));
+      const challenge = stage?.challenges.find((c) => c.id === challengeId);
+
+      setProgress((prev) => {
+        const prevCount = prev.revealedHints[challengeId] || 0;
+        if (prevCount >= 3) return prev;
+        return {
+          ...prev,
+          revealedHints: {
+            ...prev.revealedHints,
+            [challengeId]: prevCount + 1,
+          },
+        };
+      });
+
+      void dispatchSocEvent({
+        event_type: 'CTF Hint Revealed',
+        severity: 'Low',
+        description: challenge
+          ? `Stage ${challenge.stageId} CTF hint #${current + 1} revealed for "${challenge.title}" (${challenge.id}).`
+          : `CTF hint #${current + 1} revealed for challenge ${challengeId}.`,
+        event_status: 'Open',
+      });
+    },
+    [progress.revealedHints]
+  );
+
+  const handleIncorrectFlagAttempt = useCallback((challenge: CtfChallengeData) => {
+    void dispatchSocEvent({
+      event_type: 'CTF Flag Attempt Failed',
+      severity: 'Medium',
+      description: `Incorrect CTF flag submitted for Stage ${challenge.stageId} "${challenge.title}" (${challenge.id}).`,
+      event_status: 'Open',
     });
   }, []);
 
@@ -167,7 +195,7 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
         };
       });
 
-      // Persist solved challenge & score to Flask + SQLite
+      // Persist solved challenge & score to Flask + SQLite (fallback to socTelemetry queue if offline)
       void fetch('/api/ctf/arena/solve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -177,9 +205,29 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
           challenge_title: challenge.title,
           points: challenge.points,
         }),
-      }).catch(() => {
-        // Offline fallback already saved in localStorage
-      });
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json().catch(() => ({}));
+          if (data.already_solved) {
+            await dispatchSocEvent({
+              event_type: 'CTF Flag Captured',
+              severity: 'Low',
+              description: `Stage ${challenge.stageId} CTF solved: "${challenge.title}" (${challenge.id}) +${challenge.points} XP.`,
+              event_status: 'Reviewed',
+            });
+          }
+        })
+        .catch(() => {
+          void dispatchSocEvent({
+            event_type: 'CTF Flag Captured',
+            severity: 'Low',
+            description: `Stage ${challenge.stageId} CTF solved: "${challenge.title}" (${challenge.id}) +${challenge.points} XP.`,
+            event_status: 'Reviewed',
+          });
+        });
     },
     [onUpdateStats, stats.eventsAnalyzed, stats.securityScore, stats.xp]
   );
@@ -219,6 +267,7 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
           onRetryChallenge={handleRetryChallenge}
           onRevealNextHint={handleRevealNextHint}
           onSolveChallenge={handleSolveChallenge}
+          onIncorrectFlagAttempt={handleIncorrectFlagAttempt}
         />
       ) : (
         <>

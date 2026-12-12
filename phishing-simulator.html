@@ -421,15 +421,15 @@
 
         // Auto-save quiz results to SQLite & telemetry feed
         if (totalAnswered === scenarios.length) {
-          fetch('/api/phishing/submit', {
+          const pctScore = Math.round((score / scenarios.length) * 100);
+          fetch('/api/quiz/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              score: score,
-              total: scenarios.length,
-              details: `Completed all ${scenarios.length} triage scenarios with score ${score}/${scenarios.length}`
+              quiz_type: 'phishing',
+              score: pctScore
             })
-          }).catch(e => console.log('Quiz saved locally'));
+          }).catch(() => console.log('Quiz saved locally'));
         }
       }
 

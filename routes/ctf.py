@@ -129,6 +129,12 @@ def submit_flag():
     else:
         auth_rate_limiter.record_failure('ctf_submit', client_ip)
         log_security_audit('ctf_invalid_flag', challenge_id=challenge_id, path=request.path)
+        log_security_event(
+            'CTF Flag Attempt Failed',
+            'Medium',
+            f'Incorrect CTF flag submitted for Challenge #{challenge_id} ("{challenge["challenge_title"]}").',
+            'Open'
+        )
         return jsonify({
             'status': 'error',
             'correct': False,

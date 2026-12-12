@@ -35,6 +35,7 @@ interface StageArenaViewProps {
   onRetryChallenge: (challenge: CtfChallengeData) => void;
   onRevealNextHint: (challengeId: string) => void;
   onSolveChallenge: (challenge: CtfChallengeData) => void;
+  onIncorrectFlagAttempt?: (challenge: CtfChallengeData, submittedFlag: string) => void;
 }
 
 const formatTime = (seconds: number): string => {
@@ -68,6 +69,7 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
   onRetryChallenge,
   onRevealNextHint,
   onSolveChallenge,
+  onIncorrectFlagAttempt,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [flagInput, setFlagInput] = useState('');
@@ -148,6 +150,7 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
       }
     } else {
       setFeedback({ ok: false, msg: 'Incorrect flag. Inspect the lab output and try again.' });
+      onIncorrectFlagAttempt?.(challenge, candidate);
     }
   };
 

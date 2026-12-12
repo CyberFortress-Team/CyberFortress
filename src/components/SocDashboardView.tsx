@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bell,
   Radio,
@@ -14,6 +14,7 @@ import {
 } from '../data/socMockData';
 import {
   BackendSocEventRecord,
+  SOC_TELEMETRY_EVENT,
   dispatchSocEvent,
   fetchBackendSocEvents,
   updateBackendSocEventStatus,
@@ -89,6 +90,58 @@ function mapBackendEventToIncident(ev: BackendSocEventRecord): SocIncident {
   };
 }
 
+const MAX_SIMULATED_INCIDENTS = 80;
+
+function mergePersistedIncidents(
+  prev: SocIncident[],
+  incoming: SocIncident[]
+): SocIncident[] {
+  const incomingById = new Map<number, SocIncident>();
+  for (const item of incoming) {
+    if (item.dbEventId !== undefined) {
+      incomingById.set(item.dbEventId, item);
+    }
+  }
+
+  // Preserve simulated events; drop stale negative-ID local queue items so flushed ones don't duplicate
+  const simulatedOnly = prev.filter((i) => i.dbEventId === undefined);
+  const existingPositive = prev.filter(
+    (i) => i.dbEventId !== undefined && i.dbEventId > 0
+  );
+
+  const mergedPersisted: SocIncident[] = [];
+  const seenDbIds = new Set<number>();
+
+  for (const item of incoming) {
+    if (item.dbEventId !== undefined && !seenDbIds.has(item.dbEventId)) {
+      seenDbIds.add(item.dbEventId);
+      mergedPersisted.push(item);
+    }
+  }
+
+  for (const item of existingPositive) {
+    if (item.dbEventId !== undefined && !seenDbIds.has(item.dbEventId)) {
+      seenDbIds.add(item.dbEventId);
+      mergedPersisted.push(incomingById.get(item.dbEventId) ?? item);
+    }
+  }
+
+  return [...mergedPersisted, ...simulatedOnly.slice(0, MAX_SIMULATED_INCIDENTS)];
+}
+
+function prependSimulatedIncidents(
+  prev: SocIncident[],
+  simulated: SocIncident[]
+): SocIncident[] {
+  const persisted = prev.filter((i) => i.dbEventId !== undefined);
+  const existingSimulated = prev.filter((i) => i.dbEventId === undefined);
+  const nextSimulated = [...simulated, ...existingSimulated].slice(
+    0,
+    MAX_SIMULATED_INCIDENTS
+  );
+  return [...persisted, ...nextSimulated];
+}
+
 export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
   onUpdateStats,
 }) => {
@@ -125,30 +178,31 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
   const [resolvedRate, setResolvedRate] = useState(96.15);
   const [scrubPos, setScrubPos] = useState(72);
 
-  // Hydrate persisted SIEM events from Flask + SQLite on mount
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const dbEvents = await fetchBackendSocEvents(40);
-      if (cancelled || dbEvents.length === 0) return;
-      const mapped = dbEvents.map(mapBackendEventToIncident);
-      setIncidents((prev) => {
-        const existingDbIds = new Set(prev.map((i) => i.dbEventId).filter(Boolean));
-        const fresh = mapped.filter((m) => !existingDbIds.has(m.dbEventId));
-        return [...fresh, ...prev].slice(0, 80);
-      });
-    })();
-    return () => {
-      cancelled = true;
-    };
+  const syncBackendEvents = useCallback(async () => {
+    const dbEvents = await fetchBackendSocEvents(100);
+    if (dbEvents.length === 0) return;
+    const mapped = dbEvents.map(mapBackendEventToIncident);
+    setIncidents((prev) => mergePersistedIncidents(prev, mapped));
   }, []);
+
+  // Hydrate persisted SIEM events from Flask + SQLite on mount and on cross-module telemetry events
+  useEffect(() => {
+    void syncBackendEvents();
+    const handleTelemetryEvent = () => {
+      void syncBackendEvents();
+    };
+    window.addEventListener(SOC_TELEMETRY_EVENT, handleTelemetryEvent);
+    return () => {
+      window.removeEventListener(SOC_TELEMETRY_EVENT, handleTelemetryEvent);
+    };
+  }, [syncBackendEvents]);
 
   // Live stream every 3s when ON (also polls SQLite for cross-module events)
   useEffect(() => {
     if (!isLiveStream) return;
     const timer = window.setInterval(() => {
       const nextEvent = generateTelemetryEvent(false);
-      setIncidents((prev) => [nextEvent, ...prev].slice(0, 80));
+      setIncidents((prev) => prependSimulatedIncidents(prev, [nextEvent]));
       setActiveIncidentsDelta((d) => d + 1);
       setActiveThreatSources((s) => s + Math.floor(Math.random() * 5) + 1);
       setTotalEventsCount((c) => c + Math.floor(Math.random() * 180) + 60);
@@ -158,18 +212,10 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
           idx === prev.length - 1 ? { ...b, attackCount: b.attackCount + 3 } : b
         )
       );
-      void fetchBackendSocEvents(15).then((dbEvents) => {
-        if (dbEvents.length === 0) return;
-        const mapped = dbEvents.map(mapBackendEventToIncident);
-        setIncidents((prev) => {
-          const existingDbIds = new Set(prev.map((i) => i.dbEventId).filter(Boolean));
-          const fresh = mapped.filter((m) => !existingDbIds.has(m.dbEventId));
-          return fresh.length > 0 ? [...fresh, ...prev].slice(0, 80) : prev;
-        });
-      });
+      void syncBackendEvents();
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [isLiveStream]);
+  }, [isLiveStream, syncBackendEvents]);
 
   const handleSimulateAttackWave = () => {
     setIsAttackWave(true);
@@ -178,7 +224,7 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
       generateTelemetryEvent(true),
       generateTelemetryEvent(true),
     ];
-    setIncidents((prev) => [...waveEvents, ...prev].slice(0, 80));
+    setIncidents((prev) => prependSimulatedIncidents(prev, waveEvents));
     setSecurityScore((s) => Math.max(64, s - 14));
     setActiveIncidentsDelta((d) => d + 12);
     setActiveThreatSources((s) => s + 340);
@@ -234,6 +280,7 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
     setAlertsRate(161.35);
     setResolvedRate(96.15);
     setScrubPos(72);
+    void syncBackendEvents();
   };
 
   const handleExecuteAction = (
@@ -333,6 +380,9 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
         inc.target.toLowerCase().includes(q) ||
         inc.mitreId.toLowerCase().includes(q) ||
         inc.event.toLowerCase().includes(q) ||
+        inc.attackVector.toLowerCase().includes(q) ||
+        inc.mitreTactic.toLowerCase().includes(q) ||
+        inc.sourceCountry.toLowerCase().includes(q) ||
         inc.id.toLowerCase().includes(q);
       return matchBucket && matchSev && matchStatus && matchQuery;
     });

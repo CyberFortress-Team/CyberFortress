@@ -4,7 +4,8 @@
   "description": "CyberFortress - Interactive Cybersecurity Awareness & Simulation Platform",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:vite": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },

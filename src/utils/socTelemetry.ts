@@ -18,6 +18,49 @@ export interface BackendSocEventRecord {
 }
 
 const PENDING_QUEUE_KEY = 'cyberfortress_soc_telemetry_queue_v1';
+export const SOC_TELEMETRY_EVENT = 'cyberfortress:soc-event';
+
+type QueuedSocEvent = BackendSocEventPayload & { timestamp: string };
+
+function readPendingQueue(): QueuedSocEvent[] {
+  try {
+    const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingQueue(items: QueuedSocEvent[]): void {
+  try {
+    if (items.length === 0) {
+      localStorage.removeItem(PENDING_QUEUE_KEY);
+    } else {
+      localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(items.slice(0, 40)));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function notifySocListeners(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(SOC_TELEMETRY_EVENT));
+  }
+}
+
+function mapQueuedToRecord(item: QueuedSocEvent, index: number): BackendSocEventRecord {
+  return {
+    event_id: -(index + 1),
+    event_type: item.event_type,
+    severity: item.severity,
+    description: item.description,
+    event_status: item.event_status ?? 'Open',
+    timestamp: item.timestamp,
+  };
+}
 
 /**
  * Dispatches a cross-module security event to the Flask + SQLite SOC backend.
@@ -41,39 +84,66 @@ export async function dispatchSocEvent(
     });
     if (res.ok) {
       const data = await res.json();
+      notifySocListeners();
       return typeof data.event_id === 'number' ? data.event_id : null;
     }
   } catch {
     // Backend offline — fall through to localStorage queue
   }
 
-  try {
-    const raw = localStorage.getItem(PENDING_QUEUE_KEY);
-    const existing: Array<BackendSocEventPayload & { timestamp: string }> = raw
-      ? JSON.parse(raw)
-      : [];
-    existing.unshift({ ...body, timestamp: new Date().toISOString() });
-    localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(existing.slice(0, 25)));
-  } catch {
-    // ignore storage errors
-  }
+  const existing = readPendingQueue();
+  existing.unshift({ ...body, timestamp: new Date().toISOString() });
+  writePendingQueue(existing);
+  notifySocListeners();
 
   return null;
 }
 
 /**
- * Fetches live security events from the Flask + SQLite backend.
+ * Flushes any offline-queued events to the backend when reachable, then fetches
+ * live security events from Flask + SQLite merged with any remaining local queue.
  */
 export async function fetchBackendSocEvents(
-  limit = 40
+  limit = 100
 ): Promise<BackendSocEventRecord[]> {
+  const pending = readPendingQueue();
+  const remaining: QueuedSocEvent[] = [];
+
+  if (pending.length > 0) {
+    for (const item of pending) {
+      try {
+        const res = await fetch('/api/soc/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            event_type: item.event_type,
+            severity: item.severity,
+            description: item.description,
+            event_status: item.event_status ?? 'Open',
+          }),
+        });
+        if (!res.ok) {
+          remaining.push(item);
+        }
+      } catch {
+        remaining.push(item);
+      }
+    }
+    writePendingQueue(remaining);
+  }
+
+  const localFallback = remaining.map(mapQueuedToRecord);
+
   try {
     const res = await fetch(`/api/soc/events?limit=${limit}`);
-    if (!res.ok) return [];
+    if (!res.ok) return localFallback;
     const data = await res.json();
-    return Array.isArray(data.events) ? data.events : [];
+    const backendEvents: BackendSocEventRecord[] = Array.isArray(data.events)
+      ? data.events
+      : [];
+    return [...localFallback, ...backendEvents];
   } catch {
-    return [];
+    return localFallback;
   }
 }
 

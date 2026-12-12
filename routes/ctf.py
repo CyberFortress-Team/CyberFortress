@@ -163,3 +163,77 @@ def get_ctf_stats():
         },
         'completed_challenges': [dict(r) for r in solved_rows]
     }), 200
+
+
+@ctf_bp.route('/arena/progress', methods=['GET'])
+def get_arena_progress():
+    """Returns all solved 10-stage CTF Arena challenges and cumulative score from SQLite."""
+    db = get_db()
+    rows = db.execute(
+        '''SELECT challenge_key, stage_id, challenge_title, points, solved_at
+           FROM ctf_arena_progress
+           ORDER BY solved_at ASC'''
+    ).fetchall()
+    solved_ids = [r['challenge_key'] for r in rows]
+    total_score = sum(r['points'] for r in rows)
+    return jsonify({
+        'status': 'success',
+        'solved_ids': solved_ids,
+        'total_score': total_score,
+        'count': len(solved_ids),
+    }), 200
+
+
+@ctf_bp.route('/arena/solve', methods=['POST'])
+def solve_arena_challenge():
+    """Persists a solved 10-stage CTF Arena challenge in SQLite and emits a SOC event."""
+    data = request.get_json(silent=True) or {}
+    challenge_key = str(data.get('challenge_id') or '').strip()
+    challenge_title = str(data.get('challenge_title') or '').strip()
+
+    try:
+        stage_id = int(data.get('stage_id', 1))
+        points = int(data.get('points', 100))
+    except (ValueError, TypeError):
+        return jsonify({'status': 'error', 'message': 'stage_id and points must be integers.'}), 400
+
+    if not challenge_key or not challenge_title:
+        return jsonify({'status': 'error', 'message': 'challenge_id and challenge_title are required.'}), 400
+
+    db = get_db()
+    existing = db.execute(
+        'SELECT challenge_key FROM ctf_arena_progress WHERE challenge_key = ?',
+        (challenge_key,)
+    ).fetchone()
+
+    already_solved = existing is not None
+    if not already_solved:
+        db.execute(
+            '''INSERT INTO ctf_arena_progress (challenge_key, stage_id, challenge_title, points)
+               VALUES (?, ?, ?, ?)''',
+            (challenge_key, stage_id, challenge_title, points)
+        )
+        db.commit()
+        log_security_event(
+            'CTF Flag Captured',
+            'Low',
+            f'Stage {stage_id} CTF solved: "{challenge_title}" ({challenge_key}) +{points} XP.',
+            'Reviewed'
+        )
+
+    rows = db.execute('SELECT challenge_key, points FROM ctf_arena_progress').fetchall()
+    return jsonify({
+        'status': 'success',
+        'already_solved': already_solved,
+        'solved_ids': [r['challenge_key'] for r in rows],
+        'total_score': sum(r['points'] for r in rows),
+    }), 200
+
+
+@ctf_bp.route('/arena/progress', methods=['DELETE'])
+def reset_arena_progress():
+    """Clears 10-stage CTF Arena progress in SQLite when user explicitly resets."""
+    db = get_db()
+    db.execute('DELETE FROM ctf_arena_progress')
+    db.commit()
+    return jsonify({'status': 'success', 'solved_ids': [], 'total_score': 0}), 200

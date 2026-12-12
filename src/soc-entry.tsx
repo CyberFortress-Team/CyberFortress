@@ -1,0 +1,46 @@
+import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom/client';
+import { SocDashboardView } from './components/SocDashboardView';
+import { initialUserStats } from './data/mockData';
+import { UserStats } from './types';
+import './index.css';
+
+const SocStandaloneApp: React.FC = () => {
+  const [stats, setStats] = useState<UserStats>(() => {
+    try {
+      const saved = localStorage.getItem('cyberfortress_stats');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage errors
+    }
+    return initialUserStats;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cyberfortress_stats', JSON.stringify(stats));
+    } catch {
+      // ignore storage errors
+    }
+  }, [stats]);
+
+  const handleUpdateStats = (newStats: Partial<UserStats>) => {
+    setStats((prev) => ({ ...prev, ...newStats }));
+  };
+
+  return (
+    <SocDashboardView
+      stats={stats}
+      onBackToDashboard={() => {
+        window.location.href = 'index.html';
+      }}
+      onUpdateStats={handleUpdateStats}
+    />
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('soc-root') as HTMLElement).render(
+  <React.StrictMode>
+    <SocStandaloneApp />
+  </React.StrictMode>
+);

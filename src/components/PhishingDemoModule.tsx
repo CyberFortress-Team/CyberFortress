@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { dispatchSocEvent } from '../utils/socTelemetry';
 import { 
   Mail, 
   MailWarning, 
@@ -92,10 +93,22 @@ export const PhishingDemoModule: React.FC<PhishingDemoModuleProps> = ({
         eventsAnalyzed: stats.eventsAnalyzed + 1,
         accuracy: Math.round(((correctCount + 1) / (completedCount + 1)) * 100)
       });
+      void dispatchSocEvent({
+        event_type: 'Phishing Email Flagged',
+        severity: 'Low',
+        description: `Phishing Simulator: Analyst correctly classified "${currentEmail.subject}".`,
+        event_status: 'Reviewed',
+      });
     } else {
       onUpdateStats({
         eventsAnalyzed: stats.eventsAnalyzed + 1,
         accuracy: Math.round((correctCount / (completedCount + 1)) * 100)
+      });
+      void dispatchSocEvent({
+        event_type: 'Phishing Link Misclassified',
+        severity: 'High',
+        description: `Phishing Simulator: User misclassified "${currentEmail.subject}" from ${currentEmail.senderEmail}.`,
+        event_status: 'Open',
       });
     }
   };

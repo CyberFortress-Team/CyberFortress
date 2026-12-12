@@ -1,4 +1,5 @@
 ﻿import React, { useState } from 'react';
+import { dispatchSocEvent } from '../utils/socTelemetry';
 import {
   ArrowLeft,
   KeyRound,
@@ -119,6 +120,12 @@ export const PasswordCheckerModule: React.FC<PasswordCheckerModuleProps> = ({
     if (!hasClaimedXp) {
       setHasClaimedXp(true);
       onUpdateStats({ xp: stats.xp + 25 });
+      void dispatchSocEvent({
+        event_type: 'Strong Passphrase Generated',
+        severity: 'Low',
+        description: 'Password Security Checker: Cryptographic passphrase generated and verified.',
+        event_status: 'Reviewed',
+      });
     }
   };
 

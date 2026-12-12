@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
+import { dispatchSocEvent } from '../utils/socTelemetry';
 import {
   ArrowLeft,
   Smartphone,
@@ -67,6 +68,12 @@ export const MfaDemoModule: React.FC<MfaDemoModuleProps> = ({
       setXpAwarded(true);
       onUpdateStats({ xp: stats.xp + 30 });
     }
+    void dispatchSocEvent({
+      event_type: 'MFA Verification Succeeded',
+      severity: 'Low',
+      description: `MFA Demo: ${email} authenticated via ${methodLabel}.`,
+      event_status: 'Reviewed',
+    });
   };
 
   const handleVerifyTotp = (e: React.FormEvent) => {
@@ -76,6 +83,12 @@ export const MfaDemoModule: React.FC<MfaDemoModuleProps> = ({
       completeVerification('RFC 6238 TOTP Authenticator Code');
     } else {
       setErrorMsg(`Invalid verification code. Enter the active 6-digit token (${totpCode}) shown on the virtual device.`);
+      void dispatchSocEvent({
+        event_type: 'MFA Verification Failed',
+        severity: 'High',
+        description: `MFA Demo: Invalid TOTP token submitted for ${email}.`,
+        event_status: 'Open',
+      });
     }
   };
 

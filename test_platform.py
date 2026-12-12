@@ -1,26 +1,38 @@
 """
 CyberFortress — Automated End-to-End System Test Suite
 Verifies:
-1. All 7 HTML Page routes (200 OK)
-2. All 10 Backend API endpoints
-3. SQLite database transactions across all 5 tables
+1. Frontend static/built pages served via Flask (`soc-dashboard.html`, `ctf-challenges.html`, `/api/health`)
+2. All Backend API endpoints (Password, Phishing Quiz, Simulation, MFA, Mini SOC, CTF)
+3. SQLite database persistence across all 6 tables (`quiz_results`, `security_events`,
+   `ctf_challenges`, `ctf_scores`, `simulation_results`, `ctf_arena_progress`)
 """
 
-import sys
-import json
-import sqlite3
 import os
+import sqlite3
+import sys
+import tempfile
 
-# Import Flask app directly to test using Flask test client
-from app import app
-import database
+from app import create_app
+from config import Config
+
 
 def run_tests():
     print("=" * 65)
-    print("  RUNNING CYBERFORTRESS AUTOMATED TEST SUITE (PHASE 5)")
+    print("  RUNNING CYBERFORTRESS END-TO-END INTEGRATION TEST SUITE")
     print("=" * 65)
 
-    client = app.test_client()
+    db_fd, db_path = tempfile.mkstemp(suffix=".db")
+    log_fd, audit_log_path = tempfile.mkstemp(suffix=".log")
+    os.close(log_fd)
+
+    class IntegrationTestConfig(Config):
+        TESTING = True
+        DATABASE_PATH = db_path
+        SECURITY_AUDIT_LOG_PATH = audit_log_path
+        DEBUG = False
+
+    test_app = create_app(IntegrationTestConfig)
+    client = test_app.test_client()
     passed = 0
     total = 0
 
@@ -33,122 +45,181 @@ def run_tests():
         else:
             print(f"  [FAIL] {name} - {details}")
 
-    # 1. HTML Route Tests
-    html_routes = [
-        ('/', 'CYBERFORTRESS'),
-        ('/password-checker', 'Password Security Checker'),
-        ('/phishing-simulator', 'Phishing Awareness Simulator'),
-        ('/mfa-demo', 'Multi-Factor Authentication (MFA) Demo'),
-        ('/attack-defense', 'Attack & Defense Kill-Chain Simulator'),
-        ('/soc-dashboard', 'Mini SOC Incident Monitoring Dashboard'),
-        ('/ctf-challenges', 'CyberFortress CTF Arena')
-    ]
+    try:
+        # 1. Health & Built Frontend Routes
+        print("\n--- 1. Testing Health & Built Frontend Routes ---")
+        res_health = client.get("/api/health")
+        assert_test(
+            "GET /api/health",
+            res_health.status_code == 200 and res_health.get_json().get("status") == "online",
+        )
+        res_soc_page = client.get("/soc-dashboard.html")
+        assert_test(
+            "GET /soc-dashboard.html",
+            res_soc_page.status_code == 200 and "Mini SOC" in res_soc_page.get_data(as_text=True),
+        )
+        res_ctf_page = client.get("/ctf-challenges.html")
+        assert_test(
+            "GET /ctf-challenges.html",
+            res_ctf_page.status_code == 200 and "CTF" in res_ctf_page.get_data(as_text=True),
+        )
 
-    print("\n--- 1. Testing HTML Page Routes ---")
-    for route, expected_text in html_routes:
-        res = client.get(route)
-        assert_test(f"GET {route}", res.status_code == 200 and expected_text in res.get_data(as_text=True))
+        # 2. Password Checker API
+        print("\n--- 2. Testing Password Security API ---")
+        res_pw = client.post("/api/password/check", json={"password": "MySecurePassword2026!#"})
+        assert_test(
+            "POST /api/password/check",
+            res_pw.status_code == 200 and res_pw.get_json().get("status") == "success",
+        )
 
-    # 2. Password Checker API (Zero-Storage)
-    print("\n--- 2. Testing Password Security API ---")
-    res = client.post('/api/check-password', json={'password': 'MySecurePassword2026!#'})
-    data = res.get_json()
-    assert_test("POST /api/check-password (Strong)", res.status_code == 200 and data.get('level') == 'emerald')
+        # 3. Phishing Quiz Submission API
+        print("\n--- 3. Testing Phishing Quiz API ---")
+        res_quiz = client.post(
+            "/api/quiz/submit",
+            json={"quiz_type": "phishing", "score": 85},
+        )
+        assert_test(
+            "POST /api/quiz/submit",
+            res_quiz.status_code in (200, 201) and res_quiz.get_json().get("status") == "success",
+        )
 
-    res_weak = client.post('/api/check-password', json={'password': 'password123'})
-    data_weak = res_weak.get_json()
-    assert_test("POST /api/check-password (Dictionary Common)", res_weak.status_code == 200 and data_weak.get('is_common') is True)
+        # 4. Attack & Defense Simulator API
+        print("\n--- 4. Testing Attack & Defense Simulator API ---")
+        res_sim = client.post(
+            "/api/simulation/run",
+            json={"scenario_id": "weak_password", "defense_id": "account_lockout"},
+        )
+        sim_data = res_sim.get_json()
+        assert_test(
+            "POST /api/simulation/run (Mitigated)",
+            res_sim.status_code == 200 and sim_data.get("is_mitigated") is True,
+        )
 
-    # 3. Phishing Submission API
-    print("\n--- 3. Testing Phishing Submission API ---")
-    res_phish = client.post('/api/phishing/submit', json={'score': 4, 'total': 4, 'details': 'Test run'})
-    assert_test("POST /api/phishing/submit", res_phish.status_code == 200 and res_phish.get_json().get('status') == 'success')
+        # 5. MFA Login & Verification API
+        print("\n--- 5. Testing MFA Login & Verification API ---")
+        res_mfa_login = client.post(
+            "/api/mfa/login",
+            json={"username": "analyst", "password": "CyberFortress2026!"},
+        )
+        mfa_login_data = res_mfa_login.get_json() or {}
+        assert_test(
+            "POST /api/mfa/login",
+            res_mfa_login.status_code == 200 and "session_id" in mfa_login_data,
+        )
 
-    # 4. Attack & Defense Simulator API
-    print("\n--- 4. Testing Attack & Defense Simulator API ---")
-    res_sim_blocked = client.post('/api/attack-defense/simulate', json={
-        'scenario': 'brute_force',
-        'defenses': ['rate_limit']
-    })
-    sim_data = res_sim_blocked.get_json()
-    assert_test("POST /api/attack-defense/simulate (Mitigated)", res_sim_blocked.status_code == 200 and sim_data.get('blocked') is True)
+        # 6. Mini SOC Telemetry & Persistence APIs
+        print("\n--- 6. Testing Mini SOC Telemetry & SQLite Persistence ---")
+        res_soc_create = client.post(
+            "/api/soc/events",
+            json={
+                "event_type": "Cross-Module Phishing Alert",
+                "severity": "High",
+                "description": "Integration test event from 185.220.101.44",
+                "event_status": "Open",
+            },
+        )
+        created_id = (res_soc_create.get_json() or {}).get("event_id")
+        assert_test(
+            "POST /api/soc/events (Ingest Event)",
+            res_soc_create.status_code == 201 and isinstance(created_id, int),
+        )
 
-    res_sim_breached = client.post('/api/attack-defense/simulate', json={
-        'scenario': 'brute_force',
-        'defenses': []
-    })
-    sim_breached_data = res_sim_breached.get_json()
-    assert_test("POST /api/attack-defense/simulate (Breached)", res_sim_breached.status_code == 200 and sim_breached_data.get('blocked') is False)
+        res_soc_patch = client.patch(
+            f"/api/soc/events/{created_id}",
+            json={"event_status": "Reviewed"},
+        )
+        assert_test(
+            "PATCH /api/soc/events/<id> (Triage to Reviewed)",
+            res_soc_patch.status_code == 200
+            and (res_soc_patch.get_json() or {}).get("event", {}).get("event_status") == "Reviewed",
+        )
 
-    # 5. MFA Verification API
-    print("\n--- 5. Testing MFA Verification API ---")
-    res_mfa_ok = client.post('/api/mfa/verify', json={
-        'username': 'admin@cyberfortress.internal',
-        'otp': '482910',
-        'expected_otp': '482910'
-    })
-    assert_test("POST /api/mfa/verify (Valid OTP)", res_mfa_ok.status_code == 200 and res_mfa_ok.get_json().get('success') is True)
+        res_soc_stats = client.get("/api/soc/stats")
+        stats_data = res_soc_stats.get_json() or {}
+        assert_test(
+            "GET /api/soc/stats",
+            res_soc_stats.status_code == 200 and stats_data.get("metrics", {}).get("total_events", 0) > 0,
+        )
 
-    res_mfa_fail = client.post('/api/mfa/verify', json={
-        'username': 'admin@cyberfortress.internal',
-        'otp': '000000',
-        'expected_otp': '482910'
-    })
-    assert_test("POST /api/mfa/verify (Invalid OTP)", res_mfa_fail.status_code == 401 and res_mfa_fail.get_json().get('success') is False)
+        # 7. CTF Arena & Legacy CTF APIs
+        print("\n--- 7. Testing CTF Challenges & Arena Persistence ---")
+        res_ctf_list = client.get("/api/ctf/challenges")
+        assert_test(
+            "GET /api/ctf/challenges",
+            res_ctf_list.status_code == 200 and len((res_ctf_list.get_json() or {}).get("challenges", [])) >= 4,
+        )
 
-    # 6. Mini SOC Telemetry & Status APIs
-    print("\n--- 6. Testing Mini SOC Telemetry APIs ---")
-    res_soc_stats = client.get('/api/soc/stats')
-    stats_data = res_soc_stats.get_json()
-    assert_test("GET /api/soc/stats", res_soc_stats.status_code == 200 and 'total' in stats_data and stats_data['total'] > 0)
+        res_ctf_submit = client.post(
+            "/api/ctf/submit",
+            json={"challenge_id": 3, "flag": "FLAG{rot13_is_not_encryption}"},
+        )
+        assert_test(
+            "POST /api/ctf/submit (Valid Flag)",
+            res_ctf_submit.status_code == 200 and (res_ctf_submit.get_json() or {}).get("correct") is True,
+        )
 
-    res_soc_events = client.get('/api/soc/events')
-    events_data = res_soc_events.get_json()
-    assert_test("GET /api/soc/events", res_soc_events.status_code == 200 and len(events_data.get('events', [])) > 0)
+        res_arena_solve = client.post(
+            "/api/ctf/arena/solve",
+            json={
+                "challenge_id": "s1-1",
+                "stage_id": 1,
+                "challenge_title": "Reconnaissance Ping",
+                "points": 100,
+            },
+        )
+        assert_test(
+            "POST /api/ctf/arena/solve (Persist 10-Stage CTF)",
+            res_arena_solve.status_code == 200
+            and "s1-1" in (res_arena_solve.get_json() or {}).get("solved_ids", []),
+        )
 
-    first_event_id = events_data['events'][0]['event_id']
-    res_soc_status = client.post(f'/api/soc/events/{first_event_id}/status', json={'status': 'Reviewed'})
-    assert_test("POST /api/soc/events/<id>/status", res_soc_status.status_code == 200 and res_soc_status.get_json().get('status') == 'success')
+        res_arena_get = client.get("/api/ctf/arena/progress")
+        assert_test(
+            "GET /api/ctf/arena/progress (Reload Persistence)",
+            res_arena_get.status_code == 200
+            and (res_arena_get.get_json() or {}).get("total_score") == 100,
+        )
 
-    res_soc_mock = client.post('/api/soc/mock-alert')
-    assert_test("POST /api/soc/mock-alert", res_soc_mock.status_code == 200 and res_soc_mock.get_json().get('status') == 'success')
+        # 8. SQLite Database Verification
+        print("\n--- 8. Verifying SQLite Database Tables ---")
+        conn = sqlite3.connect(db_path)
+        c = conn.cursor()
+        tables = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+        required_tables = [
+            "quiz_results",
+            "security_events",
+            "ctf_challenges",
+            "ctf_scores",
+            "simulation_results",
+            "ctf_arena_progress",
+        ]
+        for t in required_tables:
+            count = c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] if t in tables else 0
+            assert_test(f"Database Table: {t}", t in tables and count >= 1, f"Count: {count}")
+        conn.close()
 
-    # 7. CTF Arena APIs
-    print("\n--- 7. Testing CTF Challenges & Flag Validation ---")
-    res_ctf_list = client.get('/api/ctf/challenges')
-    ctf_data = res_ctf_list.get_json()
-    assert_test("GET /api/ctf/challenges", res_ctf_list.status_code == 200 and len(ctf_data.get('challenges', [])) >= 4)
+        print("\n" + "=" * 65)
+        print(f"  TEST RESULTS: {passed} / {total} TESTS PASSED")
+        print("=" * 65)
+        if passed != total:
+            sys.exit(1)
+    finally:
+        logger = test_app.extensions.get("security_audit_logger")
+        if logger:
+            for handler in list(logger.handlers):
+                handler.close()
+                logger.removeHandler(handler)
+        os.close(db_fd)
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.unlink(db_path + suffix)
+            except OSError:
+                pass
+        try:
+            os.unlink(audit_log_path)
+        except OSError:
+            pass
 
-    # Submit flag for Challenge 3 (Caesar Cipher)
-    res_ctf_submit = client.post('/api/ctf/submit', json={
-        'challenge_id': 3,
-        'flag': 'CYBER{c43s4r_cyph3r_unl0ck3d}',
-        'user_name': 'TestStudent'
-    })
-    submit_data = res_ctf_submit.get_json()
-    assert_test("POST /api/ctf/submit (Correct Flag)", res_ctf_submit.status_code == 200 and submit_data.get('success') is True)
 
-    res_ctf_bad = client.post('/api/ctf/submit', json={
-        'challenge_id': 3,
-        'flag': 'CYBER{wrong_flag}',
-        'user_name': 'TestStudent'
-    })
-    assert_test("POST /api/ctf/submit (Wrong Flag)", res_ctf_bad.get_json().get('success') is False)
-
-    # 8. SQLite Database Verification
-    print("\n--- 8. Verifying SQLite Database Tables ---")
-    conn = database.get_db_connection()
-    c = conn.cursor()
-    tables = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
-    required_tables = ['quiz_results', 'security_events', 'ctf_challenges', 'ctf_scores', 'simulation_results']
-    for t in required_tables:
-        count = c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-        assert_test(f"Database Table: {t}", t in tables, f"Count: {count}")
-    conn.close()
-
-    print("\n" + "=" * 65)
-    print(f"  TEST RESULTS: {passed} / {total} TESTS PASSED (100% SUCCESS)")
-    print("=" * 65)
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     run_tests()

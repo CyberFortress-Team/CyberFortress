@@ -58,6 +58,36 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
   const [progress, setProgress] = useState<CtfProgressState>(getInitialProgress);
   const [activeStageId, setActiveStageId] = useState<number | null>(null);
 
+  // Hydrate CTF progress from Flask + SQLite backend on mount (localStorage fallback)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/ctf/arena/progress');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled || !Array.isArray(data.solved_ids)) return;
+        setProgress((prev) => {
+          const mergedIds = Array.from(new Set([...prev.solvedIds, ...data.solved_ids]));
+          const mergedScore = Math.max(
+            prev.totalScore,
+            typeof data.total_score === 'number' ? data.total_score : 0
+          );
+          return {
+            ...prev,
+            solvedIds: mergedIds,
+            totalScore: mergedScore,
+          };
+        });
+      } catch {
+        // Offline fallback: keep localStorage progress
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Persist CTF progress to localStorage
   useEffect(() => {
     try {
@@ -136,6 +166,20 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
           totalScore: nextScore,
         };
       });
+
+      // Persist solved challenge & score to Flask + SQLite
+      void fetch('/api/ctf/arena/solve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          challenge_id: challenge.id,
+          stage_id: challenge.stageId,
+          challenge_title: challenge.title,
+          points: challenge.points,
+        }),
+      }).catch(() => {
+        // Offline fallback already saved in localStorage
+      });
     },
     [onUpdateStats, stats.eventsAnalyzed, stats.securityScore, stats.xp]
   );
@@ -151,6 +195,9 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
       setProgress(empty);
       localStorage.removeItem(STORAGE_KEY);
       setActiveStageId(null);
+      void fetch('/api/ctf/arena/progress', { method: 'DELETE' }).catch(() => {
+        // ignore if offline
+      });
     }
   };
 

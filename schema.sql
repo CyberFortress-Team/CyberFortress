@@ -42,6 +42,14 @@ CREATE TABLE IF NOT EXISTS simulation_results (
     completion_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS ctf_arena_progress (
+    challenge_key TEXT PRIMARY KEY,
+    stage_id INTEGER NOT NULL,
+    challenge_title TEXT NOT NULL,
+    points INTEGER NOT NULL,
+    solved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_security_events_severity ON security_events(severity);
 CREATE INDEX IF NOT EXISTS idx_security_events_status ON security_events(event_status);
 CREATE INDEX IF NOT EXISTS idx_ctf_scores_challenge ON ctf_scores(challenge_id);

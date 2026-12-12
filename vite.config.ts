@@ -7,7 +7,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      input: 'ctf-challenges.html'
+      input: {
+        ctf: 'ctf-challenges.html',
+        soc: 'soc-dashboard.html'
+      }
     }
   },
   server: {

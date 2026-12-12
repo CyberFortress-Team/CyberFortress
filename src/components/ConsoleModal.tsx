@@ -9,7 +9,7 @@ interface ConsoleModalProps {
 
 export const ConsoleModal: React.FC<ConsoleModalProps> = ({ isOpen, onClose }) => {
   const [terminalLogs, setTerminalLogs] = useState<string[]>([
-    'CyberFortress Sentinel Security Shell [v2.4.0-enterprise]',
+    'CyberFortress Security Shell [v2.4.0-enterprise]',
     '(c) 2026 QueryTel Platform. All simulated telemetry isolated.',
     '',
     'Type "help" for a list of operational diagnostic commands.',

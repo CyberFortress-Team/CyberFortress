@@ -2454,3 +2454,8 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* Remove small pill badges from module card footers */
+.bento-footer .badge {
+  display: none !important;
+}

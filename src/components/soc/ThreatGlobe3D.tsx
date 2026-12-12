@@ -416,7 +416,7 @@ export const ThreatGlobe3D: React.FC<ThreatGlobe3DProps> = ({
             Security Operations Center
           </h1>
           <p className="soc-hero-subtitle">
-            Real-Time Threat Intelligence &amp; Incident Monitoring
+            Simulated Security Events and Incident Triage
           </p>
         </div>
 

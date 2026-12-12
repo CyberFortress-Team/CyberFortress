@@ -184,7 +184,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
             <div className="px-3 py-2 bg-[#070e1e] border-t border-[#15233e] text-[10px] text-slate-500 flex items-center justify-between">
-              <span>CyberFortress Sentinel Index v4.2</span>
+              <span>CyberFortress Index v4.2</span>
               <button 
                 onClick={() => {
                   setIsSearchFocused(false);

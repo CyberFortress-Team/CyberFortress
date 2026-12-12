@@ -296,7 +296,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
               READY FOR OPERATIONAL DEPLOYMENT
             </span>
             <h3 className="text-2xl sm:text-4xl font-extrabold font-display text-white mb-4">
-              Enter the CyberFortress Sentinel Operations Center
+              Enter the CyberFortress Operations Center
             </h3>
             <p className="text-sm text-slate-300 mb-8 font-mono-tech">
               Experience real-time threat telemetry, live SOC analytics, AI Copilot, and interactive defense simulation labs.

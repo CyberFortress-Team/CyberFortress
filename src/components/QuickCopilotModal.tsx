@@ -21,7 +21,7 @@ export const QuickCopilotModal: React.FC<QuickCopilotModalProps> = ({
     {
       id: '1',
       sender: 'ai',
-      text: 'Greetings, Analyst. I am the CyberFortress Sentinel Copilot. I monitor our 24 edge nodes, correlate threat telemetry, and assist with real-time incident investigations. How can I assist your defense operations today?',
+      text: 'Greetings, Analyst. I am the CyberFortress Copilot. I monitor our 24 edge nodes, correlate threat telemetry, and assist with real-time incident investigations. How can I assist your defense operations today?',
       time: '10:09 AM'
     }
   ]);

@@ -42,8 +42,8 @@ interface SocDashboardViewProps {
 }
 
 const BASE_SECURITY_SCORE = 98;
-const BASE_THREATS_BLOCKED = 14872;
-const BASE_PROTECTED_DEVICES = 24389;
+const BASE_THREATS_BLOCKED = 312;
+const BASE_PROTECTED_DEVICES = 128;
 const BASE_ACTIVE_INCIDENTS = 38;
 const BASE_THREAT_SOURCES = 24;
 const BASE_TOTAL_EVENTS = 1284;
@@ -490,7 +490,7 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
       ? 'Active Firewall & Network Rules'
       : 'Live SIEM Event Stream';
 
-  // Ring math for Load Sequence (responsive to loadWindow & scrubber)
+  // Ring math for Event Activity (responsive to loadWindow & scrubber)
   const effectiveAlertsRate = Number(
     (alertsRate * (loadWindow === 'Last 1 Hour' ? 1.12 : 1) * (0.9 + (scrubPos / 100) * 0.14)).toFixed(2)
   );
@@ -663,7 +663,7 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
               onOpenTimelineLogs={() => openDrawerSection('siem', 'All', 'All')}
             />
 
-            {/* Bottom Row Under Globe (min-height: 210px): 2x2 KPI Grid (5 cols) + Load Sequence (7 cols) */}
+            {/* Bottom Row Under Globe (min-height: 210px): 2x2 KPI Grid (5 cols) + Event Activity (7 cols) */}
             <div className="min-h-[210px] grid grid-cols-1 md:grid-cols-12 gap-[14px]">
               {/* Left 2x2 Clickable KPI Cards (5 cols) */}
               <div className="md:col-span-5 grid grid-cols-2 gap-[14px]">
@@ -754,7 +754,7 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
                 </button>
               </div>
 
-              {/* Right Wide Card: Load Sequence (7 cols) */}
+              {/* Right Wide Card: Event Activity (7 cols) */}
               <div className="md:col-span-7 soc-card px-[20px] py-[16px] flex flex-col justify-between gap-3">
                 {/* Header */}
                 <div className="flex items-center justify-between gap-3">
@@ -764,11 +764,11 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
                     className="soc-card-title text-[#e2e8f0] hover:text-[#00e5ff] m-0! cursor-pointer transition-colors"
                     title="Click to open SIEM telemetry stream"
                   >
-                    Load Sequence
+                    Event Activity
                   </button>
                   <div className="flex items-center gap-2 shrink-0">
                     <select
-                      aria-label="Load Sequence Window"
+                      aria-label="Event Activity Window"
                       value={loadWindow}
                       onChange={(e) => setLoadWindow(e.target.value)}
                       className="soc-select-compact cursor-pointer"
@@ -873,7 +873,7 @@ export const SocDashboardView: React.FC<SocDashboardViewProps> = ({
                     value={scrubPos}
                     onChange={(e) => setScrubPos(Number(e.target.value))}
                     className="w-full accent-[#00e5ff] h-1.5 cursor-pointer"
-                    aria-label="Load Sequence Scrubber"
+                    aria-label="Event Activity Scrubber"
                   />
                   <div className="flex justify-between text-[10.5px] font-mono-tech text-[#94a3b8] mt-1.5">
                     {SCRUB_LABELS.map((t) => (

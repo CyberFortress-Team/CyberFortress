@@ -430,55 +430,6 @@
     <!-- Glowing 1px Laser-Gradient Divider -->
     <div class="laser-divider"></div>
 
-    <!-- ======================================================================
-         4. Member 1 Component Showcase / Interactive Sandbox
-         ====================================================================== -->
-    <section class="section" style="background: rgba(10, 17, 34, 0.4); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-badge">INTERACTIVE PREVIEW</span>
-          <h2 class="section-title">Quick Security Audit Sandbox</h2>
-          <p class="section-description">
-            Test the live client-side password entropy engine below or launch the dedicated modules.
-          </p>
-        </div>
-
-        <div style="max-width: 680px; margin: 0 auto;" class="cyber-card hud-frame">
-          <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            Instant Password Strength Evaluator
-          </h3>
-          <p style="font-size: 0.875rem; margin-bottom: 1.5rem; color: var(--text-secondary);">
-            Type a password below to test client-side evaluation. Nothing is saved or transmitted.
-          </p>
-
-          <div class="form-group">
-            <label for="demoPassword" class="form-label">Test Password String</label>
-            <div class="input-wrapper">
-              <input type="password" id="demoPassword" class="form-input" placeholder="Type a password to evaluate entropy...">
-              <button type="button" data-toggle-password="demoPassword" style="position: absolute; right: 12px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;" aria-label="Show password">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              </button>
-            </div>
-            
-            <div class="strength-meter-container">
-              <div class="strength-bar">
-                <div class="strength-bar-fill" id="demoStrengthFill"></div>
-              </div>
-              <div class="strength-meta">
-                <span id="demoStrengthLabel" class="strength-status-text">Status: Enter Password</span>
-                <span id="demoCharCount">Length: 0 chars</span>
-              </div>
-            </div>
-            <p id="demoFeedback" class="form-helper"></p>
-          </div>
-
-          <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
-            <a href="password-checker.html" class="btn btn-primary btn-sm">Open Full Password Suite &rarr;</a>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- ======================================================================

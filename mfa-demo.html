@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CyberFortress — Multi-Factor Authentication (MFA) Demonstration. Experience dual-factor verification and learn how TOTP cryptographic tokens neutralize credential theft.">
-  <title>MFA Demonstration — CyberFortress</title>
+  <meta name="description" content="CyberFortress â€” Multi-Factor Authentication (MFA) Demonstration. Experience dual-factor verification and learn how TOTP cryptographic tokens neutralize credential theft.">
+  <title>MFA Demonstration â€” CyberFortress</title>
 
   <!-- Google Fonts: Inter, JetBrains Mono & Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,7 +69,6 @@
     
     <!-- Module Header -->
     <div class="section-header" style="margin-bottom: 2.5rem;">
-      <span class="badge badge-cyan">SHARED PLATFORM MODULE // FEATURE 4</span>
       <h1 style="margin-top: 0.75rem;">Multi-Factor Authentication (MFA) Demo</h1>
       <p>
         Step into an interactive Zero-Trust dual-factor authentication challenge. See how Time-Based One-Time Passwords (TOTP RFC 6238) stop unauthorized access even when primary passwords are compromised.
@@ -480,7 +479,7 @@
             <li><strong style="color: var(--accent-cyan);">Member 1:</strong> Frontend & UI/UX</li>
             <li><strong style="color: var(--accent-emerald);">Member 2:</strong> Backend & SQLite</li>
             <li><strong style="color: var(--accent-amber);">Member 3:</strong> SOC, CTF & Testing</li>
-            <li style="margin-top: 0.5rem; color: var(--text-muted);">BS Cybersecurity — Sem 1</li>
+            <li style="margin-top: 0.5rem; color: var(--text-muted);">BS Cybersecurity â€” Sem 1</li>
           </ul>
         </div>
 
@@ -525,7 +524,7 @@
       let countdownTimerId = null;
       let activeUsername = 'analyst@cyberfortress.internal';
 
-      // DOM Elements — Stages
+      // DOM Elements â€” Stages
       const stage1 = document.getElementById('mfaStage1');
       const stage2 = document.getElementById('mfaStage2');
       const stageSuccess = document.getElementById('mfaStageSuccess');
@@ -658,7 +657,7 @@
       }
 
       /**
-       * Step 1 Submit Handler — Credentials Verified -> Trigger Step 2
+       * Step 1 Submit Handler â€” Credentials Verified -> Trigger Step 2
        */
       formPrimary.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -740,7 +739,7 @@
       });
 
       /**
-       * Step 2 Submit Handler — OTP Verification
+       * Step 2 Submit Handler â€” OTP Verification
        */
       formOtp.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -875,3 +874,5 @@
   </script>
 </body>
 </html>
+
+

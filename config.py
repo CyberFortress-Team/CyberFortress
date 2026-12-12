@@ -1,7 +1,7 @@
 ﻿import os
 
 class Config:
-    DEBUG = os.getenv("FLASK_DEBUG", "True").lower() == "true"
+    DEBUG = os.getenv("FLASK_DEBUG", "False").lower() == "true"
     PORT = int(os.getenv("FLASK_PORT", 5000))
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH", 16384))
     CORS_ORIGINS = os.getenv(
@@ -16,3 +16,5 @@ class Config:
         "SECURITY_AUDIT_LOG_PATH",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "security_audit.log")
     )
+
+

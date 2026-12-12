@@ -2402,3 +2402,35 @@ footer::before {
     text-align: center;
   }
 }
+
+/* Clean professional design pass */
+:root {
+  --text-secondary: #b8c4da;
+  --text-muted: #8fa0b8;
+}
+.hero-badge-left,
+.hero-telemetry-strip-left,
+.floating-micro-card,
+.section-badge,
+.bento-badge-row {
+  display: none !important;
+}
+.hero-subtitle-left,
+.section-description,
+.bento-desc {
+  line-height: 1.7;
+}
+.nav-link {
+  font-size: 0.92rem;
+}
+.bento-card,
+.cyber-card {
+  border-radius: 16px;
+}
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}

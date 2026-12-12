@@ -79,7 +79,7 @@
       </div>
       <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted);">
         <span>INSPECTION MODE:</span>
-        <span class="badge badge-info" style="font-size: 0.7rem;">HOVER TOOLTIPS ON</span>
+        <span class="badge badge-info" style="font-size: 0.7rem;">Hover for hints</span>
       </div>
     </div>
 
@@ -92,9 +92,9 @@
           <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></span>
           <span style="width: 10px; height: 10px; border-radius: 50%; background: #eab308;"></span>
           <span style="width: 10px; height: 10px; border-radius: 50%; background: #22c55e;"></span>
-          <span style="margin-left: 0.75rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.05em;">SECURE_MAIL_CLIENT // INBOX_PREVIEW</span>
+          <span style="margin-left: 0.75rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.05em;">Email Preview</span>
         </div>
-        <span id="emailBadge" class="badge badge-amber">Awaiting Triage</span>
+        <span id="emailBadge" class="badge badge-amber">Not classified yet</span>
       </div>
 
       <!-- Email Metadata Area -->
@@ -376,7 +376,7 @@
         if (feedbackPanel) feedbackPanel.style.display = 'none';
         if (badge) {
           badge.className = 'badge badge-amber';
-          badge.textContent = 'Awaiting Triage';
+          badge.textContent = 'Not classified yet';
         }
         if (btnReportPhishing) btnReportPhishing.disabled = false;
         if (btnMarkLegitimate) btnMarkLegitimate.disabled = false;

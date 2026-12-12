@@ -46,7 +46,7 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
 
   return (
     <div className="flex flex-col gap-[14px] h-full min-h-0">
-      {/* 1. Top Card — Global Threat Radar */}
+      {/* 1. Top Card — Simulated Threat Sources */}
       <div
         role="button"
         tabIndex={0}
@@ -59,7 +59,7 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
       >
         <div className="flex items-center justify-between gap-2 mb-[10px]">
           <h3 className="soc-card-title text-[#e2e8f0] m-0! flex items-center gap-1">
-            Global Threat Radar
+            Simulated Threat Sources
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#00e5ff] transition-colors" />
           </h3>
           <span
@@ -98,13 +98,13 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
               {activeThreatSources.toLocaleString()}
             </div>
             <div className="text-[11.5px] text-[#94a3b8] mt-1">
-              Active Threat Sources
+              Simulated Sources
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. Middle Card — Attack Volume Trend */}
+      {/* 2. Middle Card — Event Volume */}
       <div
         role="button"
         tabIndex={0}
@@ -117,7 +117,7 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
       >
         <div className="flex items-baseline justify-between gap-2 mb-[10px]">
           <h3 className="soc-card-title text-[#e2e8f0] m-0! flex items-center gap-1">
-            Attack Volume Trend
+            Event Volume
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#00e5ff] transition-colors" />
           </h3>
           <div className="text-right shrink-0">
@@ -157,12 +157,12 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
         </div>
       </div>
 
-      {/* 3. Bottom Card — AI Threat Detection & AI Confidence */}
+      {/* 3. Bottom Card — Event Severity & Classification Confidence */}
       <div className="soc-card px-[18px] py-[16px] flex-1 min-h-0 flex flex-col justify-between gap-3.5">
         <div>
           <div className="flex items-center justify-between gap-2 mb-[10px]">
             <h3 className="soc-card-title text-[#e2e8f0] m-0!">
-              AI Threat Detection
+              Event Severity
             </h3>
             <button
               type="button"
@@ -218,7 +218,7 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
           </div>
         </div>
 
-        {/* AI Confidence Progress Bars */}
+        {/* Classification Confidence Progress Bars */}
         <div
           role="button"
           tabIndex={0}
@@ -229,7 +229,7 @@ export const RightTelemetryColumn: React.FC<RightTelemetryColumnProps> = ({
           className="space-y-2.5 pt-3 border-t border-white/8 cursor-pointer hover:opacity-95"
           title="Click to inspect AI Triage Logs"
         >
-          <div className="text-[12.5px] font-semibold text-[#e2e8f0]">AI Confidence</div>
+          <div className="text-[12.5px] font-semibold text-[#e2e8f0]">Classification Confidence</div>
           {CONFIDENCE_BARS.map((bar) => (
             <div key={bar.label}>
               <div className="flex justify-between text-[11.5px] mb-1 gap-2">

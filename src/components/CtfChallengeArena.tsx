@@ -285,10 +285,10 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 px-1">
               <h2 className="font-display text-xl font-bold tracking-wide text-white">
-                10-Stage Tactical Progression
+                Choose a Stage
               </h2>
               <span className="font-mono-tech text-xs text-slate-400">
-                Select any stage to enter its Single-Challenge Focus Workspace
+                Select a stage to view its challenges
               </span>
             </div>
 

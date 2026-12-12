@@ -135,7 +135,7 @@ export const AiAnalystBar: React.FC<AiAnalystBarProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ask Threat Intelligence..."
+            placeholder="Ask about these events..."
             className="soc-ai-input min-w-0"
           />
         </div>

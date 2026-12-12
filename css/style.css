@@ -2434,3 +2434,23 @@ input:focus-visible {
   outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
 }
+
+/* Attack page footer layout */
+.footer-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2.5rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  text-align: left;
+}
+.footer-tagline {
+  margin-top: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+@media (max-width: 800px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+  }
+}

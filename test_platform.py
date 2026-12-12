@@ -1,5 +1,5 @@
-"""
-CyberFortress — Automated End-to-End System Test Suite
+﻿"""
+CyberFortress â€” Automated End-to-End System Test Suite
 Verifies:
 1. Frontend static/built pages served via Flask (`soc-dashboard.html`, `ctf-challenges.html`, `/api/health`)
 2. All Backend API endpoints (Password, Phishing Quiz, Simulation, MFA, Mini SOC, CTF)
@@ -161,7 +161,7 @@ def run_tests():
         res_arena_solve = client.post(
             "/api/ctf/arena/solve",
             json={
-                "challenge_id": "s1-1",
+                "challenge_id": "s1-c1",
                 "stage_id": 1,
                 "challenge_title": "Reconnaissance Ping",
                 "points": 100,
@@ -170,7 +170,7 @@ def run_tests():
         assert_test(
             "POST /api/ctf/arena/solve (Persist 10-Stage CTF)",
             res_arena_solve.status_code == 200
-            and "s1-1" in (res_arena_solve.get_json() or {}).get("solved_ids", []),
+            and "s1-c1" in (res_arena_solve.get_json() or {}).get("solved_ids", []),
         )
 
         res_arena_get = client.get("/api/ctf/arena/progress")
@@ -223,3 +223,4 @@ def run_tests():
 
 if __name__ == "__main__":
     run_tests()
+

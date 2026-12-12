@@ -1,4 +1,5 @@
 import hashlib
+import re
 import sqlite3
 from flask import Blueprint, jsonify, request
 from db import get_db, log_security_event
@@ -6,6 +7,11 @@ from routes.audit import log_security_audit
 from routes.rate_limit import auth_rate_limiter, get_client_ip, rate_limit_response
 
 ctf_bp = Blueprint('ctf', __name__, url_prefix='/api/ctf')
+
+# React Arena challenge IDs are s<stage>-c<challenge>, stages/challenges 1-10.
+ARENA_CHALLENGE_ID_RE = re.compile(r'^s(10|[1-9])-c(10|[1-9])$')
+ARENA_MIN_POINTS = 100
+ARENA_MAX_POINTS = 300
 
 def hash_flag(plain_flag: str) -> str:
     """Computes SHA-256 digest of normalized flag string."""
@@ -193,18 +199,49 @@ def get_arena_progress():
 @ctf_bp.route('/arena/solve', methods=['POST'])
 def solve_arena_challenge():
     """Persists a solved 10-stage CTF Arena challenge in SQLite and emits a SOC event."""
+    client_ip = get_client_ip()
+    allowed, retry_after = auth_rate_limiter.check('ctf_arena_solve', client_ip)
+    if not allowed:
+        return rate_limit_response(retry_after)
+
     data = request.get_json(silent=True) or {}
     challenge_key = str(data.get('challenge_id') or '').strip()
     challenge_title = str(data.get('challenge_title') or '').strip()
+
+    # bool is a subclass of int in Python, so reject it explicitly.
+    if isinstance(data.get('stage_id'), bool) or isinstance(data.get('points'), bool):
+        auth_rate_limiter.record_failure('ctf_arena_solve', client_ip)
+        return jsonify({'status': 'error', 'message': 'stage_id and points must be integers.'}), 400
 
     try:
         stage_id = int(data.get('stage_id', 1))
         points = int(data.get('points', 100))
     except (ValueError, TypeError):
+        auth_rate_limiter.record_failure('ctf_arena_solve', client_ip)
         return jsonify({'status': 'error', 'message': 'stage_id and points must be integers.'}), 400
 
-    if not challenge_key or not challenge_title:
-        return jsonify({'status': 'error', 'message': 'challenge_id and challenge_title are required.'}), 400
+    match = ARENA_CHALLENGE_ID_RE.fullmatch(challenge_key)
+    if not match:
+        auth_rate_limiter.record_failure('ctf_arena_solve', client_ip)
+        return jsonify({
+            'status': 'error',
+            'message': 'challenge_id must use the Arena format s<stage>-c<challenge>, with stage and challenge from 1 to 10.'
+        }), 400
+
+    if stage_id != int(match.group(1)):
+        auth_rate_limiter.record_failure('ctf_arena_solve', client_ip)
+        return jsonify({'status': 'error', 'message': 'stage_id must match the stage in challenge_id.'}), 400
+
+    if not challenge_title or len(challenge_title) > 120:
+        auth_rate_limiter.record_failure('ctf_arena_solve', client_ip)
+        return jsonify({'status': 'error', 'message': 'challenge_title is required and must be 120 characters or fewer.'}), 400
+
+    if not ARENA_MIN_POINTS <= points <= ARENA_MAX_POINTS:
+        auth_rate_limiter.record_failure('ctf_arena_solve', client_ip)
+        return jsonify({
+            'status': 'error',
+            'message': f'points must be between {ARENA_MIN_POINTS} and {ARENA_MAX_POINTS}.'
+        }), 400
 
     db = get_db()
     existing = db.execute(

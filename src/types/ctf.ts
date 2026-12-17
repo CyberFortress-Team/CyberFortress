@@ -110,7 +110,7 @@ export interface CtfChallengeData {
   artifactName: string;
   artifactContent: string;
   hints: [string, string, string];
-  correctFlag: string; // CYBER{...}
+  // Correct flags are verified by the backend and are not shipped to the browser.
   explanation: string;
   lab: ChallengeLabConfig;
 }

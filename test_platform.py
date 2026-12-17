@@ -162,9 +162,7 @@ def run_tests():
             "/api/ctf/arena/solve",
             json={
                 "challenge_id": "s1-c1",
-                "stage_id": 1,
-                "challenge_title": "Reconnaissance Ping",
-                "points": 100,
+                "flag": "CYBER{r0b0ts_txt_d1scl0sur3}",
             },
         )
         assert_test(

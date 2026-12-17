@@ -242,9 +242,6 @@ export const HeroBanner3D: React.FC<HeroBanner3DProps> = ({
 
         {/* Center Hero Title */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-[11px] font-mono-tech uppercase tracking-widest text-violet-300">
-            ICT Semester Project
-          </div>
           <h1 className="font-display text-3xl font-extrabold tracking-wider text-white drop-shadow-[0_0_20px_rgba(25,199,243,0.45)] sm:text-5xl">
             <span className="bg-gradient-to-r from-cyan-300 via-white to-rose-400 bg-clip-text text-transparent">
               Capture The Flag Challenges

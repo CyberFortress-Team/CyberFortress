@@ -36,7 +36,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'privesc_notes.txt',
     artifactContent: 'Run `sudo -l` in the terminal to audit sudo privileges.',
     hints: ['Run `sudo -l` in the terminal.', 'Note the NOPASSWD entry pointing to `/opt/backup.sh`.', 'Read `backup.sh` with `cat backup.sh`.'],
-    correctFlag: 'CYBER{sud0_n0p4sswd_4ud1t}',
     explanation: 'Overly permissive NOPASSWD sudo rules allow trivial horizontal or vertical privilege escalation.',
     lab: {
       type: 'terminal',
@@ -68,7 +67,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'suid_scan.txt',
     artifactContent: 'Use `find` to locate SUID binaries.',
     hints: ['Run `find / -perm -4000` in the terminal.', 'Spot the non-standard binary `/usr/local/bin/diag-tool`.', 'Read `diag_notes.txt` with `cat diag_notes.txt`.'],
-    correctFlag: 'CYBER{su1d_b1n4ry_3sc4l4t10n}',
     explanation: 'Custom SUID binaries executing with root EUID can be abused if they invoke external commands or leak files.',
     lab: {
       type: 'terminal',
@@ -98,7 +96,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'crontab',
     artifactContent: 'Check `crontab` file in the current directory.',
     hints: ['Run `ls` and `cat crontab`.', 'Look at the `/usr/local/sbin/cleanup.sh` entry.', 'Run `cat cleanup.sh` to see the embedded secret.'],
-    correctFlag: 'CYBER{wr1t4bl3_cr0n_j0b}',
     explanation: 'Root-owned cron jobs executing user-writable scripts allow full root code execution.',
     lab: {
       type: 'terminal',
@@ -126,7 +123,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: '.bash_history',
     artifactContent: 'Inspect `.bash_history` in /home/admin',
     hints: ['Run `ls` to view `.bash_history`.', 'Run `cat .bash_history` or `grep CYBER .bash_history`.', 'Extract the exported token.'],
-    correctFlag: 'CYBER{b4sh_h1st0ry_s3cr3t}',
     explanation: 'Shell history files frequently retain plaintext passwords passed via CLI flags or env vars.',
     lab: {
       type: 'terminal',
@@ -153,7 +149,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'id_rsa.bak',
     artifactContent: 'Inspect `id_rsa.bak` in /home/ops',
     hints: ['Run `cat id_rsa.bak`.', 'Read the key comment header.', 'Copy the CYBER{...} flag.'],
-    correctFlag: 'CYBER{ssh_pr1v_k3y_3xp0s3d}',
     explanation: 'Private SSH keys without passphrases must be strictly protected with 0600 permissions.',
     lab: {
       type: 'terminal',
@@ -180,7 +175,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'docker_audit.txt',
     artifactContent: 'Run `id` and `cat docker_audit.txt`.',
     hints: ['Run `id` to verify group membership.', 'Run `cat docker_audit.txt`.', 'Membership in the docker group is equivalent to root access.'],
-    correctFlag: 'CYBER{d0ck3r_gr0up_1s_r00t}',
     explanation: 'Users in the docker group can mount the host root filesystem inside a privileged container.',
     lab: {
       type: 'terminal',
@@ -210,7 +204,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'passwd_audit.txt',
     artifactContent: 'File: passwd_audit.txt',
     hints: ['Run `cat passwd_audit.txt`.', 'Look for a non-root username with UID `0:0`.', 'The comment field holds the flag.'],
-    correctFlag: 'CYBER{u1d_z3r0_b4ckd00r}',
     explanation: 'Any account with UID 0 in /etc/passwd possesses full root privileges.',
     lab: {
       type: 'terminal',
@@ -237,7 +230,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'service_runner.c',
     artifactContent: 'File: service_runner.c',
     hints: ['Run `cat service_runner.c`.', 'Notice `system("tar ...")` relies on `$PATH`.', 'The flag is in the source comment.'],
-    correctFlag: 'CYBER{p4th_h1j4ck_r3l4t1v3}',
     explanation: 'Privileged binaries should always use absolute paths when invoking subcommands.',
     lab: {
       type: 'terminal',
@@ -264,7 +256,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'sentinel.service',
     artifactContent: 'File: sentinel.service',
     hints: ['Run `cat sentinel.service`.', 'Look for `Environment=` lines.', 'Extract the flag from `ADMIN_SECRET`.'],
-    correctFlag: 'CYBER{syst3md_3nv_s3cr3t}',
     explanation: 'Systemd unit files are often world-readable; secrets should use LoadCredential or secure vaults.',
     lab: {
       type: 'terminal',
@@ -291,7 +282,6 @@ const stage6Challenges: CtfChallengeData[] = [
     artifactName: 'getcap.log',
     artifactContent: 'File: getcap.log',
     hints: ['Run `cat getcap.log`.', 'Check the python3 capability entry.', 'Read the audit flag.'],
-    correctFlag: 'CYBER{l1nux_c4p_s3tu1d}',
     explanation: 'Granting cap_setuid to interpreters like python3 allows instant root escalation.',
     lab: {
       type: 'terminal',
@@ -324,7 +314,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'mem_fragment.bin',
     artifactContent: 'Binary artifact: mem_fragment.bin',
     hints: ['Use `strings mem_fragment.bin` in the terminal.', 'Filter with `grep CYBER mem_fragment.bin`.', 'Copy the extracted flag.'],
-    correctFlag: 'CYBER{str1ngs_3xtr4ct3d}',
     explanation: 'The strings utility extracts printable ASCII sequences from raw binary files.',
     lab: {
       type: 'terminal',
@@ -351,7 +340,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'evidence.jpg',
     artifactContent: 'Image artifact: evidence.jpg',
     hints: ['Run `exiftool evidence.jpg` in the terminal.', 'Look at the `Comment` or `Artist` tag.', 'Copy the flag.'],
-    correctFlag: 'CYBER{3x1f_st3g0_c0mm3nt}',
     explanation: 'EXIF metadata fields can store arbitrary text comments inside JPEG/PNG headers.',
     lab: {
       type: 'terminal',
@@ -381,7 +369,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'ps_event.log',
     artifactContent: 'File: ps_event.log',
     hints: ['Run `cat ps_event.log` to see the encoded string.', 'Run `base64 -d Q1lCRVJ7cDB3M3JzaDNsTF9kM2MwZDNkfQ==`.', 'Read the decoded flag.'],
-    correctFlag: 'CYBER{p0w3rsh3ll_d3c0d3d}',
     explanation: 'Adversaries frequently use Base64-encoded PowerShell commands to evade simple command-line logging.',
     lab: {
       type: 'terminal',
@@ -408,7 +395,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'carved_inodes.txt',
     artifactContent: 'File: carved_inodes.txt',
     hints: ['Run `cat carved_inodes.txt`.', 'Look at inode #4098.', 'Extract the recovered secret.'],
-    correctFlag: 'CYBER{f1l3_c4rv1ng_1n0d3}',
     explanation: 'Deleting a file only unlinks its directory entry; the underlying data blocks remain until overwritten.',
     lab: {
       type: 'terminal',
@@ -435,7 +421,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'logo_stego.png',
     artifactContent: 'File: logo_stego.png',
     hints: ['Run `strings logo_stego.png`.', 'Look below the `IEND` marker.', 'Copy the flag.'],
-    correctFlag: 'CYBER{png_13nd_tr41l3r}',
     explanation: 'Image parsers stop reading at the IEND chunk, allowing hidden payloads to be appended.',
     lab: {
       type: 'terminal',
@@ -462,7 +447,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'persistence_reg.txt',
     artifactContent: 'File: persistence_reg.txt',
     hints: ['Run `cat persistence_reg.txt`.', 'Check `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`.', 'Extract the flag.'],
-    correctFlag: 'CYBER{r3g1stry_run_k3y}',
     explanation: 'Registry Run keys are a classic persistence mechanism audited during DFIR triage.',
     lab: {
       type: 'terminal',
@@ -489,7 +473,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'memo_unicode.txt',
     artifactContent: 'File: memo_unicode.txt',
     hints: ['Run `cat memo_unicode.txt`.', 'Look at the decoded stego footer.', 'Copy the flag.'],
-    correctFlag: 'CYBER{un1c0d3_st3g0_m3m0}',
     explanation: 'Invisible Unicode characters can watermark leaked documents to trace insiders.',
     lab: {
       type: 'terminal',
@@ -516,7 +499,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'hex_header.txt',
     artifactContent: 'File: hex_header.txt',
     hints: ['Run `cat hex_header.txt`.', 'Standard ZIP magic bytes are `50 4B 03 04` (PK).', 'Read the repaired archive comment flag.'],
-    correctFlag: 'CYBER{m4g1c_byt3s_pk_z1p}',
     explanation: 'File signatures (magic bytes) identify true file formats regardless of file extensions.',
     lab: {
       type: 'terminal',
@@ -543,7 +525,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'places_sqlite.log',
     artifactContent: 'File: places_sqlite.log',
     hints: ['Run `cat places_sqlite.log`.', 'Check the last visited URL.', 'Extract the flag from the URL query.'],
-    correctFlag: 'CYBER{br0ws3r_h1st0ry_p1v0t}',
     explanation: 'Browser SQLite databases preserve visited URLs, timestamps, and download origins.',
     lab: {
       type: 'terminal',
@@ -570,7 +551,6 @@ const stage7Challenges: CtfChallengeData[] = [
     artifactName: 'mft_triage.log',
     artifactContent: 'File: mft_triage.log',
     hints: ['Run `cat mft_triage.log`.', 'Compare SI vs FN timestamps.', 'Read the anomaly flag.'],
-    correctFlag: 'CYBER{mft_t1m3st0mp_c4ught}',
     explanation: 'Comparing NTFS $STANDARD_INFORMATION and $FILE_NAME attributes reveals timestomping.',
     lab: {
       type: 'terminal',
@@ -603,7 +583,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'crackme1.c',
     artifactContent: 'Inspect the C pseudocode in the Reverse Workbench.',
     hints: ['Look at `strcmp(input, "...")` in the C pseudocode.', 'Copy the expected string `SENTINEL-2026-PRO`.', 'Enter it in the Keygen Input Tester.'],
-    correctFlag: 'CYBER{r3v_str1ng_c0mp4r3}',
     explanation: 'Static analysis of string comparisons in binaries immediately reveals hardcoded license keys.',
     lab: {
       type: 'reverse',
@@ -632,7 +611,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'math_gate.c',
     artifactContent: '(pin * 3) + 7 == 400',
     hints: ['Subtract 7 from 400 -> 393.', 'Divide 393 by 3 -> 131.', 'Enter `131` in the Keygen Input Tester.'],
-    correctFlag: 'CYBER{4r1thm3t1c_r3v3rs3d}',
     explanation: 'Reversing arithmetic constraints involves inverting operations in reverse order.',
     lab: {
       type: 'reverse',
@@ -661,7 +639,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'xor_gate.c',
     artifactContent: 'input ^ 0x55 == 0x22',
     hints: ['XOR is its own inverse: `input = 0x22 ^ 0x55`.', '0x22 (34) ^ 0x55 (85) = 0x77 (119).', 'Enter `119` (or `0x77`).'],
-    correctFlag: 'CYBER{x0r_k3yg3n_s0lv3d}',
     explanation: 'Bitwise XOR equations are solved by XORing the target with the constant mask.',
     lab: {
       type: 'reverse',
@@ -690,7 +667,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'char_check.c',
     artifactContent: '5-character array validation',
     hints: ['Read each `s[i]` comparison in order.', 's[0]=C, s[1]=F, s[2]=9, s[3]=9, s[4]=X.', 'Enter `CF99X` in the tester.'],
-    correctFlag: 'CYBER{ch4r_by_ch4r_r3v}',
     explanation: 'Compilers often unroll short string checks into individual byte comparisons.',
     lab: {
       type: 'reverse',
@@ -719,7 +695,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'checksum.c',
     artifactContent: 's[0] + s[1] + s[2] == 198',
     hints: ['ASCII `A` is 65, `B` is 66, `C` is 67.', '65 + 66 + 67 = 198.', 'Enter `ABC` in the Keygen Tester.'],
-    correctFlag: 'CYBER{4sc11_sum_k3yg3n}',
     explanation: 'Weak checksum license checks allow multiple valid colliding keys.',
     lab: {
       type: 'reverse',
@@ -748,7 +723,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'trace.asm',
     artifactContent: 'mov eax, 10; shl eax, 2; add eax, 2',
     hints: ['`shl eax, 2` multiplies 10 by 4 -> 40.', '`add eax, 2` gives 42.', 'Enter `42` in the tester.'],
-    correctFlag: 'CYBER{x86_sh1ft_tr4c3}',
     explanation: 'Left-shifting by n bits is equivalent to multiplying by 2^n.',
     lab: {
       type: 'reverse',
@@ -777,7 +751,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'rev_str.c',
     artifactContent: 'reverse(input) == "SSERTROF"',
     hints: ['Reverse the string `"SSERTROF"` character by character.', 'S-S-E-R-T-R-O-F reversed is `FORTRESS`.', 'Enter `FORTRESS` in the tester.'],
-    correctFlag: 'CYBER{str1ng_r3v3rs3_p4ss}',
     explanation: 'String reversal obfuscation is easily spotted in decompiled loops.',
     lab: {
       type: 'reverse',
@@ -806,7 +779,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'mod_trap.c',
     artifactContent: 'n > 50 && n % 7 == 0 && n % 10 == 6',
     hints: ['Multiples of 7 above 50: 56, 63, 70...', 'Check 56 % 10 -> 6!', 'Enter `56` in the tester.'],
-    correctFlag: 'CYBER{m0dul0_c0nstr41nt_s0lv3d}',
     explanation: 'Symbolic execution tools like angr solve multi-modulo constraints automatically.',
     lab: {
       type: 'reverse',
@@ -835,7 +807,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'antidebug.c',
     artifactContent: 'Override token check in binary',
     hints: ['Read the fallback `strcmp(env, ...)` check.', 'The override token is `NOPTRACE`.', 'Enter `NOPTRACE` in the tester.'],
-    correctFlag: 'CYBER{4nt1_d3bug_byp4ss3d}',
     explanation: 'Anti-debugging checks like ptrace can be patched or bypassed via environment inspection.',
     lab: {
       type: 'reverse',
@@ -864,7 +835,6 @@ const stage8Challenges: CtfChallengeData[] = [
     artifactName: 'canary.c',
     artifactContent: 'canary == 0xDEADBEEF',
     hints: ['Read the hex constant in `if (canary == 0xDEADBEEF)`.', 'Enter `0xDEADBEEF` in the tester.', 'Case-insensitive hex works.'],
-    correctFlag: 'CYBER{st4ck_c4n4ry_0xdeadbeef}',
     explanation: 'Stack canaries protect return addresses by verifying a secret value before function return.',
     lab: {
       type: 'reverse',
@@ -899,7 +869,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'ssrf_target.txt',
     artifactContent: 'Endpoint: /fetch?url=http://169.254.169.254/latest/meta-data/iam',
     hints: ['Open the Endpoints list in the Target Browser.', 'Click the SSRF `/fetch?url=http://169.254.169.254/...` endpoint.', 'Extract the IAM credential flag.'],
-    correctFlag: 'CYBER{ssrf_cl0ud_m3t4d4t4}',
     explanation: 'IMDSv2 (requiring session tokens) mitigates SSRF attacks against cloud metadata endpoints.',
     lab: {
       type: 'browser',
@@ -937,7 +906,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 's3_url.txt',
     artifactContent: 'Endpoint: /s3/cyberfortress-backups',
     hints: ['Check the Endpoints list in the Target Browser.', 'Open `/s3/cyberfortress-backups`.', 'Read the exposed backup key.'],
-    correctFlag: 'CYBER{publ1c_s3_buck3t_l1st}',
     explanation: 'Block Public Access settings should be enforced at the cloud account level.',
     lab: {
       type: 'browser',
@@ -975,7 +943,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'graphql_scope.txt',
     artifactContent: 'Endpoint: /graphql?query=__schema',
     hints: ['Check the Endpoints list in the Target Browser.', 'Visit `/graphql?query=__schema`.', 'Find the hidden admin query field.'],
-    correctFlag: 'CYBER{gr4phql_1ntr0sp3ct10n}',
     explanation: 'Disable GraphQL introspection in production and enforce field-level authorization.',
     lab: {
       type: 'browser',
@@ -1013,7 +980,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'bola_note.txt',
     artifactContent: 'Target: /api/v1/invoices/1',
     hints: ['Check the Endpoints list or edit the URL bar.', 'Request `/api/v1/invoices/1`.', 'Read the executive invoice note.'],
-    correctFlag: 'CYBER{b0l4_4p1_1nv01c3_1}',
     explanation: 'BOLA (OWASP API1) is mitigated by verifying resource ownership on every API call.',
     lab: {
       type: 'browser',
@@ -1051,7 +1017,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'swagger_path.txt',
     artifactContent: 'Check /swagger.json',
     hints: ['Visit `/swagger.json` in the Target Browser.', 'Read the API key example in the spec.', 'Copy the flag.'],
-    correctFlag: 'CYBER{sw4gg3r_sp3c_3xp0s3d}',
     explanation: 'Restrict OpenAPI/Swagger documentation to authenticated internal networks.',
     lab: {
       type: 'browser',
@@ -1089,7 +1054,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'k8s_secret.yaml',
     artifactContent: 'File: k8s_secret.yaml',
     hints: ['Run `cat k8s_secret.yaml`.', 'Kubernetes Secrets are only Base64-encoded, not encrypted.', 'Run `base64 -d Q1lCRVJ7azhzX3MzY3JldF9iNjR9`.'],
-    correctFlag: 'CYBER{k8s_s3cret_b64}',
     explanation: 'Enable etcd encryption at rest and RBAC restrictions for Kubernetes Secrets.',
     lab: {
       type: 'terminal',
@@ -1116,7 +1080,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'cors_check.txt',
     artifactContent: 'Inspect HTTP Response Headers',
     hints: ['Open HTTP Headers in the Target Browser.', 'Check `Access-Control-Allow-Origin` and `X-CORS-Audit`.', 'Copy the flag.'],
-    correctFlag: 'CYBER{c0rs_w1ldc4rd_l34k}',
     explanation: 'Never combine wildcard origins or reflected untrusted origins with credentials.',
     lab: {
       type: 'browser',
@@ -1148,7 +1111,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'iam_policy.json',
     artifactContent: 'File: iam_policy.json',
     hints: ['Run `cat iam_policy.json`.', 'Check the `Sid` or `Condition` comment.', 'Extract the flag.'],
-    correctFlag: 'CYBER{14m_l34st_pr1v1l3g3}',
     explanation: 'Follow least-privilege principles instead of granting Action:* on Resource:*.',
     lab: {
       type: 'terminal',
@@ -1175,7 +1137,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'ratelimit.txt',
     artifactContent: 'Header: X-Originating-IP: 10.0.0.1',
     hints: ['Open HTTP Headers in the Target Browser.', 'Set `X-Originating-IP` to `10.0.0.1`.', 'Send request.'],
-    correctFlag: 'CYBER{r4t3_l1m1t_byp4ss_1p}',
     explanation: 'Rate limiters must key on the actual TCP peer IP, not spoofable client headers.',
     lab: {
       type: 'browser',
@@ -1210,7 +1171,6 @@ const stage9Challenges: CtfChallengeData[] = [
     artifactName: 'build_output.log',
     artifactContent: 'File: build_output.log',
     hints: ['Run `cat build_output.log` or `grep CYBER build_output.log`.', 'Check the deploy step.', 'Copy the flag.'],
-    correctFlag: 'CYBER{c1cd_p1p3l1n3_l34k}',
     explanation: 'Always mask secrets in CI/CD logs and use OIDC short-lived tokens.',
     lab: {
       type: 'terminal',
@@ -1243,7 +1203,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'siem_timeline.log',
     artifactContent: 'File: siem_timeline.log',
     hints: ['Run `cat siem_timeline.log`.', 'Find the CRITICAL initial access event.', 'Copy the flag.'],
-    correctFlag: 'CYBER{b0ss_1_1n1t14l_4cc3ss}',
     explanation: 'Rapid timeline correlation is essential for containing active intrusions.',
     lab: {
       type: 'terminal',
@@ -1270,7 +1229,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'vault_sqli.txt',
     artifactContent: 'Target: command-vault.cyberfortress.local/login',
     hints: ['Use the Login form in the Target Browser.', "Enter `' OR 1=1 --` as the username.", 'Submit to capture the vault flag.'],
-    correctFlag: 'CYBER{b0ss_2_v4ult_br34ch}',
     explanation: 'Parameterized queries completely eliminate SQL injection.',
     lab: {
       type: 'browser',
@@ -1307,7 +1265,6 @@ const stage10Challenges: CtfChallengeData[] = [
       .map((c, i) => (c.charCodeAt(0) ^ 'BLUE'.charCodeAt(i % 4)).toString(16).padStart(2, '0'))
       .join(''),
     hints: ['Open the XOR tool in the Crypto Workbench.', 'Enter `BLUE` as the key.', 'Decrypt the hex stream.'],
-    correctFlag: 'CYBER{b0ss_3_c2_d3crypt3d}',
     explanation: 'Decrypting adversary C2 configs reveals infrastructure and kill-switches.',
     lab: {
       type: 'crypto',
@@ -1334,7 +1291,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'killswitch.c',
     artifactContent: '(code * 2) - 10 == 1990',
     hints: ['Add 10 to 1990 -> 2000.', 'Divide 2000 by 2 -> 1000.', 'Enter `1000` in the Keygen Tester.'],
-    correctFlag: 'CYBER{b0ss_4_k1llsw1tch_1000}',
     explanation: 'Reverse engineering malware kill-switches allows defenders to halt propagation.',
     lab: {
       type: 'reverse',
@@ -1363,7 +1319,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'jwt_sovereign.txt',
     artifactContent: 'Set JWT clearance -> sovereign',
     hints: ['Open Cookies / JWT Inspector.', 'Change `"clearance": "tier1"` to `"clearance": "sovereign"`.', 'Apply JWT changes.'],
-    correctFlag: 'CYBER{b0ss_5_jwt_s0v3r31gn}',
     explanation: 'Always enforce asymmetric RS256/EdDSA signature verification on critical tokens.',
     lab: {
       type: 'browser',
@@ -1399,7 +1354,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'smb_lateral.log',
     artifactContent: 'File: smb_lateral.log',
     hints: ['Run `cat smb_lateral.log` or view Packet Inspector.', 'Inspect the PsExec service creation packet.', 'Copy the flag.'],
-    correctFlag: 'CYBER{b0ss_6_l4t3r4l_smb}',
     explanation: 'Monitoring SMB ADMIN$ shares and remote service creation detects lateral movement.',
     lab: {
       type: 'terminal',
@@ -1437,7 +1391,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'cloud_pivot.txt',
     artifactContent: 'Endpoint: /latest/user-data',
     hints: ['Open Endpoints in the Target Browser.', 'Visit `/latest/user-data`.', 'Copy the flag.'],
-    correctFlag: 'CYBER{b0ss_7_cl0ud_us3rd4t4}',
     explanation: 'EC2 user-data scripts often contain sensitive bootstrap tokens if not scrubbed.',
     lab: {
       type: 'browser',
@@ -1475,7 +1428,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'proc_mem.dmp',
     artifactContent: 'File: proc_mem.dmp',
     hints: ['Run `grep CYBER proc_mem.dmp` or `strings proc_mem.dmp`.', 'Extract the signature flag.', 'Submit it below.'],
-    correctFlag: 'CYBER{b0ss_8_y4r4_m3m_h1t}',
     explanation: 'YARA memory scanning detects fileless payloads injected into legitimate processes.',
     lab: {
       type: 'terminal',
@@ -1502,7 +1454,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'boss_rsa.txt',
     artifactContent: 'p=61, q=53, e=17',
     hints: ['Open the RSA Solver tab in the Crypto Workbench.', 'Use p=61, q=53, e=17.', 'Click Decrypt RSA to reveal the flag.'],
-    correctFlag: 'CYBER{b0ss_9_rs4_cr4ck}',
     explanation: 'Weak RSA parameters compromise confidentiality regardless of higher-level protocols.',
     lab: {
       type: 'crypto',
@@ -1527,7 +1478,6 @@ const stage10Challenges: CtfChallengeData[] = [
     artifactName: 'sovereign_core.c',
     artifactContent: 'Master Activation Check',
     hints: ['Inspect the C pseudocode in the Reverse Workbench.', 'Find the `strcmp` target string.', 'Enter `CYBERFORTRESS-ZERO-TRUST` in the Keygen Tester.'],
-    correctFlag: 'CYBER{s3nt1n3l_s0v3r31gn_v1ct0ry}',
     explanation: 'True cyber resilience combines offensive understanding with defensive engineering.',
     lab: {
       type: 'reverse',

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Rocket, CheckCircle2, Shield, Swords, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Shield, Swords, Sparkles } from 'lucide-react';
 import { UserStats } from '../types';
 import { CtfChallengeData, CtfProgressState } from '../types/ctf';
 import {
@@ -165,69 +165,44 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
     [progress.revealedHints]
   );
 
-  const handleIncorrectFlagAttempt = useCallback((challenge: CtfChallengeData) => {
-    void dispatchSocEvent({
-      event_type: 'CTF Flag Attempt Failed',
-      severity: 'Medium',
-      description: `Incorrect CTF flag submitted for Stage ${challenge.stageId} "${challenge.title}" (${challenge.id}).`,
-      event_status: 'Open',
-    });
-  }, []);
-
   const handleSolveChallenge = useCallback(
-    (challenge: CtfChallengeData) => {
-      setProgress((prev) => {
-        if (prev.solvedIds.includes(challenge.id)) return prev;
-        const nextSolved = [...prev.solvedIds, challenge.id];
-        const nextScore = prev.totalScore + challenge.points;
-
-        // Sync to global CyberFortress UserStats
-        onUpdateStats({
-          xp: stats.xp + challenge.points,
-          eventsAnalyzed: stats.eventsAnalyzed + 1,
-          securityScore: Math.min(100, stats.securityScore + 1),
+    async (challenge: CtfChallengeData, submittedFlag: string): Promise<boolean> => {
+      try {
+        const res = await fetch('/api/ctf/arena/solve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            challenge_id: challenge.id,
+            flag: submittedFlag,
+          }),
         });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.correct) {
+          return false;
+        }
 
-        return {
-          ...prev,
-          solvedIds: nextSolved,
-          totalScore: nextScore,
-        };
-      });
-
-      // Persist solved challenge & score to Flask + SQLite (fallback to socTelemetry queue if offline)
-      void fetch('/api/ctf/arena/solve', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          challenge_id: challenge.id,
-          stage_id: challenge.stageId,
-          challenge_title: challenge.title,
-          points: challenge.points,
-        }),
-      })
-        .then(async (res) => {
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-          }
-          const data = await res.json().catch(() => ({}));
-          if (data.already_solved) {
-            await dispatchSocEvent({
-              event_type: 'CTF Flag Captured',
-              severity: 'Low',
-              description: `Stage ${challenge.stageId} CTF solved: "${challenge.title}" (${challenge.id}) +${challenge.points} XP.`,
-              event_status: 'Reviewed',
-            });
-          }
-        })
-        .catch(() => {
-          void dispatchSocEvent({
-            event_type: 'CTF Flag Captured',
-            severity: 'Low',
-            description: `Stage ${challenge.stageId} CTF solved: "${challenge.title}" (${challenge.id}) +${challenge.points} XP.`,
-            event_status: 'Reviewed',
+        if (!data.already_solved) {
+          setProgress((prev) => {
+            if (prev.solvedIds.includes(challenge.id)) return prev;
+            return {
+              ...prev,
+              solvedIds: [...prev.solvedIds, challenge.id],
+              totalScore:
+                typeof data.total_score === 'number'
+                  ? data.total_score
+                  : prev.totalScore + challenge.points,
+            };
           });
-        });
+          onUpdateStats({
+            xp: stats.xp + challenge.points,
+            eventsAnalyzed: stats.eventsAnalyzed + 1,
+            securityScore: Math.min(100, stats.securityScore + 1),
+          });
+        }
+        return true;
+      } catch {
+        return false;
+      }
     },
     [onUpdateStats, stats.eventsAnalyzed, stats.securityScore, stats.xp]
   );
@@ -267,7 +242,6 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
           onRetryChallenge={handleRetryChallenge}
           onRevealNextHint={handleRevealNextHint}
           onSolveChallenge={handleSolveChallenge}
-          onIncorrectFlagAttempt={handleIncorrectFlagAttempt}
         />
       ) : (
         <>
@@ -375,21 +349,33 @@ export const CtfChallengeArena: React.FC<CtfChallengeArenaProps> = ({
 
                       <button
                         onClick={() => setActiveStageId(stage.id)}
-                        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition ${
+                        className={`group flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all duration-300 hover:-translate-y-0.5 ${
                           isStageComplete
-                            ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
-                            : 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-[0_0_15px_rgba(25,199,243,0.25)] hover:from-cyan-500 hover:to-blue-500'
+                            ? 'border-emerald-400/30 bg-emerald-400/[0.07] text-emerald-200 hover:border-emerald-300/60 hover:bg-emerald-400/[0.12] hover:shadow-[0_12px_30px_rgba(16,185,129,0.16)]'
+                            : 'border-cyan-400/25 bg-slate-950/55 text-slate-100 hover:border-cyan-300/60 hover:bg-cyan-400/[0.08] hover:shadow-[0_12px_30px_rgba(34,211,238,0.16)]'
                         }`}
                       >
-                        {isStageComplete ? (
-                          <>
-                            <CheckCircle2 className="h-4 w-4" /> Review Stage
-                          </>
-                        ) : (
-                          <>
-                            <Rocket className="h-4 w-4" /> Launch Stage
-                          </>
-                        )}
+                        <span>
+                          <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                            {isStageComplete ? 'Completed' : 'Ready'}
+                          </span>
+                          <span className="mt-0.5 block text-sm font-bold tracking-wide">
+                            {isStageComplete ? 'Review Stage' : 'Enter Stage'}
+                          </span>
+                        </span>
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 group-hover:translate-x-0.5 ${
+                            isStageComplete
+                              ? 'border-emerald-300/40 bg-emerald-400/15 text-emerald-200'
+                              : 'border-cyan-300/35 bg-cyan-400/10 text-cyan-200 group-hover:bg-cyan-400/20'
+                          }`}
+                        >
+                          {isStageComplete ? (
+                            <CheckCircle2 className="h-4 w-4" />
+                          ) : (
+                            <ArrowRight className="h-4 w-4" />
+                          )}
+                        </span>
                       </button>
                     </div>
                   </div>

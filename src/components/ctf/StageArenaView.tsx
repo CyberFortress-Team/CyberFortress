@@ -34,8 +34,7 @@ interface StageArenaViewProps {
   onTickTimer: (challenge: CtfChallengeData) => void;
   onRetryChallenge: (challenge: CtfChallengeData) => void;
   onRevealNextHint: (challengeId: string) => void;
-  onSolveChallenge: (challenge: CtfChallengeData) => void;
-  onIncorrectFlagAttempt?: (challenge: CtfChallengeData, submittedFlag: string) => void;
+  onSolveChallenge: (challenge: CtfChallengeData, submittedFlag: string) => Promise<boolean>;
 }
 
 const formatTime = (seconds: number): string => {
@@ -69,7 +68,6 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
   onRetryChallenge,
   onRevealNextHint,
   onSolveChallenge,
-  onIncorrectFlagAttempt,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [flagInput, setFlagInput] = useState('');
@@ -119,7 +117,7 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const handleSubmitFlag = (e: React.FormEvent) => {
+  const handleSubmitFlag = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isExpired) return;
 
@@ -129,15 +127,15 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
       return;
     }
 
-    if (candidate.toLowerCase() === challenge.correctFlag.toLowerCase()) {
+    const verified = await onSolveChallenge(challenge, candidate);
+    if (verified) {
       setFeedback({
         ok: true,
         msg: isSolved
-          ? 'Already solved! Flag verified.'
-          : `Flag captured! +${challenge.points} pts awarded.`,
+          ? 'Already solved! Flag verified by the backend.'
+          : `Flag captured! +${challenge.points} pts awarded by the backend.`,
       });
       if (!isSolved) {
-        onSolveChallenge(challenge);
         try {
           confetti({
             particleCount: 70,
@@ -149,8 +147,7 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
         }
       }
     } else {
-      setFeedback({ ok: false, msg: 'Incorrect flag. Inspect the lab output and try again.' });
-      onIncorrectFlagAttempt?.(challenge, candidate);
+      setFeedback({ ok: false, msg: 'Incorrect flag. The backend rejected it; inspect the lab output and try again.' });
     }
   };
 
@@ -436,7 +433,7 @@ export const StageArenaView: React.FC<StageArenaViewProps> = ({
                 value={flagInput}
                 onChange={(e) => setFlagInput(e.target.value)}
                 disabled={isExpired}
-                placeholder={isSolved ? `Solved: ${challenge.correctFlag}` : 'CYBER{your_flag_here}'}
+                placeholder={isSolved ? 'Solved' : 'CYBER{your_flag_here}'}
                 className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-mono-tech text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none disabled:opacity-50"
               />
               <button

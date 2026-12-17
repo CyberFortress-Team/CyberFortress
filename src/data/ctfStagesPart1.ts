@@ -47,7 +47,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'In the Target Browser, navigate to /robots.txt or inspect the endpoint list.',
       'Visit the disallowed /internal-audit-vault path listed in robots.txt.'
     ],
-    correctFlag: 'CYBER{r0b0ts_txt_d1scl0sur3}',
     explanation: 'robots.txt often unintentionally advertises sensitive administrative or staging paths to attackers.',
     lab: {
       type: 'browser',
@@ -97,7 +96,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Run `dig sentinel-ops.local TXT` or `dig TXT sentinel-ops.local`.',
       'Look closely at the cyberfortress-verify TXT record value.'
     ],
-    correctFlag: 'CYBER{dns_txt_r3c0rd_l34k}',
     explanation: 'DNS TXT records are publicly queryable and frequently expose internal tokens or infrastructure details.',
     lab: {
       type: 'terminal',
@@ -131,7 +129,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Run `whois cyberfortress-login.io`.',
       'Check the Registrant Organization / Admin Note field.'
     ],
-    correctFlag: 'CYBER{wh01s_0s1nt_p1v0t}',
     explanation: 'WHOIS records reveal registration timelines, registrars, and sometimes unredacted registrant metadata.',
     lab: {
       type: 'terminal',
@@ -163,7 +160,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Switch to the /.git/config endpoint in the Target Browser.',
       'Read the remote origin URL or comment inside the git config.'
     ],
-    correctFlag: 'CYBER{g1t_c0nf1g_3xp0s3d}',
     explanation: 'Exposing .git/ allows attackers to reconstruct source code and read embedded repository credentials.',
     lab: {
       type: 'browser',
@@ -205,7 +201,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Use `cat subdomains.log` or `grep CYBER subdomains.log`.',
       'Look for the staging-secret entry.'
     ],
-    correctFlag: 'CYBER{subd0m41n_p4ss1v3_r3c0n}',
     explanation: 'Passive subdomain enumeration uncovers forgotten staging and internal services.',
     lab: {
       type: 'terminal',
@@ -236,7 +231,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Look for <!-- ... --> HTML comments.',
       'The debug token is inside a comment near the footer.'
     ],
-    correctFlag: 'CYBER{html_c0mm3nt_l34k}',
     explanation: 'Client-side HTML comments are visible to anyone viewing page source.',
     lab: {
       type: 'browser',
@@ -268,7 +262,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Inspect the X-* custom response headers.',
       'Look at X-Debug-Build-Token.'
     ],
-    correctFlag: 'CYBER{h34d3r_m3t4d4t4_l34k}',
     explanation: 'Custom X- headers in HTTP responses can leak internal architecture or debug tokens.',
     lab: {
       type: 'browser',
@@ -304,7 +297,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Read `.env.bak` using `cat .env.bak`.',
       'Check the `SENTINEL_FLAG` variable.'
     ],
-    correctFlag: 'CYBER{d0t_3nv_b4ckup_f0und}',
     explanation: 'Backup configuration files (.env.bak) left in webroots are a common source of credential leaks.',
     lab: {
       type: 'terminal',
@@ -335,7 +327,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Look at the Endpoints list in the browser.',
       'Copy the flag from the Acknowledgments or Policy note.'
     ],
-    correctFlag: 'CYBER{w3ll_kn0wn_s3cur1ty_txt}',
     explanation: 'Standard /.well-known/ paths provide valuable OSINT on security contacts and policies.',
     lab: {
       type: 'browser',
@@ -377,7 +368,6 @@ const stage1Challenges: CtfChallengeData[] = [
       'Search for `CYBER{` using `grep`.',
       'Look at the `XMP-UserComment` field.'
     ],
-    correctFlag: 'CYBER{0s1nt_m3t4d4t4_p1v0t}',
     explanation: 'Social media and image metadata often reveal internal hostnames, locations, and credentials.',
     lab: {
       type: 'terminal',
@@ -417,7 +407,6 @@ const stage2Challenges: CtfChallengeData[] = [
       "Try entering `' OR '1'='1` or `admin' --` in the username field.",
       "Submit `' OR 1=1 --` as the username with any password."
     ],
-    correctFlag: 'CYBER{sql1_byp4ss_4uth_0k}',
     explanation: 'Unsanitized SQL string concatenation allows attackers to alter query logic and bypass login checks.',
     lab: {
       type: 'browser',
@@ -456,7 +445,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Try `<script>alert(1)</script>` or `<img src=x onerror=alert(1)>`.',
       'Submit `<script>alert(1)</script>` in the Search input.'
     ],
-    correctFlag: 'CYBER{r3fl3ct3d_xss_tr1gg3r}',
     explanation: 'Reflected XSS occurs when user-supplied input is immediately returned in the response without output encoding.',
     lab: {
       type: 'browser',
@@ -495,7 +483,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Edit the URL bar in the Target Browser.',
       'Change `?id=1042` to `?id=1` and press Go.'
     ],
-    correctFlag: 'CYBER{1d0r_4dm1n_pr0f1l3}',
     explanation: 'Always enforce server-side authorization checks on object IDs, not just authentication.',
     lab: {
       type: 'browser',
@@ -544,7 +531,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Read the JavaScript `checkAccess()` function.',
       'The flag is compared directly against the input.'
     ],
-    correctFlag: 'CYBER{n3v3r_trust_cl13nt_js}',
     explanation: 'Client-side validation can always be read or bypassed by inspecting browser source.',
     lab: {
       type: 'browser',
@@ -576,7 +562,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Modify the `role` cookie value from `guest` to `admin` and apply.',
       'The server will immediately grant admin panel access with the flag.'
     ],
-    correctFlag: 'CYBER{c00k13_r0l3_t4mp3r}',
     explanation: 'Never store authorization roles in unsigned client-editable cookies.',
     lab: {
       type: 'browser',
@@ -615,7 +600,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Update the URL bar to `/view?file=../../etc/flag.txt`.',
       'Alternatively, select the `/view?file=../../etc/flag.txt` quick endpoint.'
     ],
-    correctFlag: 'CYBER{p4th_tr4v3rs4l_lfi}',
     explanation: 'Path traversal occurs when user input is joined to filesystem paths without canonicalization.',
     lab: {
       type: 'browser',
@@ -657,7 +641,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Edit `X-Forwarded-For` to `127.0.0.1` and send the request.',
       'The IP allowlist will trust the spoofed header.'
     ],
-    correctFlag: 'CYBER{xff_1p_sp00f_byp4ss}',
     explanation: 'Trusting client-supplied X-Forwarded-For headers allows trivial IP-allowlist bypasses.',
     lab: {
       type: 'browser',
@@ -696,7 +679,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Look for `<input type="hidden" ...>` elements.',
       'Check the `debug_promo` hidden field.'
     ],
-    correctFlag: 'CYBER{h1dd3n_f13ld_t4mp3r}',
     explanation: 'Hidden HTML form fields can be modified by users; prices must always be validated server-side.',
     lab: {
       type: 'browser',
@@ -728,7 +710,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Visit `/redirect?next=https://evil.test`.',
       'Inspect the response body or Location header.'
     ],
-    correctFlag: 'CYBER{0p3n_r3d1r3ct_v3r1f13d}',
     explanation: 'Unvalidated redirect targets enable phishing attacks using trusted domains.',
     lab: {
       type: 'browser',
@@ -770,7 +751,6 @@ const stage2Challenges: CtfChallengeData[] = [
       'Enter `admin` as username and `admin` as password.',
       'Submit the form to unlock the router dashboard.'
     ],
-    correctFlag: 'CYBER{d3f4ult_cr3ds_pwn3d}',
     explanation: 'Default vendor credentials are one of the most common initial access vectors.',
     lab: {
       type: 'browser',
@@ -810,7 +790,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'beacon.b64',
     artifactContent: toB64('CYBER{b4s364_d3c0d3d_cl34n}'),
     hints: ['Notice the trailing `=` padding.', 'Select Base64 Decode in the Crypto Workbench.', 'Paste the ciphertext and click Decode.'],
-    correctFlag: 'CYBER{b4s364_d3c0d3d_cl34n}',
     explanation: 'Base64 is an encoding scheme (not encryption) that represents binary data in ASCII.',
     lab: {
       type: 'crypto',
@@ -833,7 +812,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'reg_dump.hex',
     artifactContent: toHex('CYBER{h3x_t0_4sc11_m4st3r}'),
     hints: ['Each pair of hex characters represents 1 ASCII byte.', 'Use the Hex -> ASCII tool in the Crypto Workbench.', '43 59 42 45 52 corresponds to CYBER.'],
-    correctFlag: 'CYBER{h3x_t0_4sc11_m4st3r}',
     explanation: 'Hexadecimal encoding is widely used in packet captures, memory dumps, and hashes.',
     lab: {
       type: 'crypto',
@@ -856,7 +834,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'stream.bin',
     artifactContent: toBin('CYBER{b1n4ry_8b1t_d3c0d3}'),
     hints: ['Each 8-bit group is one ASCII character.', 'Select Binary -> ASCII in the Crypto Workbench.', 'Paste the binary string to decode.'],
-    correctFlag: 'CYBER{b1n4ry_8b1t_d3c0d3}',
     explanation: '8-bit binary groups map directly to standard ASCII character codes.',
     lab: {
       type: 'crypto',
@@ -879,7 +856,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'caesar.txt',
     artifactContent: caesarShift('CYBER{c43s4r_sh1ft_br0k3n}', 7),
     hints: ['Use the Caesar / ROT-N tool in the Crypto Workbench.', 'Slide the shift until the prefix becomes `CYBER{`.', 'A backward shift of 7 (or forward 19) reveals the plaintext.'],
-    correctFlag: 'CYBER{c43s4r_sh1ft_br0k3n}',
     explanation: 'Caesar ciphers have only 25 possible keys and can be broken instantly by brute force.',
     lab: {
       type: 'crypto',
@@ -902,7 +878,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'rot13.txt',
     artifactContent: caesarShift('CYBER{r0t13_1s_symm3tr1c}', 13),
     hints: ['ROT13 is its own inverse.', 'Set the Caesar shift slider to 13.', 'Decode the ciphertext to read the flag.'],
-    correctFlag: 'CYBER{r0t13_1s_symm3tr1c}',
     explanation: 'ROT13 shifts letters by half the 26-letter alphabet, making encryption and decryption identical.',
     lab: {
       type: 'crypto',
@@ -925,7 +900,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'xor_blob.hex',
     artifactContent: xorHex('CYBER{x0r_s1ngl3_k3y_pwn}', 'K'),
     hints: ['Select the XOR tool in the Crypto Workbench.', 'Enter `K` as the XOR key.', 'The hex bytes XORed with K will reveal CYBER{...}.'],
-    correctFlag: 'CYBER{x0r_s1ngl3_k3y_pwn}',
     explanation: 'XOR encryption is reversible by applying the exact same key again.',
     lab: {
       type: 'crypto',
@@ -949,7 +923,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'repeating_xor.hex',
     artifactContent: xorHex('CYBER{r3p34t1ng_x0r_k3y}', 'SEC'),
     hints: ['Use the XOR tool in the Crypto Workbench.', 'Key is `SEC`.', 'Apply repeating-key XOR against the hex ciphertext.'],
-    correctFlag: 'CYBER{r3p34t1ng_x0r_k3y}',
     explanation: 'Repeating-key XOR is vulnerable when the key is short or known.',
     lab: {
       type: 'crypto',
@@ -973,7 +946,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'onion.txt',
     artifactContent: toB64(toHex('CYBER{l4y3r3d_3nc0d1ng}')),
     hints: ['First decode the outer Base64 layer.', 'Take the resulting hex string and decode it with Hex -> ASCII.', 'Two steps: Base64 -> Hex -> Plaintext.'],
-    correctFlag: 'CYBER{l4y3r3d_3nc0d1ng}',
     explanation: 'Stacked encodings are common in obfuscated scripts and phishing payloads.',
     lab: {
       type: 'crypto',
@@ -1000,7 +972,6 @@ const stage3Challenges: CtfChallengeData[] = [
       'Enter p=61, q=53, e=17 and paste the ciphertext numbers.',
       'The solver computes phi(n), private key d, and decrypts m = c^d mod n.'
     ],
-    correctFlag: 'CYBER{rs4_sm4ll_pr1m3s}',
     explanation: 'RSA security relies on large primes that cannot be factored; small primes allow instant private key recovery.',
     lab: {
       type: 'crypto',
@@ -1024,7 +995,6 @@ const stage3Challenges: CtfChallengeData[] = [
     artifactName: 'combo_cipher.txt',
     artifactContent: toB64(caesarShift('CYBER{cr7pt0_c0mb0_cl34r}', 5)),
     hints: ['Step 1: Base64 decode the string.', 'Step 2: Paste the output into the Caesar slider.', 'Shift by -5 (or +21) to read CYBER{...}.'],
-    correctFlag: 'CYBER{cr7pt0_c0mb0_cl34r}',
     explanation: 'Combining classical ciphers with encoding adds obfuscation but not cryptographic strength.',
     lab: {
       type: 'crypto',
@@ -1058,7 +1028,6 @@ const stage4Challenges: CtfChallengeData[] = [
       'Look for `Authorization: Basic ...`.',
       'Decode the Base64 token `YWRtaW46Q1lCRVJ7aHR0cF9jbDN4dF9hdXRoX2I0c2ljfQ==`.'
     ],
-    correctFlag: 'CYBER{http_cl3xt_auth_b4sic}',
     explanation: 'HTTP Basic Auth transmits credentials in Base64, which is trivially reversible without TLS.',
     lab: {
       type: 'terminal',
@@ -1103,7 +1072,6 @@ const stage4Challenges: CtfChallengeData[] = [
       'Find the unusual hex-like subdomain queried to `exfil.bad.io`.',
       'Run `base64 -d` on the suspicious subdomain `Q1lCRVJ7ZG5zXzN4ZjFsX2M0dWdodH0=`.'
     ],
-    correctFlag: 'CYBER{dns_3xf1l_c4ught}',
     explanation: 'DNS tunneling encodes stolen data into subdomain labels to bypass perimeter firewalls.',
     lab: {
       type: 'terminal',
@@ -1145,7 +1113,6 @@ const stage4Challenges: CtfChallengeData[] = [
       'Look for a process listening on port 31337.',
       'Check `/var/log/service_31337.log` or `cat service_31337.log`.'
     ],
-    correctFlag: 'CYBER{r0gu3_p0rt_31337_f0und}',
     explanation: 'Auditing open sockets with netstat/ss quickly reveals unauthorized listeners.',
     lab: {
       type: 'terminal',
@@ -1179,7 +1146,6 @@ const stage4Challenges: CtfChallengeData[] = [
       'Look at the ICMP Echo Request payload.',
       'The flag is stored in plaintext inside the ICMP data section.'
     ],
-    correctFlag: 'CYBER{1cmp_tunn3l_p4yl04d}',
     explanation: 'ICMP payloads can carry arbitrary covert data if deep packet inspection is disabled.',
     lab: {
       type: 'terminal',
@@ -1217,7 +1183,6 @@ const stage4Challenges: CtfChallengeData[] = [
     artifactName: 'ftp_session.log',
     artifactContent: 'File: ftp_session.log',
     hints: ['Run `cat ftp_session.log` in the terminal.', 'Look for the `PASS` command.', 'Copy the flag from the PASS line.'],
-    correctFlag: 'CYBER{ftp_cl34rt3xt_p4ss}',
     explanation: 'Legacy protocols like FTP and Telnet transmit credentials in plaintext.',
     lab: {
       type: 'terminal',
@@ -1244,7 +1209,6 @@ const stage4Challenges: CtfChallengeData[] = [
     artifactName: 'arp_watch.log',
     artifactContent: 'File: arp_watch.log',
     hints: ['Use `cat arp_watch.log` or `grep 192.168.1.1 arp_watch.log`.', 'Spot the duplicate IP warning.', 'Read the alert annotation.'],
-    correctFlag: 'CYBER{4rp_sp00f_d3t3ct3d}',
     explanation: 'ARP spoofing enables Man-in-the-Middle attacks on local Ethernet segments.',
     lab: {
       type: 'terminal',
@@ -1271,7 +1235,6 @@ const stage4Challenges: CtfChallengeData[] = [
     artifactName: 'proxy_access.log',
     artifactContent: 'File: proxy_access.log',
     hints: ['Run `grep CYBER proxy_access.log` or `cat proxy_access.log`.', 'Check the User-Agent field of the outlier request.', 'Extract the flag.'],
-    correctFlag: 'CYBER{us3r_4g3nt_b34c0n}',
     explanation: 'Unusual User-Agent strings in proxy logs are a classic indicator of automated beacons.',
     lab: {
       type: 'terminal',
@@ -1298,7 +1261,6 @@ const stage4Challenges: CtfChallengeData[] = [
     artifactName: 'tls_sni.log',
     artifactContent: 'File: tls_sni.log',
     hints: ['Check `tls_sni.log` or Packet Inspector.', 'Look at the SNI hostname in the suspicious ClientHello.', 'Extract the flag from the SNI extension.'],
-    correctFlag: 'CYBER{tls_sn1_v1s1bl3}',
     explanation: 'Standard TLS 1.2/1.3 handshakes expose the destination hostname in the plaintext SNI field.',
     lab: {
       type: 'terminal',
@@ -1335,7 +1297,6 @@ const stage4Challenges: CtfChallengeData[] = [
     artifactName: 'auth.log',
     artifactContent: 'File: auth.log',
     hints: ['Run `grep Accepted auth.log` in the terminal.', 'Inspect the accepted session line.', 'The session tag contains the flag.'],
-    correctFlag: 'CYBER{ssh_brut3_succ3ss_l0g}',
     explanation: 'Correlating Failed password bursts followed by Accepted password events detects credential compromise.',
     lab: {
       type: 'terminal',
@@ -1362,7 +1323,6 @@ const stage4Challenges: CtfChallengeData[] = [
     artifactName: 'ids_alerts.log',
     artifactContent: 'File: ids_alerts.log',
     hints: ['Run `cat ids_alerts.log` in the terminal.', 'Find the Suricata/Snort alert for the SYN sweep.', 'Copy the flag from the alert metadata.'],
-    correctFlag: 'CYBER{syn_sc4n_d3t3ct3d}',
     explanation: 'High-rate half-open TCP SYN packets across sequential ports indicate port scanning.',
     lab: {
       type: 'terminal',
@@ -1399,7 +1359,6 @@ const stage5Challenges: CtfChallengeData[] = [
       'Edit the decoded JWT JSON payload so `"role": "admin"`.',
       'Click Apply JWT Changes to re-send the request.'
     ],
-    correctFlag: 'CYBER{jwt_n0_s1gn4tur3_ch3ck}',
     explanation: 'Servers must strictly verify JWT signatures and reject alg=none tokens.',
     lab: {
       type: 'browser',
@@ -1439,7 +1398,6 @@ const stage5Challenges: CtfChallengeData[] = [
       'Change `session_id` to `sess_1000` and apply.',
       'Session hijacking succeeds when IDs lack cryptographic randomness.'
     ],
-    correctFlag: 'CYBER{pr3d1ct4bl3_s3ss10n_1d}',
     explanation: 'Session identifiers must be generated with a CSPRNG and have at least 128 bits of entropy.',
     lab: {
       type: 'browser',
@@ -1478,7 +1436,6 @@ const stage5Challenges: CtfChallengeData[] = [
       'Open the Cookies / JWT tab in the Target Browser.',
       'Read the `internal_flag` claim.'
     ],
-    correctFlag: 'CYBER{jwt_1s_n0t_3ncrypt3d}',
     explanation: 'Standard JWS tokens only sign payloads; anyone can decode and read the claims.',
     lab: {
       type: 'browser',
@@ -1511,7 +1468,6 @@ const stage5Challenges: CtfChallengeData[] = [
       'Look at `X-Reset-Token` in the Response Headers.',
       'Copy the flag from the header.'
     ],
-    correctFlag: 'CYBER{r3s3t_t0k3n_1n_h34d3r}',
     explanation: 'Password reset tokens must only be sent out-of-band (email/SMS), never in HTTP responses.',
     lab: {
       type: 'browser',
@@ -1539,7 +1495,6 @@ const stage5Challenges: CtfChallengeData[] = [
     artifactName: 'mfa_endpoint.txt',
     artifactContent: 'Endpoint: /api/mfa/backup-codes',
     hints: ['Check the Endpoints list in the Target Browser.', 'Click `/api/mfa/backup-codes`.', 'Retrieve the emergency flag.'],
-    correctFlag: 'CYBER{mf4_b4ckup_unpr0t3ct3d}',
     explanation: 'MFA recovery endpoints require strict re-authentication and rate limiting.',
     lab: {
       type: 'browser',
@@ -1577,7 +1532,6 @@ const stage5Challenges: CtfChallengeData[] = [
     artifactName: 'pin_policy.txt',
     artifactContent: 'Username: operator\nPIN: 0000',
     hints: ['Open the Login form in the Target Browser.', 'Enter `operator` and `0000`.', 'Submit to unlock the vault.'],
-    correctFlag: 'CYBER{w34k_p1n_n0_l0ck0ut}',
     explanation: 'Enforce account lockouts and disallow trivial PINs like 0000 or 1234.',
     lab: {
       type: 'browser',
@@ -1612,7 +1566,6 @@ const stage5Challenges: CtfChallengeData[] = [
     artifactName: 'gateway_trust.txt',
     artifactContent: 'Header: X-Authenticated-User: superadmin',
     hints: ['Open HTTP Headers in the Target Browser.', 'Change `X-Authenticated-User` from `guest` to `superadmin`.', 'Send the request.'],
-    correctFlag: 'CYBER{trust3d_h34d3r_1mp3rs0n4t10n}',
     explanation: 'Strip or cryptographically sign internal identity headers at the edge proxy.',
     lab: {
       type: 'browser',
@@ -1647,7 +1600,6 @@ const stage5Challenges: CtfChallengeData[] = [
     artifactName: 'jwt_admin.txt',
     artifactContent: 'Set isAdmin: true in JWT payload.',
     hints: ['Open the Cookies / JWT tab.', 'Change `"isAdmin": false` to `"isAdmin": true`.', 'Apply the modified JWT.'],
-    correctFlag: 'CYBER{jwt_1s4dm1n_fl1pp3d}',
     explanation: 'Boolean privilege claims in unverified tokens are trivially forged.',
     lab: {
       type: 'browser',
@@ -1683,7 +1635,6 @@ const stage5Challenges: CtfChallengeData[] = [
     artifactName: 'debug_cookie.txt',
     artifactContent: 'Set cookie debug_mode=1',
     hints: ['Open Cookies / JWT tab.', 'Change `debug_mode` from `0` to `1`.', 'Apply cookie changes.'],
-    correctFlag: 'CYBER{d3bug_c00k13_3n4bl3d}',
     explanation: 'Never expose debug modes via client-controllable cookies in production.',
     lab: {
       type: 'browser',
@@ -1718,7 +1669,6 @@ const stage5Challenges: CtfChallengeData[] = [
     artifactName: 'oauth_flow.txt',
     artifactContent: 'Inspect /callback endpoint',
     hints: ['Open the Endpoints list in the Target Browser.', 'Visit `/callback`.', 'Read the leaked token flag.'],
-    correctFlag: 'CYBER{04uth_1mpl1c1t_l34k}',
     explanation: 'Use Authorization Code flow with PKCE instead of Implicit flow to prevent token leakage.',
     lab: {
       type: 'browser',

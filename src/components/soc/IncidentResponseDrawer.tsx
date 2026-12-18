@@ -112,7 +112,7 @@ export const IncidentResponseDrawer: React.FC<IncidentResponseDrawerProps> = ({
         onSelectIncident(null);
         onClose();
       }}
-      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm cursor-pointer"
+      className="fixed inset-0 z-[9999] flex justify-end bg-black/65 backdrop-blur-sm cursor-pointer"
     >
       <div
         onClick={(e) => e.stopPropagation()}

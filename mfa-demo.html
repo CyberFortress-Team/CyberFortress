@@ -13,7 +13,7 @@
 
   <!-- Core Global Stylesheet -->
   <link rel="stylesheet" href="css/style.css?v=elegant">
-</head>
+<link rel="stylesheet" href="css/soc-ctf-sample.css?v=37"></head>
 <body>
 
   <!-- ======================================================================
@@ -22,12 +22,7 @@
   <header class="navbar" id="navbar">
     <div class="nav-container">
       <a href="index.html" class="brand" aria-label="CyberFortress Home">
-        <div class="brand-icon">
-          <!-- Cyber Shield SVG -->
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-        </div>
+        <div class="brand-icon"><img src="public/cyberfortress-logo.jpg" alt="CyberFortress logo"></div>
         <div class="brand-title">
           <span>CYBERFORTRESS</span>
         </div>
@@ -89,7 +84,20 @@
       </div>
     </div>
 
-    <!-- 2-Column Responsive Layout -->
+    <div id="mfaPhoneDemo" style="margin:0 auto 2rem;max-width:1080px;border-radius:28px;overflow:hidden;border:1px solid rgba(103,232,249,.35);background:radial-gradient(circle at 80% 10%,rgba(225,29,72,.28),transparent 24rem),radial-gradient(circle at 10% 90%,rgba(34,211,238,.24),transparent 24rem),#01040d;color:#fff;padding:30px;box-shadow:0 0 54px rgba(34,211,238,.24);">
+<div style="display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;">
+<div><h3 style="font-size:34px;line-height:1.1;margin:0;">Your phone just saved your account.</h3><p style="color:#cbd5e1;line-height:1.7;">Attacker entered your stolen password from another country. Your authenticator asks: was this you?</p>
+<div style="margin-top:22px;padding:16px;border-radius:18px;background:rgba(2,12,27,.88);border:1px solid rgba(251,113,133,.38);font-family:ui-monospace,monospace;font-size:13px;line-height:2;"><span style="color:#fda4af;">● ATTACKER LOGIN</span> password accepted<br><span style="color:#67e8f9;">● MFA CHALLENGE</span> code sent to your phone<br><span style="color:#6ee7b7;">● WAITING</span> approve or deny?</div>
+<div style="display:flex;gap:10px;margin-top:22px;"><button type="button" id="mfaDenyBtn" style="flex:1;padding:14px;border:none;border-radius:999px;background:#e11d48;color:#fff;font-weight:950;cursor:pointer;">DENY — Not Me</button><button type="button" id="mfaAllowBtn" style="flex:1;padding:14px;border:none;border-radius:999px;background:#059669;color:#fff;font-weight:950;cursor:pointer;">APPROVE — It’s Me</button></div><div id="mfaPhoneResult" style="margin-top:16px;text-align:center;line-height:1.7;">Choose what the real user does.</div></div>
+<div style="margin:auto;width:250px;border-radius:38px;padding:16px;background:#020617;border:2px solid rgba(103,232,249,.55);box-shadow:0 34px 80px rgba(0,0,0,.7),0 0 54px rgba(34,211,238,.45);transform:rotate(3deg);"><div style="border-radius:28px;padding:24px 18px;background:linear-gradient(180deg,#082f49,#020617);text-align:center;"><div style="color:#a5f3fc;font-weight:900;letter-spacing:.18em;">AUTHENTICATOR</div><p style="color:#cbd5e1;">CyberFortress login code</p><div id="mfaPhoneCode" style="font-size:42px;font-weight:950;letter-spacing:.14em;text-shadow:0 0 28px #22d3ee;">482 916</div><div style="height:8px;border-radius:999px;background:#164e63;overflow:hidden;margin:18px 0;"><i id="mfaPhoneBar" style="display:block;height:100%;width:70%;background:linear-gradient(90deg,#22d3ee,#34d399);box-shadow:0 0 22px #22d3ee;"></i></div><p style="color:#94a3b8;">Code refreshes in <b id="mfaPhoneSec">21</b>s<br>Never share this code.</p></div></div>
+</div></div>
+<script>
+(function(){let s=21;const sec=document.getElementById('mfaPhoneSec'),bar=document.getElementById('mfaPhoneBar'),code=document.getElementById('mfaPhoneCode'),res=document.getElementById('mfaPhoneResult');
+setInterval(()=>{s=s<=0?30:s-1;sec.textContent=s;bar.style.width=(s/30*100)+'%';if(s===30)code.textContent=Math.floor(100+Math.random()*900)+' '+Math.floor(100+Math.random()*900);},1000);
+document.getElementById('mfaDenyBtn').onclick=()=>res.innerHTML='<strong style="color:#6ee7b7;">⛔ ATTACK BLOCKED.</strong> Attacker had password, but you denied MFA. Event logged in SOC.';
+document.getElementById('mfaAllowBtn').onclick=()=>res.innerHTML='<strong style="color:#fda4af;">🚨 ACCESS GRANTED.</strong> Approving a login you did not start defeats MFA. Always deny unexpected prompts.';})();
+</script>
+<!-- 2-Column Responsive Layout -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2rem; align-items: start;">
       
       <!-- ====================================================================
@@ -98,7 +106,8 @@
       <div class="cyber-card hud-frame" style="padding: 2rem;">
         
         <!-- Interactive 3-Step Progress Tracker -->
-        <div class="mfa-tracker">
+        
+<div class="mfa-tracker">
           <div class="mfa-step-node active" id="trackerStep1">
             <span class="mfa-step-badge" id="badgeStep1">1</span>
             <span class="mfa-step-label">Credentials</span>
@@ -436,29 +445,25 @@
         <!-- Brand & Mission Column -->
         <div class="footer-brand">
           <div class="brand">
-            <div class="brand-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
+            <div class="brand-icon"><img src="public/cyberfortress-logo.jpg" alt="CyberFortress logo"></div>
             <div class="brand-title">
               <span>CYBERFORTRESS</span>
             </div>
           </div>
           <p>
-            An interactive cybersecurity educational platform combining hands-on attack simulation, defense controls, awareness, and security monitoring.
+            An interactive cybersecurity learning platform for attack simulation, defense practice, awareness, and security monitoring.
           </p>
           <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">
-            Project Motto: Learn. Simulate. Detect. Defend.
+            Learn. Simulate. Detect. Defend.
           </div>
         </div>
 
         <!-- Modules Navigation Column -->
         <div>
-          <h4 class="footer-heading">Features</h4>
+          <h4 class="footer-heading">Modules</h4>
           <ul class="footer-links">
-            <li><a href="password-checker.html">Password Checker</a></li>
-            <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
+            <li><a href="password-checker.html">Password Security Checker</a></li>
+            <li><a href="phishing-simulator.html">Phishing Awareness Simulator</a></li>
             <li><a href="mfa-demo.html">MFA Demonstration</a></li>
             <li><a href="attack-defense.html">Attack & Defense</a></li>
             <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
@@ -466,26 +471,15 @@
           </ul>
         </div>
 
-        <!-- Academic & Team Distribution Column -->
+        <!-- Platform Column -->
         <div>
-          <h4 class="footer-heading">Team Roles</h4>
-          <ul class="footer-links" style="font-size: 0.85rem;">
-            <li><strong style="color: var(--accent-cyan);">Member 1:</strong> Frontend & UI/UX</li>
-            <li><strong style="color: var(--accent-emerald);">Member 2:</strong> Backend & SQLite</li>
-            <li><strong style="color: var(--accent-amber);">Member 3:</strong> SOC, CTF & Testing</li>
-            <li style="margin-top: 0.5rem; color: var(--text-muted);">BS Cybersecurity — Sem 1</li>
-          </ul>
-        </div>
-
-        <!-- Technology Stack Column -->
-        <div>
-          <h4 class="footer-heading">Tech Architecture</h4>
+          <h4 class="footer-heading">Platform</h4>
           <ul class="footer-links">
-            <li><span style="color: var(--text-secondary);">HTML5 & CSS3 Variables</span></li>
-            <li><span style="color: var(--text-secondary);">Vanilla JavaScript ES6</span></li>
-            <li><span style="color: var(--text-secondary);">Python Flask Backend</span></li>
-            <li><span style="color: var(--text-secondary);">SQLite Database</span></li>
-            <li><span style="color: var(--text-secondary);">SOC Event Dashboard</span></li>
+            <li><span style="color: var(--text-secondary);">Interactive Learning Environment</span></li>
+            <li><span style="color: var(--text-secondary);">Backend-Verified Authentication</span></li>
+            <li><span style="color: var(--text-secondary);">Server-Side Flag Validation</span></li>
+            <li><span style="color: var(--text-secondary);">Security Event Monitoring</span></li>
+            <li><span style="color: var(--text-secondary);">Progress & Score Tracking</span></li>
           </ul>
         </div>
 
@@ -494,7 +488,7 @@
       <!-- Footer Bottom Bar -->
       <div class="footer-bottom">
         <div>
-          &copy; 2026 CyberFortress. Educational Simulation Platform. Controlled Sandbox Environment.
+          &copy; 2026 CyberFortress. Interactive Cyber Attack Detection, Simulation & Awareness Platform.
         </div>
         <div class="footer-status-pill">
           <span class="pulse-dot" style="width: 6px; height: 6px;"></span>

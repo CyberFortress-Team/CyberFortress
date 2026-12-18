@@ -174,18 +174,14 @@
       text-align: center;
     }
   </style>
-</head>
+<link rel="stylesheet" href="css/soc-ctf-sample.css?v=37"></head>
 <body>
 
   <!-- Navigation Bar -->
   <header class="navbar" id="navbar">
     <div class="nav-container">
       <a href="index.html" class="brand" aria-label="CyberFortress Home">
-        <div class="brand-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-        </div>
+        <div class="brand-icon"><img src="public/cyberfortress-logo.jpg" alt="CyberFortress logo"></div>
         <div class="brand-title">
           <span>CYBERFORTRESS</span>
         </div>
@@ -368,48 +364,70 @@
   </main>
 
   <!-- Global Footer -->
-  <footer class="footer">
-    <div class="footer-container">
-      <div class="footer-brand">
-        <div class="brand">
-          <div class="brand-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
+  <div id="attackBattle" style="margin:0 auto 2rem;max-width:980px;padding:1.5rem;border:1px solid rgba(251,113,133,.38);border-radius:24px;background:radial-gradient(circle at 88% 0%,rgba(225,29,72,.24),transparent 20rem),rgba(2,12,27,.92);color:#fff;box-shadow:0 0 48px rgba(225,29,72,.22);">
+<h3 style="margin:0;">Live battle: attack vs defense</h3><p style="color:#cbd5e1;line-height:1.7;">Choose defenses below, then run the simulation. Watch each defense block or fail step by step.</p>
+<div id="battleLog" style="padding:1rem;border-radius:16px;background:rgba(2,12,27,.88);border:1px solid rgba(103,232,249,.28);font-family:ui-monospace,monospace;line-height:2;color:#e2e8f0;">● Waiting for simulation…</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1rem;"><div style="padding:1rem;border-radius:16px;background:rgba(76,5,25,.38);border:1px solid rgba(251,113,133,.38);"><strong style="color:#fda4af;">Attack power</strong><p id="battleAttack" style="font-size:1.6rem;font-weight:950;margin:.4rem 0;">—</p></div><div style="padding:1rem;border-radius:16px;background:rgba(6,78,59,.34);border:1px solid rgba(52,211,153,.38);"><strong style="color:#6ee7b7;">Defense score</strong><p id="battleDefense" style="font-size:1.6rem;font-weight:950;margin:.4rem 0;">—</p></div></div></div>
+<script>
+(function(){const log=document.getElementById('battleLog');document.addEventListener('click',e=>{if(/run simulation/i.test(e.target.textContent||'')){const checks=[...document.querySelectorAll('input[type=checkbox]')].filter(c=>c.checked).length;const lines=['<span style="color:#fda4af;">● ATTACK LAUNCHED</span> adversary probing target…','<span style="color:#fbbf24;">● DEFENSES CHECKED</span> '+checks+' layer(s) active',checks>=3?'<span style="color:#6ee7b7;">● BLOCKED</span> layered defense stopped the attack':'<span style="color:#fda4af;">● BREACH RISK</span> add more defense layers'];log.innerHTML=lines[0];lines.slice(1).forEach((l,i)=>setTimeout(()=>log.innerHTML+='<br>'+l,(i+1)*650));document.getElementById('battleAttack').textContent=(100-checks*18)+'%';document.getElementById('battleDefense').textContent=(checks*25)+'%';}});})();
+</script>
+<footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        
+        <!-- Brand & Mission Column -->
+        <div class="footer-brand">
+          <div class="brand">
+            <div class="brand-icon"><img src="public/cyberfortress-logo.jpg" alt="CyberFortress logo"></div>
+            <div class="brand-title">
+              <span>CYBERFORTRESS</span>
+            </div>
           </div>
-          <span class="brand-title">CYBERFORTRESS</span>
+          <p>
+            An interactive cybersecurity learning platform for attack simulation, defense practice, awareness, and security monitoring.
+          </p>
+          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">
+            Learn. Simulate. Detect. Defend.
+          </div>
         </div>
-        <p class="footer-tagline">
-          Learn cybersecurity through hands-on simulations, password checking, and security awareness.
-        </p>
+
+        <!-- Modules Navigation Column -->
+        <div>
+          <h4 class="footer-heading">Modules</h4>
+          <ul class="footer-links">
+            <li><a href="password-checker.html">Password Security Checker</a></li>
+            <li><a href="phishing-simulator.html">Phishing Awareness Simulator</a></li>
+            <li><a href="mfa-demo.html">MFA Demonstration</a></li>
+            <li><a href="attack-defense.html">Attack & Defense</a></li>
+            <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
+            <li><a href="ctf-challenges.html">CTF Challenges</a></li>
+          </ul>
+        </div>
+
+        <!-- Platform Column -->
+        <div>
+          <h4 class="footer-heading">Platform</h4>
+          <ul class="footer-links">
+            <li><span style="color: var(--text-secondary);">Interactive Learning Environment</span></li>
+            <li><span style="color: var(--text-secondary);">Backend-Verified Authentication</span></li>
+            <li><span style="color: var(--text-secondary);">Server-Side Flag Validation</span></li>
+            <li><span style="color: var(--text-secondary);">Security Event Monitoring</span></li>
+            <li><span style="color: var(--text-secondary);">Progress & Score Tracking</span></li>
+          </ul>
+        </div>
+
       </div>
 
-      <div class="footer-col">
-        <h4 class="footer-heading">Learning Modules</h4>
-        <ul class="footer-links">
-          <li><a href="password-checker.html">Password Checker</a></li>
-          <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
-          <li><a href="mfa-demo.html">MFA Demonstration</a></li>
-          <li><a href="attack-defense.html">Attack & Defense</a></li>
-          <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
-          <li><a href="ctf-challenges.html">CTF Challenges</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4 class="footer-heading">Project Status</h4>
+      <!-- Footer Bottom Bar -->
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026 CyberFortress. Interactive Cyber Attack Detection, Simulation & Awareness Platform.
+        </div>
         <div class="footer-status-pill">
-          <span class="status-dot"></span>
-          <span>Modules: 6</span>
-        </div>
-        <div class="footer-status-pill" style="margin-top: 0.5rem;">
-          <span class="status-dot" style="background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan);"></span>
-          <span id="footerClock">UTC 00:00:00</span>
+          <span class="pulse-dot" style="width: 6px; height: 6px;"></span>
+          <span id="systemClock">SENTINEL_ONLINE</span>
         </div>
       </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 CyberFortress. Academic Cybersecurity ICT Project. Motto: Learn. Simulate. Detect. Defend.</p>
     </div>
   </footer>
 

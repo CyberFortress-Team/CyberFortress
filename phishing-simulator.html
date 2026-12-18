@@ -13,7 +13,7 @@
 
   <!-- Core Global Stylesheet -->
   <link rel="stylesheet" href="css/style.css?v=elegant">
-</head>
+<link rel="stylesheet" href="css/soc-ctf-sample.css?v=37"></head>
 <body>
 
   <!-- ======================================================================
@@ -22,12 +22,7 @@
   <header class="navbar" id="navbar">
     <div class="nav-container">
       <a href="index.html" class="brand" aria-label="CyberFortress Home">
-        <div class="brand-icon">
-          <!-- Cyber Shield SVG -->
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-        </div>
+        <div class="brand-icon"><img src="public/cyberfortress-logo.jpg" alt="CyberFortress logo"></div>
         <div class="brand-title">
           <span>CYBERFORTRESS</span>
         </div>
@@ -70,7 +65,7 @@
       <div style="display: flex; align-items: center; gap: 0.75rem;">
         <span class="pulse-dot"></span>
         <span style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">ACTIVE CASE:</span>
-        <strong id="caseCounter" style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.95rem;">Scenario 1 of 4</strong>
+        <strong id="caseCounter" style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.95rem;">Scenario 1 of 20</strong>
       </div>
       <div style="display: flex; align-items: center; gap: 0.75rem;">
         <span style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">AWARENESS SCORE:</span>
@@ -82,7 +77,11 @@
       </div>
     </div>
 
-    <!-- Email Client Simulator Window -->
+    <div id="phishingStreak" style="margin:0 auto 2rem;max-width:980px;padding:1.25rem;border:1px solid rgba(103,232,249,.35);border-radius:22px;background:radial-gradient(circle at 88% 0%,rgba(34,211,238,.22),transparent 20rem),rgba(2,12,27,.92);color:#fff;box-shadow:0 0 44px rgba(34,211,238,.22);">
+<div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center;"><div><h3 style="margin:0;">20-case phishing challenge</h3><p style="color:#cbd5e1;margin:.4rem 0 0;">Build a streak. Rank rises as your awareness score grows.</p></div><div style="display:flex;gap:.75rem;flex-wrap:wrap;"><span style="padding:.7rem 1rem;border-radius:999px;background:rgba(8,47,73,.6);border:1px solid rgba(103,232,249,.35);font-weight:900;">Rank: <span id="phishRank">Rookie</span></span><span style="padding:.7rem 1rem;border-radius:999px;background:rgba(76,5,25,.5);border:1px solid rgba(251,113,133,.4);font-weight:900;">Streak: <span id="phishStreak">0</span> 🔥</span></div></div></div>
+<script>
+(function(){let streak=0;document.addEventListener('click',e=>{const t=e.target.textContent||'';if(/report as phishing|mark as legitimate/i.test(t)){setTimeout(()=>{const fb=document.body.innerText;streak=/correct|well done|confirmed|legitimate security/i.test(fb)?streak+1:0;document.getElementById('phishStreak').textContent=streak;document.getElementById('phishRank').textContent=streak>=10?'SOC Analyst':streak>=6?'Threat Hunter':streak>=3?'Alert Defender':'Rookie';},500);}});})();
+</script><!-- Email Client Simulator Window -->
     <div class="cyber-card hud-frame" style="padding: 0; overflow: hidden; margin-bottom: 2.5rem;">
       
       <!-- Email Window Titlebar -->
@@ -186,36 +185,33 @@
   <!-- ======================================================================
        3. Shared Standard Footer
        ====================================================================== -->
-  <footer class="footer">
+  
+<footer class="footer">
     <div class="container">
       <div class="footer-grid">
         
         <!-- Brand & Mission Column -->
         <div class="footer-brand">
           <div class="brand">
-            <div class="brand-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
+            <div class="brand-icon"><img src="public/cyberfortress-logo.jpg" alt="CyberFortress logo"></div>
             <div class="brand-title">
               <span>CYBERFORTRESS</span>
             </div>
           </div>
           <p>
-            An interactive cybersecurity educational platform combining hands-on attack simulation, defense controls, awareness, and security monitoring.
+            An interactive cybersecurity learning platform for attack simulation, defense practice, awareness, and security monitoring.
           </p>
           <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">
-            Project Motto: Learn. Simulate. Detect. Defend.
+            Learn. Simulate. Detect. Defend.
           </div>
         </div>
 
         <!-- Modules Navigation Column -->
         <div>
-          <h4 class="footer-heading">Features</h4>
+          <h4 class="footer-heading">Modules</h4>
           <ul class="footer-links">
-            <li><a href="password-checker.html">Password Checker</a></li>
-            <li><a href="phishing-simulator.html">Phishing Simulator</a></li>
+            <li><a href="password-checker.html">Password Security Checker</a></li>
+            <li><a href="phishing-simulator.html">Phishing Awareness Simulator</a></li>
             <li><a href="mfa-demo.html">MFA Demonstration</a></li>
             <li><a href="attack-defense.html">Attack & Defense</a></li>
             <li><a href="soc-dashboard.html">Mini SOC Dashboard</a></li>
@@ -223,26 +219,15 @@
           </ul>
         </div>
 
-        <!-- Academic & Team Distribution Column -->
+        <!-- Platform Column -->
         <div>
-          <h4 class="footer-heading">Team Roles</h4>
-          <ul class="footer-links" style="font-size: 0.85rem;">
-            <li><strong style="color: var(--accent-cyan);">Member 1:</strong> Frontend & UI/UX</li>
-            <li><strong style="color: var(--accent-emerald);">Member 2:</strong> Backend & SQLite</li>
-            <li><strong style="color: var(--accent-amber);">Member 3:</strong> SOC, CTF & Testing</li>
-            <li style="margin-top: 0.5rem; color: var(--text-muted);">BS Cybersecurity — Sem 1</li>
-          </ul>
-        </div>
-
-        <!-- Technology Stack Column -->
-        <div>
-          <h4 class="footer-heading">Tech Architecture</h4>
+          <h4 class="footer-heading">Platform</h4>
           <ul class="footer-links">
-            <li><span style="color: var(--text-secondary);">HTML5 & CSS3 Variables</span></li>
-            <li><span style="color: var(--text-secondary);">Vanilla JavaScript ES6</span></li>
-            <li><span style="color: var(--text-secondary);">Python Flask Backend</span></li>
-            <li><span style="color: var(--text-secondary);">SQLite Database</span></li>
-            <li><span style="color: var(--text-secondary);">SOC Event Dashboard</span></li>
+            <li><span style="color: var(--text-secondary);">Interactive Learning Environment</span></li>
+            <li><span style="color: var(--text-secondary);">Backend-Verified Authentication</span></li>
+            <li><span style="color: var(--text-secondary);">Server-Side Flag Validation</span></li>
+            <li><span style="color: var(--text-secondary);">Security Event Monitoring</span></li>
+            <li><span style="color: var(--text-secondary);">Progress & Score Tracking</span></li>
           </ul>
         </div>
 
@@ -251,7 +236,7 @@
       <!-- Footer Bottom Bar -->
       <div class="footer-bottom">
         <div>
-          &copy; 2026 CyberFortress. Educational Simulation Platform. Controlled Sandbox Environment.
+          &copy; 2026 CyberFortress. Interactive Cyber Attack Detection, Simulation & Awareness Platform.
         </div>
         <div class="footer-status-pill">
           <span class="pulse-dot" style="width: 6px; height: 6px;"></span>
@@ -344,6 +329,89 @@
                  <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1.5rem;">David Vance<br>Chief Executive Officer<br>CyberFortress Enterprise</p>`,
           explanation: "<strong>BUSINESS EMAIL COMPROMISE (BEC) / CEO FRAUD:</strong><br>&bull; <strong>Executive Impersonation:</strong> Sent from a personal, unverified Gmail account (<code>@gmail.com</code>) rather than the corporate domain.<br>&bull; <strong>Classic Gift Card Pretext:</strong> Scammer requests untraceable gift card codes under the excuse of being unable to speak on the phone.<br>&bull; <strong>Secrecy Demand:</strong> 'Keep this between us' prevents employee from confirming with other team members."
         }
+,
+        {
+          id: 5,
+          isPhishing: true,
+          senderHtml: `<span class="inspect-tooltip danger"><span style="color: var(--accent-rose); font-family: var(--font-mono);">security@paypa1-alerts.com</span><span class="tooltip-content">&#9888; Typosquatting: number 1 replaces letter l</span></span>`,
+          subject: "Unusual sign-in blocked — confirm your PayPal account now",
+          date: "Today, 9:04 AM",
+          html: `<p>Dear Customer,</p><p style="margin-top:1rem;">We blocked a sign-in attempt and limited your account. Confirm your identity within 12 hours or your balance will be frozen.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#0070ba;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Confirm Account<span class="tooltip-content">&#9888; Hidden Target: http://paypa1-secure-login.ru/verify</span></a></div><p style="font-size:.85rem;color:var(--text-muted);">PayPal Security Team</p>`,
+          explanation: "<strong>PHISHING:</strong> Typosquatted sender domain, urgent account-freeze threat, and a hidden login-harvest link."
+        },
+        {
+          id: 6,
+          isPhishing: false,
+          senderHtml: `<span class="inspect-tooltip safe"><span style="color: var(--accent-neon-green); font-family: var(--font-mono);">no-reply@university.edu.pk</span><span class="tooltip-content">&#10003; Official university domain</span></span>`,
+          subject: "Semester timetable updated on student portal",
+          date: "Yesterday, 2:20 PM",
+          html: `<p>Dear Student,</p><p style="margin-top:1rem;">Your updated semester timetable is available on the official student portal. Please sign in through the university website and review your class schedule.</p><p style="margin-top:1rem;">No attachment is included and no password is requested in this email.</p><p style="font-size:.85rem;color:var(--text-muted);">Academic Office</p>`,
+          explanation: "<strong>LEGITIMATE:</strong> Official domain, calm wording, no attachment, and it directs you to sign in through the official portal instead of a suspicious link."
+        },
+        {
+          id: 7,
+          isPhishing: true,
+          senderHtml: `<span class="inspect-tooltip danger"><span style="color: var(--accent-rose); font-family: var(--font-mono);">delivery@dhl-parcel-track.net</span><span class="tooltip-content">&#9888; Not the official DHL domain</span></span>`,
+          subject: "Your parcel is held — pay customs fee to release delivery",
+          date: "Today, 7:48 AM",
+          html: `<p>Hello,</p><p style="margin-top:1rem;">Your parcel could not be delivered because a customs fee of $2.99 is unpaid. Pay now to avoid return to sender.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#d40511;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Pay Customs Fee<span class="tooltip-content">&#9888; Hidden Target: http://dhl-fee-payment.top/card</span></a></div>`,
+          explanation: "<strong>PHISHING:</strong> Fake delivery domain, small urgent payment request, and a card-harvesting link."
+        },
+        {
+          id: 8,
+          isPhishing: true,
+          senderHtml: `<span class="inspect-tooltip danger"><span style="color: var(--accent-amber); font-family: var(--font-mono);">hr@company-benefits-update.com</span><span class="tooltip-content">&#9888; External domain impersonating HR</span></span>`,
+          subject: "Updated salary slip and bonus list attached",
+          date: "Today, 12:10 PM",
+          html: `<p>Team,</p><p style="margin-top:1rem;">Please review the attached updated salary slip and bonus list before payroll closes today.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.25rem;background:rgba(239,68,68,.12);border:1px solid var(--accent-crimson);color:#fca5a5;border-radius:6px;text-decoration:none;" onclick="return false;">Attachment: Salary_Bonus_List.xlsm<span class="tooltip-content">&#9888; Macro-enabled spreadsheet can run malicious code</span></a></div>`,
+          explanation: "<strong>PHISHING:</strong> HR impersonation from an external domain with a macro-enabled attachment designed to trigger curiosity."
+        },
+        {
+          id: 9,
+          isPhishing: false,
+          senderHtml: `<span class="inspect-tooltip safe"><span style="color: var(--accent-neon-green); font-family: var(--font-mono);">alerts@bank.com.pk</span><span class="tooltip-content">&#10003; Official bank alert domain</span></span>`,
+          subject: "Debit card transaction alert",
+          date: "Today, 1:05 PM",
+          html: `<p>Dear Customer,</p><p style="margin-top:1rem;">A debit card transaction was completed on your account. If you do not recognise it, contact the bank using the number printed on your card or visit your nearest branch.</p><p style="margin-top:1rem;">For your security, we never ask for your PIN, password, or one-time code by email.</p>`,
+          explanation: "<strong>LEGITIMATE:</strong> It informs you, does not ask for secrets, and tells you to contact the bank through trusted channels."
+        },
+        {
+          id: 10,
+          isPhishing: true,
+          senderHtml: `<span class="inspect-tooltip danger"><span style="color: var(--accent-rose); font-family: var(--font-mono);">support@netflix-billing-help.com</span><span class="tooltip-content">&#9888; Not an official Netflix domain</span></span>`,
+          subject: "Payment failed — update billing to keep watching",
+          date: "Yesterday, 9:31 PM",
+          html: `<p>Hi there,</p><p style="margin-top:1rem;">Your last payment failed and your membership will be cancelled tonight. Update your billing details now to continue watching.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#e50914;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Update Billing<span class="tooltip-content">&#9888; Hidden Target: http://netflix-billing-secure.xyz/card</span></a></div>`,
+          explanation: "<strong>PHISHING:</strong> Fake billing domain, cancellation urgency, and a payment-card harvest page."
+        },
+        {
+          id: 11,
+          isPhishing: true,
+          senderHtml: `<span class="inspect-tooltip danger"><span style="color: var(--accent-amber); font-family: var(--font-mono);">it-helpdesk@secure-login-center.net</span><span class="tooltip-content">&#9888; Generic external helpdesk domain</span></span>`,
+          subject: "Mailbox storage full — revalidate your password",
+          date: "Today, 6:22 AM",
+          html: `<p>Mailbox User,</p><p style="margin-top:1rem;">Your mailbox is 98% full. Revalidate your password within 6 hours or incoming mail will be blocked.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#2563eb;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Revalidate Mailbox<span class="tooltip-content">&#9888; Hidden Target: http://mailbox-revalidate-login.com</span></a></div>`,
+          explanation: "<strong>PHISHING:</strong> IT helpdesk impersonation, storage-full pressure, and a password-harvest link."
+        },
+        {
+          id: 12,
+          isPhishing: false,
+          senderHtml: `<span class="inspect-tooltip safe"><span style="color: var(--accent-neon-green); font-family: var(--font-mono);">calendar@company.com</span><span class="tooltip-content">&#10003; Internal company calendar</span></span>`,
+          subject: "Reminder: Project review meeting tomorrow at 10:00 AM",
+          date: "Today, 4:00 PM",
+          html: `<p>Hello Team,</p><p style="margin-top:1rem;">This is a reminder for tomorrow's project review meeting at 10:00 AM in the main conference room.</p><p style="margin-top:1rem;">Please bring your module updates and testing notes.</p><p style="font-size:.85rem;color:var(--text-muted);">Company Calendar</p>`,
+          explanation: "<strong>LEGITIMATE:</strong> Internal sender, expected meeting context, no link asking for credentials, and no urgent threat."
+        }
+,
+        { id:13,isPhishing:true,senderHtml:`<span class="inspect-tooltip danger"><span style="color:var(--accent-rose);font-family:var(--font-mono);">verify@apple-id-support.net</span><span class="tooltip-content">&#9888; Not an official Apple domain</span></span>`,subject:"Your Apple ID was locked for security reasons",date:"Today, 8:02 AM",html:`<p>Dear Apple User,</p><p style="margin-top:1rem;">Your Apple ID was locked after suspicious activity. Verify your account now to restore access.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#111827;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Unlock Apple ID<span class="tooltip-content">&#9888; Hidden Target: http://apple-id-unlock-secure.com</span></a></div>`,explanation:"<strong>PHISHING:</strong> Fake Apple support domain and account-lock urgency leading to a credential harvest page." },
+        { id:14,isPhishing:false,senderHtml:`<span class="inspect-tooltip safe"><span style="color:var(--accent-neon-green);font-family:var(--font-mono);">receipts@amazon.com</span><span class="tooltip-content">&#10003; Official Amazon domain</span></span>`,subject:"Your Amazon order has been delivered",date:"Yesterday, 6:44 PM",html:`<p>Hello,</p><p style="margin-top:1rem;">Your package was delivered today. You can view order details in your Amazon account.</p><p style="margin-top:1rem;">No payment or password information is requested in this email.</p>`,explanation:"<strong>LEGITIMATE:</strong> Official domain, expected delivery notice, and no request for payment or credentials." },
+        { id:15,isPhishing:true,senderHtml:`<span class="inspect-tooltip danger"><span style="color:var(--accent-amber);font-family:var(--font-mono);">scholarship@student-grant-apply.org</span><span class="tooltip-content">&#9888; Unknown scholarship organisation</span></span>`,subject:"You won a $5,000 student grant — claim before midnight",date:"Today, 10:15 AM",html:`<p>Congratulations,</p><p style="margin-top:1rem;">You were selected for a $5,000 student grant. Submit your bank details and a processing fee before midnight to claim it.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#059669;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Claim Grant<span class="tooltip-content">&#9888; Hidden Target: http://student-grant-claim-now.top</span></a></div>`,explanation:"<strong>PHISHING:</strong> Too-good-to-be-true grant, midnight deadline, and a request for bank details plus a fee." },
+        { id:16,isPhishing:true,senderHtml:`<span class="inspect-tooltip danger"><span style="color:var(--accent-rose);font-family:var(--font-mono);">admin@office365-mailbox-alert.com</span><span class="tooltip-content">&#9888; Fake Microsoft mailbox domain</span></span>`,subject:"New voicemail received — listen now",date:"Today, 11:18 AM",html:`<p>You received a new voicemail message lasting 0:42.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#2563eb;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Play Voicemail<span class="tooltip-content">&#9888; Hidden Target: http://voicemail-login-harvest.net</span></a></div><p>Sign in to listen to the recording.</p>`,explanation:"<strong>PHISHING:</strong> Fake voicemail lure designed to steal Microsoft 365 credentials." },
+        { id:17,isPhishing:false,senderHtml:`<span class="inspect-tooltip safe"><span style="color:var(--accent-neon-green);font-family:var(--font-mono);">security@google.com</span><span class="tooltip-content">&#10003; Official Google domain</span></span>`,subject:"Security alert: New device signed in",date:"Yesterday, 11:02 PM",html:`<p>A new device signed in to your Google Account.</p><p style="margin-top:1rem;">If this was you, no action is needed. If not, open your Google Account security settings directly and review recent activity.</p>`,explanation:"<strong>LEGITIMATE:</strong> Official domain and advice to review settings directly, without asking for a password in the email." },
+        { id:18,isPhishing:true,senderHtml:`<span class="inspect-tooltip danger"><span style="color:var(--accent-amber);font-family:var(--font-mono);">support@crypto-wallet-recovery.io</span><span class="tooltip-content">&#9888; Unknown wallet recovery service</span></span>`,subject:"Wallet verification required — enter recovery phrase",date:"Today, 3:36 PM",html:`<p>Wallet Owner,</p><p style="margin-top:1rem;">Your wallet will be suspended unless you verify ownership by entering your 12-word recovery phrase.</p><div style="margin:1.75rem 0;"><a href="#" class="inspect-tooltip danger" style="display:inline-block;padding:.75rem 1.5rem;background:#7c3aed;color:#fff;font-weight:600;border-radius:4px;text-decoration:none;" onclick="return false;">Verify Wallet<span class="tooltip-content">&#9888; Recovery phrases must never be shared</span></a></div>`,explanation:"<strong>PHISHING:</strong> Any request for a crypto recovery phrase is theft; legitimate services never ask for it." },
+        { id:19,isPhishing:true,senderHtml:`<span class="inspect-tooltip danger"><span style="color:var(--accent-rose);font-family:var(--font-mono);">jobs@remote-hiring-fast.com</span><span class="tooltip-content">&#9888; Unknown hiring company</span></span>`,subject:"You are hired — send CNIC and bank details today",date:"Today, 9:57 AM",html:`<p>Dear Candidate,</p><p style="margin-top:1rem;">You are selected for a remote data-entry job paying $900 per week. Send your CNIC, bank account details, and a refundable registration fee today to secure your seat.</p>`,explanation:"<strong>PHISHING:</strong> Unrealistic job offer, pressure to send identity/bank details, and an upfront fee." },
+        { id:20,isPhishing:false,senderHtml:`<span class="inspect-tooltip safe"><span style="color:var(--accent-neon-green);font-family:var(--font-mono);">library@university.edu.pk</span><span class="tooltip-content">&#10003; Official university library</span></span>`,subject:"Book return reminder",date:"Yesterday, 1:14 PM",html:`<p>Dear Student,</p><p style="margin-top:1rem;">This is a reminder that your borrowed book is due tomorrow. Please return or renew it through the library desk.</p><p style="margin-top:1rem;">No online payment is requested in this email.</p>`,explanation:"<strong>LEGITIMATE:</strong> Official university domain, expected reminder, and no suspicious link or payment request." }
+
       ];
 
       let currentIndex = 0;

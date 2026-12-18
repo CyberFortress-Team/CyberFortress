@@ -1,7 +1,7 @@
 # CyberFortress — Technical Documentation
 
 **Project:** CyberFortress — Interactive Cyber Attack Detection, Simulation & Awareness Platform  
-**Course:** ICT Semester Project, BS Cybersecurity — First Semester  
+**Course:** Intro to Cyber Security Project, BS Cybersecurity — First Semester  
 **Requirements source:** `PRD (2).txt`  
 **Motto:** Learn. Simulate. Detect. Defend.
 

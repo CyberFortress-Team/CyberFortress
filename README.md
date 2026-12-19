@@ -1,6 +1,6 @@
 # CyberFortress — Interactive Cyber Attack Detection, Simulation & Awareness Platform
 
-> **Project Type:** ICT Semester Project  
+> **Project Type:** Intro to Cyber Security Project  
 > **Academic Program:** BS Cybersecurity — First Semester  
 > **Document Reference:** [PRD (2).txt](PRD%20(2).txt)  
 > **Technology Stack:** HTML5, CSS3, Vanilla JavaScript for core pages; React, TypeScript, Tailwind CSS and Vite for the Mini SOC/CTF pages; Python Flask and SQLite3 backend  

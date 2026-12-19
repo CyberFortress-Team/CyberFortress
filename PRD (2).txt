@@ -4,7 +4,7 @@ Product Requirements Document (PRD)
 
 Project Title: CyberFortress — Interactive Cyber Attack Detection, Simulation & Awareness Platform
 
-Project Type: ICT Semester Project
+Project Type: Intro to Cyber Security Project
 
 Academic Program: BS Cybersecurity — First Semester
 

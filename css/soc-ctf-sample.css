@@ -732,3 +732,27 @@ main.container .cyber-card {
 }
 @media (max-width:768px){html,body{overflow-x:hidden!important;max-width:100vw!important}img,video,canvas,svg{max-width:100%!important;height:auto!important}header,nav{flex-wrap:wrap!important;height:auto!important}h1{font-size:38px!important;line-height:1.05!important}h2{font-size:26px!important}section,main,.container{width:100%!important;max-width:100%!important;padding-left:14px!important;padding-right:14px!important}table{display:block!important;overflow-x:auto!important}}
 @media (max-width:768px){div,article,li{max-width:100%!important;min-width:0!important}*[style]{max-width:100%!important}p,span,a,li{overflow-wrap:break-word!important}}
+
+/* Proper mobile layout v38 */
+@media (max-width: 768px) {
+  html, body { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+  *, *::before, *::after { box-sizing:border-box !important; }
+  main, main.container, .container, section, .section { width:100% !important; max-width:100% !important; margin-left:0 !important; margin-right:0 !important; padding-left:14px !important; padding-right:14px !important; }
+  .hero { padding-top:110px !important; }
+  .hero-grid-2col, .bento-grid, .bento-ctf-banner, .footer-grid, .footer-content { display:grid !important; grid-template-columns:minmax(0,1fr) !important; width:100% !important; max-width:100% !important; gap:18px !important; }
+  .bento-card, .bento-col-4, .bento-col-5, .bento-col-7, .bento-col-12 { grid-column:1 / -1 !important; width:100% !important; max-width:100% !important; min-width:0 !important; padding:22px !important; }
+  main .section-header + div, main > div[style*="grid-template-columns"], div[style*="display: grid"], div[style*="display:grid"] { grid-template-columns:minmax(0,1fr) !important; width:100% !important; max-width:100% !important; }
+  .cyber-card, .glass-card, .card, .hud-frame, article, li { width:auto !important; max-width:100% !important; min-width:0 !important; }
+  .bento-footer, .hero-actions-left { flex-direction:column !important; align-items:stretch !important; gap:12px !important; }
+  .bento-footer a, .hero-actions-left a, button { width:100% !important; max-width:100% !important; text-align:center !important; white-space:normal !important; }
+  .section-header h1, h1 { font-size:34px !important; line-height:1.08 !important; overflow-wrap:break-word !important; }
+  h2, .section-title { font-size:28px !important; line-height:1.15 !important; }
+  h3, .bento-title { font-size:21px !important; }
+  p, span, a, li, td, th { overflow-wrap:break-word !important; }
+  .navbar { width:calc(100% - 16px) !important; max-width:calc(100% - 16px) !important; }
+  .nav-container { width:100% !important; max-width:100% !important; padding:10px 12px !important; }
+  .brand-title { font-size:15px !important; }
+  img, video, canvas { max-width:100% !important; height:auto !important; }
+  input, select, textarea { width:100% !important; max-width:100% !important; }
+  table { display:block !important; width:100% !important; overflow-x:auto !important; }
+}

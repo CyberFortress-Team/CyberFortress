@@ -77,6 +77,8 @@ def create_app(config_class=Config):
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response.headers['Permissions-Policy'] = 'geolocation=(), microphone=(), camera=()'
         response.headers['X-Request-ID'] = getattr(g, 'request_id', str(uuid.uuid4()))
+        if request.path.endswith(('.html', '.css', '.js')) or request.path == '/':
+            response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
         start_time = getattr(g, 'request_start_time', None)
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0 if start_time is not None else 0.0
         response.headers['X-Response-Time-Ms'] = f"{elapsed_ms:.2f}"

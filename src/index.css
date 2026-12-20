@@ -473,3 +473,15 @@
 .soc-alert-active {
   animation: soc-crimson-pulse 1.8s ease-in-out infinite;
 }
+
+/* SOC mobile polish */
+@media (max-width: 768px) {
+  .soc-enterprise-root { padding:10px !important; gap:10px !important; }
+  .soc-enterprise-root > aside, .soc-enterprise-root > nav { display:none !important; }
+  .soc-enterprise-root select { width:100% !important; min-width:0 !important; }
+  .soc-enterprise-root input[type="text"].soc-search-input { width:100% !important; }
+  .soc-enterprise-root header.soc-card { padding:12px !important; }
+  .soc-enterprise-root header.soc-card > div { width:100% !important; }
+  .soc-enterprise-root .soc-pill-btn { flex:1 1 auto !important; }
+  .soc-enterprise-root .soc-card { border-radius:16px !important; }
+}

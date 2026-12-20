@@ -392,9 +392,9 @@ export const ThreatGlobe3D: React.FC<ThreatGlobe3DProps> = ({
   const maxAttack = Math.max(...timelineBuckets.map((b) => b.attackCount), 90);
 
   return (
-    <div className="soc-card min-h-[410px] flex-1 flex flex-col overflow-hidden relative">
+    <div className="soc-card soc-globe-card min-h-[410px] flex-1 flex flex-col overflow-hidden relative">
       {/* 3D Canvas Stage */}
-      <div ref={containerRef} className="relative flex-1 min-h-[345px] w-full">
+      <div ref={containerRef} className="soc-globe-stage relative flex-1 min-h-[345px] w-full">
         <canvas
           ref={canvasRef}
           onMouseDown={handleMouseDown}
@@ -421,7 +421,7 @@ export const ThreatGlobe3D: React.FC<ThreatGlobe3DProps> = ({
         </div>
 
         {/* Floating Bottom-Left Overlay Card: Threat Activity Timeline (width: 245px; padding: 14px 16px;) */}
-        <div className="absolute bottom-[16px] left-[18px] w-[245px] rounded-xl bg-[#0a0f1a]/92 border border-white/12 px-[16px] py-[14px] backdrop-blur-md z-10 box-border overflow-hidden">
+        <div className="soc-globe-timeline absolute bottom-[16px] left-[18px] w-[245px] rounded-xl bg-[#0a0f1a]/92 border border-white/12 px-[16px] py-[14px] backdrop-blur-md z-10 box-border overflow-hidden">
           <div className="flex items-center justify-between gap-2 mb-[10px]">
             <button
               type="button"

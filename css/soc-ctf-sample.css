@@ -789,3 +789,10 @@ input[type="password"], input[data-password-input] { padding-right:52px !importa
 .input-wrapper { position:relative !important; }
 .input-wrapper .form-input { padding-right:64px !important; }
 .input-wrapper button[data-toggle-password] { right:10px !important; background:rgba(2,12,27,.85) !important; border-radius:999px !important; z-index:3 !important; }
+
+/* Mobile menu fixed v41 */
+@media (max-width: 768px) {
+  .nav-menu.open { position:fixed !important; top:86px !important; left:12px !important; right:12px !important; width:auto !important; max-width:none !important; min-width:0 !important; display:flex !important; flex-direction:column !important; align-items:stretch !important; background:#020b18 !important; }
+  .nav-menu.open li { width:100% !important; max-width:100% !important; }
+  .nav-menu.open a { width:100% !important; text-align:left !important; overflow-wrap:normal !important; word-break:normal !important; }
+}

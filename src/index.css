@@ -485,3 +485,9 @@
   .soc-enterprise-root .soc-pill-btn { flex:1 1 auto !important; }
   .soc-enterprise-root .soc-card { border-radius:16px !important; }
 }
+
+@media (max-width: 768px) {
+  .soc-globe-card { min-height:340px !important; }
+  .soc-globe-stage { min-height:300px !important; }
+  .soc-globe-timeline { display:none !important; }
+}

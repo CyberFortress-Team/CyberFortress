@@ -163,7 +163,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({
             Interactive Cyber Defense & Awareness
           </h2>
           <p className="text-sm sm:text-base text-slate-400 leading-relaxed font-mono-tech">
-            Engineered by <span className="text-[#19c7f3] font-bold">CyberFortress Defense Team</span> for academic presentation, practical threat analysis, and hands-on ICT demonstrations.
+            Engineered by <span className="text-[#19c7f3] font-bold">CyberFortress Defense Team</span> for academic presentation, practical threat analysis, and hands-on Intro to Cyber Security demonstrations.
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ShieldCheck, X, CheckCircle, FileText, Download, Award, AlertCircle } from 'lucide-react';
 import { UserStats } from '../types';
 
@@ -54,7 +54,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose, stats }
                 COMPREHENSIVE SOC AUDIT & COMPLIANCE SUMMARY
               </h3>
               <p className="text-[10px] text-slate-400 font-mono-tech">
-                ISO 27001 • NIST SP 800-53 Rev 5 • QueryTel Platform
+                ISO 27001 â€¢ NIST SP 800-53 Rev 5 â€¢ QueryTel Platform
               </p>
             </div>
           </div>
@@ -117,7 +117,7 @@ export const AuditModal: React.FC<AuditModalProps> = ({ isOpen, onClose, stats }
         {/* Footer */}
         <div className="p-4 bg-[#0a1426] border-t border-[#16274a] flex items-center justify-between">
           <span className="text-[10px] font-mono-tech text-slate-400">
-            Certified for University ICT Academic Presentation
+            Certified for University Intro to Cyber Security Academic Presentation
           </span>
           <button
             onClick={() => {

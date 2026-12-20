@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { 
   Lock, 
   Sparkles, 
@@ -103,7 +103,7 @@ export const ComingSoonModule: React.FC<ComingSoonModuleProps> = ({
                 </span>
               </div>
               <p className="text-xs font-mono-tech text-slate-400 mt-1">
-                Estimated Duration: {moduleInfo.estimatedDuration} • Category: {moduleInfo.tags.join(', ')}
+                Estimated Duration: {moduleInfo.estimatedDuration} â€¢ Category: {moduleInfo.tags.join(', ')}
               </p>
             </div>
           </div>
@@ -141,7 +141,7 @@ export const ComingSoonModule: React.FC<ComingSoonModuleProps> = ({
           </div>
 
           <p className="text-xs text-slate-300 leading-relaxed">
-            This module has been designed according to the university ICT project requirements specified in the PRD. Here is a preview of the architectural capabilities that are being built:
+            This module has been designed according to the university Intro to Cyber Security project requirements specified in the PRD. Here is a preview of the architectural capabilities that are being built:
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

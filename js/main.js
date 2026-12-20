@@ -23,6 +23,16 @@ function initNavbar() {
     toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = navMenu.classList.toggle('open');
+      if (window.innerWidth <= 768) {
+        if (isOpen) {
+          document.body.appendChild(navMenu);
+          navMenu.style.cssText = 'position:fixed;top:86px;left:12px;right:12px;width:auto;max-width:none;display:flex;flex-direction:column;align-items:stretch;background:#020b18;border:1px solid rgba(103,232,249,.35);border-radius:16px;padding:14px;z-index:99999;list-style:none;margin:0;';
+          navMenu.querySelectorAll('li,a').forEach(el => { el.style.cssText = 'width:100%;max-width:100%;display:block;'; });
+          navMenu.querySelectorAll('a').forEach(el => { el.style.padding='12px 10px'; el.style.fontSize='15px'; el.style.whiteSpace='normal'; el.style.textAlign='left'; });
+        } else {
+          navMenu.style.cssText = '';
+        }
+      }
       toggleBtn.classList.toggle('open');
       toggleBtn.setAttribute('aria-expanded', isOpen);
     });

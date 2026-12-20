@@ -411,7 +411,7 @@ export const ThreatGlobe3D: React.FC<ThreatGlobe3DProps> = ({
         />
 
         {/* Top-Left Main Overlay Title (18px corner padding) */}
-        <div className="absolute top-[18px] left-[18px] pointer-events-none max-w-[360px]">
+        <div className="soc-globe-title absolute top-[18px] left-[18px] pointer-events-none max-w-[360px]">
           <h1 className="soc-hero-title">
             Security Operations Center
           </h1>

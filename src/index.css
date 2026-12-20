@@ -491,3 +491,9 @@
   .soc-globe-stage { min-height:300px !important; }
   .soc-globe-timeline { display:none !important; }
 }
+
+@media (max-width: 768px) {
+  .soc-globe-title { top:12px !important; left:14px !important; right:14px !important; max-width:none !important; }
+  .soc-globe-title .soc-hero-title { font-size:17px !important; }
+  .soc-globe-title .soc-hero-subtitle { display:none !important; }
+}

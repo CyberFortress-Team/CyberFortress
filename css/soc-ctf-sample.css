@@ -796,3 +796,9 @@ input[type="password"], input[data-password-input] { padding-right:52px !importa
   .nav-menu.open li { width:100% !important; max-width:100% !important; }
   .nav-menu.open a { width:100% !important; text-align:left !important; overflow-wrap:normal !important; word-break:normal !important; }
 }
+
+/* Mobile menu width v42 */
+@media (max-width: 768px) {
+  #navMenu.open { position:fixed !important; top:86px !important; left:12px !important; right:auto !important; width:calc(100vw - 24px) !important; max-width:calc(100vw - 24px) !important; }
+  #navMenu.open li, #navMenu.open a { width:100% !important; max-width:100% !important; }
+}

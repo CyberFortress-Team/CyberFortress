@@ -353,6 +353,13 @@
 
     </div>
 
+  <div id="attackBattle" style="margin:0 auto 2rem;max-width:980px;padding:1.5rem;border:1px solid rgba(251,113,133,.38);border-radius:24px;background:radial-gradient(circle at 88% 0%,rgba(225,29,72,.24),transparent 20rem),rgba(2,12,27,.92);color:#fff;box-shadow:0 0 48px rgba(225,29,72,.22);">
+<h3 style="margin:0;">Live battle: attack vs defense</h3><p style="color:#cbd5e1;line-height:1.7;">Choose defenses above, then run the simulation. Watch each defense block or fail step by step.</p>
+<div id="battleLog" style="padding:1rem;border-radius:16px;background:rgba(2,12,27,.88);border:1px solid rgba(103,232,249,.28);font-family:ui-monospace,monospace;line-height:2;color:#e2e8f0;">● Waiting for simulation…</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1rem;"><div style="padding:1rem;border-radius:16px;background:rgba(76,5,25,.38);border:1px solid rgba(251,113,133,.38);"><strong style="color:#fda4af;">Attack power</strong><p id="battleAttack" style="font-size:1.6rem;font-weight:950;margin:.4rem 0;">—</p></div><div style="padding:1rem;border-radius:16px;background:rgba(6,78,59,.34);border:1px solid rgba(52,211,153,.38);"><strong style="color:#6ee7b7;">Defense score</strong><p id="battleDefense" style="font-size:1.6rem;font-weight:950;margin:.4rem 0;">—</p></div></div></div>
+<script>
+(function(){const log=document.getElementById('battleLog');document.getElementById('runSimBtn').addEventListener('click',()=>{const checks=[...document.querySelectorAll('input[type=checkbox]')].filter(c=>c.checked).length;const lines=['<span style="color:#fda4af;">● ATTACK LAUNCHED</span> adversary probing target…','<span style="color:#fbbf24;">● DEFENSES CHECKED</span> '+checks+' layer(s) active',checks>=3?'<span style="color:#6ee7b7;">● BLOCKED</span> layered defense stopped the attack':'<span style="color:#fda4af;">● BREACH RISK</span> add more defense layers'];log.innerHTML=lines[0];lines.slice(1).forEach((l,i)=>setTimeout(()=>log.innerHTML+='<br>'+l,(i+1)*650));document.getElementById('battleAttack').textContent=(100-checks*18)+'%';document.getElementById('battleDefense').textContent=(checks*25)+'%';});})();
+</script>
     <!-- Educational Deep Dive -->
     <div class="cyber-card hud-frame" style="margin-top: 2.5rem;">
       <h3 style="font-size: 1.15rem; margin-bottom: 1rem; color: var(--accent-cyan);">Defense-in-Depth Principle</h3>
@@ -364,13 +371,6 @@
   </main>
 
   <!-- Global Footer -->
-  <div id="attackBattle" style="margin:0 auto 2rem;max-width:980px;padding:1.5rem;border:1px solid rgba(251,113,133,.38);border-radius:24px;background:radial-gradient(circle at 88% 0%,rgba(225,29,72,.24),transparent 20rem),rgba(2,12,27,.92);color:#fff;box-shadow:0 0 48px rgba(225,29,72,.22);">
-<h3 style="margin:0;">Live battle: attack vs defense</h3><p style="color:#cbd5e1;line-height:1.7;">Choose defenses below, then run the simulation. Watch each defense block or fail step by step.</p>
-<div id="battleLog" style="padding:1rem;border-radius:16px;background:rgba(2,12,27,.88);border:1px solid rgba(103,232,249,.28);font-family:ui-monospace,monospace;line-height:2;color:#e2e8f0;">● Waiting for simulation…</div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1rem;"><div style="padding:1rem;border-radius:16px;background:rgba(76,5,25,.38);border:1px solid rgba(251,113,133,.38);"><strong style="color:#fda4af;">Attack power</strong><p id="battleAttack" style="font-size:1.6rem;font-weight:950;margin:.4rem 0;">—</p></div><div style="padding:1rem;border-radius:16px;background:rgba(6,78,59,.34);border:1px solid rgba(52,211,153,.38);"><strong style="color:#6ee7b7;">Defense score</strong><p id="battleDefense" style="font-size:1.6rem;font-weight:950;margin:.4rem 0;">—</p></div></div></div>
-<script>
-(function(){const log=document.getElementById('battleLog');document.addEventListener('click',e=>{if(/run simulation/i.test(e.target.textContent||'')){const checks=[...document.querySelectorAll('input[type=checkbox]')].filter(c=>c.checked).length;const lines=['<span style="color:#fda4af;">● ATTACK LAUNCHED</span> adversary probing target…','<span style="color:#fbbf24;">● DEFENSES CHECKED</span> '+checks+' layer(s) active',checks>=3?'<span style="color:#6ee7b7;">● BLOCKED</span> layered defense stopped the attack':'<span style="color:#fda4af;">● BREACH RISK</span> add more defense layers'];log.innerHTML=lines[0];lines.slice(1).forEach((l,i)=>setTimeout(()=>log.innerHTML+='<br>'+l,(i+1)*650));document.getElementById('battleAttack').textContent=(100-checks*18)+'%';document.getElementById('battleDefense').textContent=(checks*25)+'%';}});})();
-</script>
 <footer class="footer">
     <div class="container">
       <div class="footer-grid">

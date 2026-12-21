@@ -802,3 +802,7 @@ input[type="password"], input[data-password-input] { padding-right:52px !importa
   #navMenu.open { position:fixed !important; top:86px !important; left:12px !important; right:auto !important; width:calc(100vw - 24px) !important; max-width:calc(100vw - 24px) !important; }
   #navMenu.open li, #navMenu.open a { width:100% !important; max-width:100% !important; }
 }
+
+/* Full screen hero v45 */
+.hero { width:100vw !important; max-width:none !important; margin-left:calc(50% - 50vw) !important; margin-right:calc(50% - 50vw) !important; min-height:100vh !important; }
+.hero-grid-2col { width:100% !important; max-width:none !important; padding-left:clamp(24px,6vw,96px) !important; padding-right:clamp(24px,6vw,96px) !important; }
